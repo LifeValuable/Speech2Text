@@ -1,0 +1,23 @@
+version: '3.8'
+services:
+  transcriber-backend:
+    build: .
+    container_name: transcriber-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DEEPGRAM_API_KEY=${DEEPGRAM_API_KEY}
+    volumes:
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: transcriber-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src      # для горячей перезагрузки
+    restart: unless-stopped
+    depends_on:
+      - transcriber-backend

@@ -1,0 +1,7 @@
+/mvnw text eol=lf
+*.cmd text eol=crlf
+* text=auto eol=lf
+*.xml text eol=lf
+*.java text eol=lf
+*.properties text eol=lf
+pom.xml text eol=lf
