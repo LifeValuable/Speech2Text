@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { uploadFile, uploadFileAuth } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
@@ -80,6 +81,10 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-bg-primary bg-noise flex flex-col">
+      <Helmet>
+        <title>Transcriber Pro — Fast, accurate speech to text</title>
+        <meta name="description" content="Upload audio and get accurate transcripts in minutes with speaker diarization, an inline editor, and multiple export formats." />
+      </Helmet>
       <Nav />
 
       {/* ── HERO ──────────────────────────────────── */}

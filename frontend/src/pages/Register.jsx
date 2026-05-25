@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'motion/react';
 import { AlertCircle, CheckCircle, Moon, Sun } from 'lucide-react';
 import { register } from '../api';
+import GoogleButton from '../components/GoogleButton';
 import { useTheme } from '../context/ThemeContext';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -63,6 +65,10 @@ const Register = () => {
 
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
+      <Helmet>
+        <title>Create account — Transcriber Pro</title>
+        <meta name="description" content="Create a free Transcriber Pro account and get 5 transcriptions per month." />
+      </Helmet>
       {/* Theme toggle */}
       <div className="flex justify-end px-6 pt-4">
         <button
@@ -129,6 +135,14 @@ const Register = () => {
                 Create account
               </Button>
             </form>
+
+            <div className="flex items-center gap-3 my-5">
+              <div className="flex-1 h-px bg-border-secondary" />
+              <span className="text-xs text-text-tertiary">or</span>
+              <div className="flex-1 h-px bg-border-secondary" />
+            </div>
+
+            <GoogleButton />
 
             <p className="text-center text-sm text-text-tertiary mt-5">
               Already have an account?{' '}

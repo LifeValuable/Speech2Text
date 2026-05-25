@@ -91,7 +91,7 @@ class AuthServiceTest {
         user.setEmailVerified(true);
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(rawPassword, hashedPassword)).thenReturn(true);
-        when(jwtTokenProvider.generateAccessToken(userId, email)).thenReturn("access-token");
+        when(jwtTokenProvider.generateAccessToken(userId, email, "USER")).thenReturn("access-token");
         when(jwtTokenProvider.generateRefreshToken(userId)).thenReturn("refresh-token");
 
         AuthService.AuthTokens tokens = authService.login(email, rawPassword);
@@ -132,7 +132,7 @@ class AuthServiceTest {
         storedToken.setExpiresAt(Instant.now().plusSeconds(3600));
 
         when(refreshTokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(storedToken));
-        when(jwtTokenProvider.generateAccessToken(userId, email)).thenReturn("new-access");
+        when(jwtTokenProvider.generateAccessToken(userId, email, "USER")).thenReturn("new-access");
         when(jwtTokenProvider.generateRefreshToken(userId)).thenReturn("new-refresh");
 
         AuthService.AuthTokens tokens = authService.refresh(rawRefreshToken);

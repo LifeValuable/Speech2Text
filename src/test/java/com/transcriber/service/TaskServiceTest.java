@@ -36,6 +36,9 @@ class TaskServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private com.transcriber.service.EmailService emailService;
+
     SubscriptionProperties subscriptionProps = new SubscriptionProperties(5);
 
     private TaskService taskService;
@@ -47,7 +50,7 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        taskService = new TaskService(taskRepository, userRepository, subscriptionProps);
+        taskService = new TaskService(taskRepository, userRepository, subscriptionProps, emailService);
         userId = UUID.randomUUID();
         user = new User();
         user.setId(userId);

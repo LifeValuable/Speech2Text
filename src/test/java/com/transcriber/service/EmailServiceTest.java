@@ -30,7 +30,7 @@ class EmailServiceTest {
         verify(mailSender).send(captor.capture());
         SimpleMailMessage message = captor.getValue();
         assertThat(message.getTo()[0]).isEqualTo("user@example.com");
-        assertThat(message.getSubject()).contains("Email Verification");
+        assertThat(message.getSubject()).contains("Verify your email");
         assertThat(message.getText()).contains("verify-token");
     }
 
@@ -43,7 +43,7 @@ class EmailServiceTest {
         verify(mailSender).send(captor.capture());
         SimpleMailMessage message = captor.getValue();
         assertThat(message.getTo()[0]).isEqualTo("user@example.com");
-        assertThat(message.getSubject()).contains("Password Reset");
+        assertThat(message.getSubject()).contains("Reset your password");
         assertThat(message.getText()).contains("reset-token");
     }
 }

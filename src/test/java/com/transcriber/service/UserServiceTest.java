@@ -26,7 +26,13 @@ class UserServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private com.transcriber.repository.TaskRepository taskRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private EmailService emailService;
 
     @InjectMocks
     private UserService userService;

@@ -76,7 +76,7 @@ class UserControllerTest {
         testUser.setEmailVerified(true);
         testUser.setSubscription(testSubscription);
 
-        UserPrincipal principal = new UserPrincipal(testUserId, TEST_EMAIL);
+        UserPrincipal principal = new UserPrincipal(testUserId, TEST_EMAIL, "USER");
         UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(principal, null, Collections.emptyList());
         SecurityContextHolder.getContext().setAuthentication(auth);

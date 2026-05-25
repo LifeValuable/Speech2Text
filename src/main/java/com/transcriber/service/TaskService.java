@@ -24,13 +24,16 @@ public class TaskService {
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
     private final SubscriptionProperties props;
+    private final EmailService emailService;
 
     public TaskService(TaskRepository taskRepository,
                     UserRepository userRepository,
-                    SubscriptionProperties props) {
+                    SubscriptionProperties props,
+                    EmailService emailService) {
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
         this.props = props;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -106,11 +109,22 @@ public class TaskService {
     @Transactional
     public void updateTaskStatus(UUID taskId, String status, String transcriptPath) {
         taskRepository.findById(taskId).ifPresent(task -> {
+            boolean wasCompleted = "COMPLETED".equals(task.getStatus());
             task.setStatus(status);
             if (transcriptPath != null) {
                 task.setTranscriptPath(transcriptPath);
             }
+            task.setUpdatedAt(Instant.now());
             taskRepository.save(task);
+
+            if ("COMPLETED".equals(status) && !wasCompleted && task.getUser() != null) {
+                try {
+                    emailService.sendTranscriptionCompleteEmail(
+                            task.getUser().getEmail(), task.getOriginalFilename());
+                } catch (Exception e) {
+                    // не блокируем завершение задачи из-за ошибки почты
+                }
+            }
         });
     }
 

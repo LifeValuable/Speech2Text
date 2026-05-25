@@ -111,3 +111,60 @@ export const getProfile = () =>
 
 export const deleteTask = (taskId) =>
   apiClient.delete(`/tasks/${taskId}`);
+
+/* ─── Auth: password & verification ─────────────────── */
+export const forgotPassword = (email) =>
+  apiClient.post('/auth/forgot-password', { email });
+
+export const resetPassword = (token, newPassword) =>
+  apiClient.post('/auth/reset-password', { token, newPassword });
+
+export const verifyEmail = (token) =>
+  apiClient.get(`/auth/verify-email?token=${encodeURIComponent(token)}`);
+
+export const resendVerification = (email) =>
+  apiClient.post('/auth/resend-verification', { email });
+
+export const logoutAll = () =>
+  apiClient.post('/auth/logout-all');
+
+export const googleAuthUrl = '/api/auth/oauth2/google';
+
+/* ─── User account ──────────────────────────────────── */
+export const updateProfile = (name) =>
+  apiClient.put('/user/profile', { name });
+
+export const changePassword = (currentPassword, newPassword) =>
+  apiClient.post('/user/change-password', { currentPassword, newPassword });
+
+export const getSubscription = () =>
+  apiClient.get('/user/subscription');
+
+export const deleteAccount = () =>
+  apiClient.delete('/user/me');
+
+/* ─── Billing ───────────────────────────────────────── */
+export const createCheckout = (plan) =>
+  apiClient.post('/billing/create-checkout', { plan });
+
+/* ─── Admin ─────────────────────────────────────────── */
+export const getAdminMetrics = () =>
+  apiClient.get('/admin/metrics');
+
+export const getAdminUsers = (page = 0, size = 20, search = '') =>
+  apiClient.get(`/admin/users?page=${page}&size=${size}&search=${encodeURIComponent(search)}`);
+
+export const getAdminUserDetail = (userId) =>
+  apiClient.get(`/admin/users/${userId}`);
+
+export const updateUserRole = (userId, role) =>
+  apiClient.put(`/admin/users/${userId}/role`, { role });
+
+export const updateUserPlan = (userId, plan) =>
+  apiClient.put(`/admin/users/${userId}/plan`, { plan });
+
+export const deleteAdminUser = (userId) =>
+  apiClient.delete(`/admin/users/${userId}`);
+
+export const getAdminTasks = (page = 0, size = 20, status = '') =>
+  apiClient.get(`/admin/tasks?page=${page}&size=${size}&status=${encodeURIComponent(status)}`);

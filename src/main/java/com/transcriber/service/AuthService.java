@@ -110,9 +110,32 @@ public class AuthService {
         userRepository.save(user);
     }
 
+    @Transactional
+    public void resendVerification(String email) {
+        userRepository.findByEmail(email).ifPresent(user -> {
+            if (user.isEmailVerified()) {
+                return;
+            }
+            String verificationToken = jwtTokenProvider.generateAccessToken(user.getId(), email, user.getRole());
+            emailService.sendVerificationEmail(email, verificationToken);
+        });
+    }
+
+    @Transactional
+    public void logoutAll(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        refreshTokenRepository.deleteByUser(user);
+    }
+
+    @Transactional
+    public AuthTokens issueTokensFor(User user) {
+        return issueTokens(user);
+    }
+
     private AuthTokens issueTokens(User user) {
         refreshTokenRepository.deleteByUser(user);
-        String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail());
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail(), user.getRole());
         String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
         saveRefreshToken(user, refreshToken);
         return new AuthTokens(accessToken, refreshToken);

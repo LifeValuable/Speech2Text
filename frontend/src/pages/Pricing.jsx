@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check } from 'lucide-react';
 import Nav from '../components/Nav';
@@ -44,6 +45,10 @@ const Pricing = () => {
 
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
+      <Helmet>
+        <title>Pricing — Transcriber Pro</title>
+        <meta name="description" content="Transcriber Pro pricing. Start free with 5 transcriptions per month, upgrade to Pro for unlimited transcriptions and speaker diarization." />
+      </Helmet>
       <Nav />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-16">

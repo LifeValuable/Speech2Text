@@ -58,6 +58,8 @@ public class UserController {
         profile.put("email", user.getEmail());
         profile.put("name", user.getName() != null ? user.getName() : "");
         profile.put("emailVerified", user.isEmailVerified());
+        profile.put("role", user.getRole());
+        profile.put("isAdmin", "ADMIN".equals(user.getRole()));
         profile.put("plan", plan);
         profile.put("subscriptionStatus", sub != null ? sub.getStatus() : "INACTIVE");
         profile.put("monthlyUsageCount", monthlyUsageCount);
@@ -102,6 +104,18 @@ public class UserController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+
+    @Operation(summary = "Delete account", description = "Permanently deletes the authenticated user's account and all associated data (GDPR).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Account deleted",
+                    content = @Content(schema = @Schema(example = "{\"message\":\"Account deleted\"}")))
+    })
+    @DeleteMapping("/me")
+    public ResponseEntity<?> deleteAccount(Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        userService.deleteAccount(principal.userId());
+        return ResponseEntity.ok(Map.of("message", "Account deleted"));
     }
 
     @Operation(summary = "Get subscription details", description = "Returns the authenticated user's subscription plan and status.")
