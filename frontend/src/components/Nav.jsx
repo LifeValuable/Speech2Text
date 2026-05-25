@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mic, Moon, Sun, Plus, LogOut, LayoutDashboard } from 'lucide-react';
+import { Mic, Moon, Sun, Plus, LogOut, LayoutDashboard, Settings, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import Button from './ui/Button';
 
 const Nav = ({ onUpload }) => {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, isAdmin, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
@@ -69,6 +69,22 @@ const Nav = ({ onUpload }) => {
                   My files
                 </Link>
               )}
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors flex items-center gap-1.5"
+                >
+                  <ShieldCheck size={15} />
+                  Admin
+                </Link>
+              )}
+              <Link
+                to="/settings"
+                className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors flex items-center gap-1.5"
+              >
+                <Settings size={15} />
+                Settings
+              </Link>
               <button
                 onClick={handleLogout}
                 className="px-3 py-2 text-sm text-text-tertiary hover:text-text-secondary rounded-lg hover:bg-bg-tertiary transition-colors flex items-center gap-1.5"

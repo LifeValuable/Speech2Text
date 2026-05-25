@@ -47,7 +47,7 @@ class BillingControllerTest {
 
     @BeforeEach
     void setUp() {
-        UserPrincipal principal = new UserPrincipal(userId, email);
+        UserPrincipal principal = new UserPrincipal(userId, email, "USER");
         UsernamePasswordAuthenticationToken auth = 
                 new UsernamePasswordAuthenticationToken(principal, null, Collections.emptyList());
         SecurityContextHolder.getContext().setAuthentication(auth);

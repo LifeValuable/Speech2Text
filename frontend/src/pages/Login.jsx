@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'motion/react';
 import { AlertCircle, Moon, Sun } from 'lucide-react';
 import { login } from '../api';
+import GoogleButton from '../components/GoogleButton';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import Input from '../components/ui/Input';
@@ -17,6 +19,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [needsVerify, setNeedsVerify] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const from = location.state?.from?.pathname ?? '/dashboard';
@@ -24,6 +27,7 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setNeedsVerify(false);
     setLoading(true);
     try {
       const res = await login(email, password);
@@ -32,6 +36,7 @@ const Login = () => {
     } catch (err) {
       const msg = err.response?.data?.error;
       if (msg === 'Email not verified') {
+        setNeedsVerify(true);
         setError('Please verify your email before signing in. Check your inbox.');
       } else {
         setError(msg || 'Invalid email or password.');
@@ -43,6 +48,10 @@ const Login = () => {
 
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
+      <Helmet>
+        <title>Sign in — Transcriber Pro</title>
+        <meta name="description" content="Sign in to your Transcriber Pro account to manage your transcriptions." />
+      </Helmet>
       {/* Theme toggle */}
       <div className="flex justify-end px-6 pt-4">
         <button
@@ -102,7 +111,17 @@ const Login = () => {
                     className="flex items-start gap-2 text-error text-sm bg-error-soft rounded-xl px-3 py-2.5"
                   >
                     <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                    {error}
+                    <div>
+                      {error}
+                      {needsVerify && (
+                        <>
+                          {' '}
+                          <Link to="/verify-email" className="font-medium underline">
+                            Resend verification
+                          </Link>
+                        </>
+                      )}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -111,6 +130,14 @@ const Login = () => {
                 Sign in
               </Button>
             </form>
+
+            <div className="flex items-center gap-3 my-5">
+              <div className="flex-1 h-px bg-border-secondary" />
+              <span className="text-xs text-text-tertiary">or</span>
+              <div className="flex-1 h-px bg-border-secondary" />
+            </div>
+
+            <GoogleButton />
 
             <p className="text-center text-sm text-text-tertiary mt-5">
               No account?{' '}

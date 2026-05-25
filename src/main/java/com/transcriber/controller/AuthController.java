@@ -1,6 +1,8 @@
 package com.transcriber.controller;
 
+import com.transcriber.security.UserPrincipal;
 import com.transcriber.service.AuthService;
+import com.transcriber.service.GoogleOAuth2Service;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -9,9 +11,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.view.RedirectView;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @Slf4j
@@ -21,9 +28,15 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final GoogleOAuth2Service googleOAuth2Service;
+    private final String frontendUrl;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService,
+                          GoogleOAuth2Service googleOAuth2Service,
+                          @org.springframework.beans.factory.annotation.Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
         this.authService = authService;
+        this.googleOAuth2Service = googleOAuth2Service;
+        this.frontendUrl = frontendUrl;
     }
 
     @Operation(summary = "Register a new user", description = "Creates a user account and sends a verification email.")
@@ -142,16 +155,55 @@ public class AuthController {
         }
     }
 
-    @Operation(summary = "Google OAuth2 login", description = "Placeholder for Google OAuth2 authentication.")
-    @GetMapping("/oauth2/google")
-    public ResponseEntity<?> googleAuth() {
-        return ResponseEntity.ok(Map.of("message", "Google OAuth2 not implemented yet"));
+    @Operation(summary = "Resend verification email", description = "Resends the verification email if the account exists and is not yet verified.")
+    @PostMapping("/resend-verification")
+    public ResponseEntity<?> resendVerification(
+            @RequestBody @Schema(example = "{\"email\":\"user@example.com\"}") Map<String, String> body) {
+        String email = body.get("email");
+        authService.resendVerification(email);
+        return ResponseEntity.ok(Map.of("message", "If the email exists and is not verified, a verification link has been sent."));
     }
 
-    @Operation(summary = "Google OAuth2 callback", description = "Placeholder for Google OAuth2 callback.")
+    @Operation(summary = "Sign out all devices", description = "Revokes all refresh tokens for the authenticated user.")
+    @PostMapping("/logout-all")
+    public ResponseEntity<?> logoutAll(Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        authService.logoutAll(principal.userId());
+        return ResponseEntity.ok(Map.of("message", "Signed out from all devices."));
+    }
+
+    @Operation(summary = "Google OAuth2 login", description = "Redirects the user to the Google consent screen.")
+    @GetMapping("/oauth2/google")
+    public Object googleAuth() {
+        if (!googleOAuth2Service.isConfigured()) {
+            return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
+                    .body(Map.of("error", "Google OAuth2 is not configured"));
+        }
+        String url = googleOAuth2Service.buildAuthorizationUrl("login");
+        return new RedirectView(url);
+    }
+
+    @Operation(summary = "Google OAuth2 callback", description = "Exchanges the authorization code for tokens and redirects back to the frontend.")
     @GetMapping("/oauth2/google/callback")
-    public ResponseEntity<?> googleCallback(
+    public Object googleCallback(
             @Parameter(description = "Authorization code from Google") @RequestParam String code) {
-        return ResponseEntity.ok(Map.of("message", "Google OAuth2 not implemented yet"));
+        if (!googleOAuth2Service.isConfigured()) {
+            return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
+                    .body(Map.of("error", "Google OAuth2 is not configured"));
+        }
+        try {
+            AuthService.AuthTokens tokens = googleOAuth2Service.handleCallback(code);
+            String target = frontendUrl + "/auth/callback/google?accessToken="
+                    + URLEncoder.encode(tokens.accessToken(), StandardCharsets.UTF_8)
+                    + "&refreshToken=" + URLEncoder.encode(tokens.refreshToken(), StandardCharsets.UTF_8);
+            return new RedirectView(target);
+        } catch (Exception e) {
+            log.error("Google OAuth2 callback failed", e);
+            String target = frontendUrl + "/auth/callback/google?error="
+                    + URLEncoder.encode("Google sign-in failed", StandardCharsets.UTF_8);
+            return new RedirectView(target);
+        }
     }
 }

@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { getTranscriptions, getProfile, deleteTask } from '../api';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   FileAudio, AlertCircle, Trash2, ExternalLink,
-  Loader2, RefreshCw, Plus,
+  Loader2, RefreshCw, Plus, Search,
 } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import Nav from '../components/Nav';
@@ -13,6 +14,7 @@ import UploadModal from '../components/UploadModal';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
+import Input from '../components/ui/Input';
 
 /* ─── helpers ─────────────────────────────────────── */
 const formatDate = (dateStr) => {
@@ -72,7 +74,24 @@ const Dashboard = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const sentinelRef = useRef(null);
+
+  const filteredTasks = useMemo(() => {
+    return tasks.filter((t) => {
+      const matchesSearch = (t.originalFilename || '')
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase().trim());
+      const status = (t.status || '').toUpperCase();
+      const matchesStatus =
+        statusFilter === 'ALL' ||
+        (statusFilter === 'COMPLETED' && status === 'COMPLETED') ||
+        (statusFilter === 'PROCESSING' && status === 'PROCESSING') ||
+        (statusFilter === 'FAILED' && status !== 'COMPLETED' && status !== 'PROCESSING');
+      return matchesSearch && matchesStatus;
+    });
+  }, [tasks, searchQuery, statusFilter]);
 
   const fetchTasks = useCallback(async (pageNum = 0, append = false) => {
     try {
@@ -149,6 +168,10 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
+      <Helmet>
+        <title>My transcriptions — Transcriber Pro</title>
+        <meta name="description" content="View and manage all your audio transcriptions." />
+      </Helmet>
       <Nav onUpload={() => setShowUploadModal(true)} />
 
       <div className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
@@ -187,6 +210,30 @@ const Dashboard = () => {
               )}
             </p>
           </motion.div>
+        )}
+
+        {/* ── SEARCH & FILTER ──────────────────────── */}
+        {!loading && !error && tasks.length > 0 && (
+          <div className="flex flex-col sm:flex-row gap-3 mb-5">
+            <div className="flex-1">
+              <Input
+                icon={Search}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by filename"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="bg-bg-secondary border border-border-primary rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+              <option value="ALL">All</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="PROCESSING">Processing</option>
+              <option value="FAILED">Failed</option>
+            </select>
+          </div>
         )}
 
         {/* ── ERROR ────────────────────────────────── */}
@@ -236,11 +283,24 @@ const Dashboard = () => {
           </motion.div>
         )}
 
+        {/* ── NO RESULTS (filtered) ────────────────── */}
+        {!loading && !error && tasks.length > 0 && filteredTasks.length === 0 && (
+          <div className="text-center py-16">
+            <div className="w-14 h-14 rounded-2xl bg-bg-tertiary flex items-center justify-center mx-auto mb-3">
+              <Search size={24} className="text-text-tertiary" />
+            </div>
+            <h2 className="text-base font-semibold text-text-primary mb-1">No results</h2>
+            <p className="text-sm text-text-secondary">
+              No transcriptions match your search or filter.
+            </p>
+          </div>
+        )}
+
         {/* ─── TASKS LIST ──────────────────────────── */}
-        {!loading && !error && tasks.length > 0 && (
+        {!loading && !error && filteredTasks.length > 0 && (
           <div className="space-y-3">
             <AnimatePresence>
-              {tasks.map((task) => {
+              {filteredTasks.map((task) => {
                 const { variant, label } = statusVariant(task.status);
                 const isProcessing = (task.status || '').toUpperCase() === 'PROCESSING';
                 const isCompleted = (task.status || '').toUpperCase() === 'COMPLETED';

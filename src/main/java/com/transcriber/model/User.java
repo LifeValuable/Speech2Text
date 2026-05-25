@@ -33,6 +33,9 @@ public class User {
     @Column(name = "auth_provider")
     private String authProvider = "local";
 
+    @Column(nullable = false)
+    private String role = "USER";
+
     @Column(name = "created_at")
     private Instant createdAt = Instant.now();
 

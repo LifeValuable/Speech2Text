@@ -19,4 +19,11 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     List<Task> findByCreatedAtBefore(Instant cutoff);
     List<Task> findByUserIsNullAndCreatedAtBefore(Instant cutoff);
     List<Task> findByUserIsNotNullAndCreatedAtBeforeAndAudioDeletedAtIsNull(Instant cutoff);
+    List<Task> findByUserId(UUID userId);
+
+    // --- Admin / metrics ---
+    Page<Task> findAllByOrderByCreatedAtDesc(Pageable pageable);
+    Page<Task> findByStatusOrderByCreatedAtDesc(String status, Pageable pageable);
+    long countByStatus(String status);
+    long countByCreatedAtAfter(Instant after);
 }
