@@ -1,8 +1,8 @@
 package com.transcriber.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.transcriber.model.Task;
 import com.transcriber.model.TranscriptResult;
-import com.transcriber.model.TranscriptionTask;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -25,9 +26,12 @@ public class DeepgramService {
     private final RestTemplate restTemplate;
     private final String apiKey;
     private final TranscriptMapper transcriptMapper;
+    private final TaskService taskService;
 
-
-    public DeepgramService(@Value("${DEEPGRAM_API_KEY}") String apiKey, TranscriptMapper transcriptMapper) {
+    @org.springframework.beans.factory.annotation.Autowired
+    public DeepgramService(@Value("${DEEPGRAM_API_KEY}") String apiKey,
+                           TranscriptMapper transcriptMapper,
+                           TaskService taskService) {
         this.apiKey = apiKey;
         this.restTemplate = new RestTemplateBuilder()
                 .rootUri("https://api.deepgram.com/v1")
@@ -36,11 +40,20 @@ public class DeepgramService {
                 .setReadTimeout(Duration.ofMinutes(10))
                 .build();
         this.transcriptMapper = transcriptMapper;
+        this.taskService = taskService;
         log.info("DeepgramService initialized (RestTemplate)");
     }
 
+    // Пакетный доступ для тестирования
+    DeepgramService(String apiKey, TranscriptMapper transcriptMapper, TaskService taskService, RestTemplate restTemplate) {
+        this.apiKey = apiKey;
+        this.restTemplate = restTemplate;
+        this.transcriptMapper = transcriptMapper;
+        this.taskService = taskService;
+    }
+
     @Async
-    public void transcribe(String taskId, String audioFilePath, TaskStore taskStore) {
+    public void transcribe(UUID taskId, String audioFilePath) {
         Path audioPath = Path.of(audioFilePath);
         log.info("[Task {}] Starting transcription. File: {} (size: {} bytes)",
                 taskId, audioPath.getFileName(), getFileSize(audioPath));
@@ -79,31 +92,22 @@ public class DeepgramService {
                 throw new RuntimeException("Empty response from Deepgram");
             }
 
-            // Преобразуем сырой ответ в структуру для редактора
             TranscriptResult transcript = transcriptMapper.map(responseJson);
             if (transcript == null) {
                 throw new RuntimeException("Failed to map transcript");
             }
 
-            // Сохраняем преобразованный результат
             Path transcriptPath = audioPath.getParent().resolve("transcript.json");
             String transcriptJson = new ObjectMapper().writeValueAsString(transcript);
             Files.writeString(transcriptPath, transcriptJson);
             log.info("[Task {}] Transcript saved to {}", taskId, transcriptPath);
 
-            // Обновляем статус задачи
-            taskStore.get(taskId).ifPresent(task -> {
-                task.setStatus(new TranscriptionTask.Completed(transcriptPath.toString()));
-                log.info("[Task {}] Status updated to COMPLETED", taskId);
-            });
+            taskService.updateTaskStatus(taskId, "COMPLETED", transcriptPath.toString());
+            log.info("[Task {}] Status updated to COMPLETED", taskId);
 
         } catch (Exception e) {
             log.error("[Task {}] Transcription failed", taskId, e);
-
-
-            taskStore.get(taskId).ifPresent(task -> {
-                task.setStatus(new TranscriptionTask.Failed(e.getMessage()));
-            });
+            taskService.updateTaskStatus(taskId, "FAILED", null);
         }
     }
 

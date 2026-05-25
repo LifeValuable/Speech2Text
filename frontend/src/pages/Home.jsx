@@ -1,59 +1,29 @@
-import { useState, useCallback } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { uploadFile } from '../api';
-import { motion } from 'motion/react';
-import {
-  Mic, UploadCloud, CheckCircle, AlertCircle,
-  Upload, Cpu, FileEdit, Users, Clock, Shield,
-} from 'lucide-react';
-import ProgressBar from '../components/ProgressBar';
+import { useState, useCallback, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { uploadFile, uploadFileAuth } from '../api';
+import { useAuth } from '../context/AuthContext';
+import { motion, AnimatePresence } from 'motion/react';
+import { UploadCloud, Upload, Cpu, FileEdit, Users, Clock, Shield, Check, Mic } from 'lucide-react';
+import Nav from '../components/Nav';
+import Footer from '../components/Footer';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
 
-/* ─── helpers ─────────────────────────────────────── */
 const VALID_TYPES = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a', 'audio/m4a'];
-
 const formatSize = (bytes) =>
   bytes >= 1024 * 1024
     ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
     : `${(bytes / 1024).toFixed(1)} KB`;
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 30 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] },
+  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
 });
 
-/* ─── sub-components ──────────────────────────────── */
-const Step = ({ icon: Icon, number, title, desc, delay }) => (
-  <motion.div {...fadeUp(delay)} className="flex flex-col items-center text-center">
-    <div className="relative mb-4">
-      <div className="w-14 h-14 rounded-2xl bg-violet-100 flex items-center justify-center">
-        <Icon size={26} className="text-violet-600" />
-      </div>
-      <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-violet-600 text-white text-[10px] font-bold flex items-center justify-center">
-        {number}
-      </span>
-    </div>
-    <h3 className="font-semibold text-zinc-900 mb-1">{title}</h3>
-    <p className="text-sm text-zinc-500 leading-relaxed max-w-[180px]">{desc}</p>
-  </motion.div>
-);
-
-const Feature = ({ icon: Icon, title, desc, delay }) => (
-  <motion.div
-    {...fadeUp(delay)}
-    className="bg-white rounded-2xl p-6 border border-zinc-100 shadow-sm hover:shadow-md transition-shadow"
-  >
-    <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center mb-4">
-      <Icon size={20} className="text-violet-600" />
-    </div>
-    <h3 className="font-semibold text-zinc-900 mb-1">{title}</h3>
-    <p className="text-sm text-zinc-500 leading-relaxed">{desc}</p>
-  </motion.div>
-);
-
-/* ─── main component ──────────────────────────────── */
 const Home = () => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [file, setFile] = useState(null);
   const [agreed, setAgreed] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -64,11 +34,11 @@ const Home = () => {
   const validateFile = useCallback((f) => {
     if (!f) return;
     if (!VALID_TYPES.includes(f.type)) {
-      setError('Invalid format. Please use MP3, WAV, or M4A.');
+      setError('Unsupported format. Please use MP3, WAV, or M4A.');
       return;
     }
     if (f.size > 500 * 1024 * 1024) {
-      setError('File too large. Maximum size is 500 MB.');
+      setError('File is too large. Maximum size is 500 MB.');
       return;
     }
     setFile(f);
@@ -88,7 +58,8 @@ const Home = () => {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const response = await uploadFile(formData, {
+      const uploadFn = isAuthenticated ? uploadFileAuth : uploadFile;
+      const response = await uploadFn(formData, {
         onUploadProgress: (e) => setUploadProgress(Math.round((e.loaded * 100) / e.total)),
       });
       navigate(`/editor/${response.data.taskId}`);
@@ -96,121 +67,86 @@ const Home = () => {
       const s = err.response?.status;
       if (s === 413) setError('File is too large. Maximum size is 500 MB.');
       else if (s === 429) setError('Too many requests. Please try again later.');
+      else if (s === 403) setError('Monthly limit exceeded. Please upgrade your plan.');
       else if (s === 400) setError('Invalid audio format. Please use MP3, WAV, or M4A.');
       else setError('Upload failed. Please try again.');
     } finally {
       setUploading(false);
       setUploadProgress(0);
     }
-  }, [file, agreed, navigate]);
+  }, [file, agreed, isAuthenticated, navigate]);
+
+  useEffect(() => { document.title = 'Transcriber Pro — Speech to Text'; }, []);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-bg-primary bg-noise flex flex-col">
+      <Nav />
 
-      {/* ── NAV ─────────────────────────────────────── */}
-      <nav className="sticky top-0 z-50 bg-white border-b border-zinc-100">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2 font-bold text-zinc-900">
-            <div className="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center">
-              <Mic size={15} className="text-white" />
-            </div>
-            Transcriber Pro
-          </div>
-          <Link to="/pricing" className="text-sm text-zinc-500 hover:text-zinc-900 transition-colors font-medium">
-            Pricing
-          </Link>
-        </div>
-      </nav>
-
-      {/* ── HERO ─────────────────────────────────────── */}
-      <section className="bg-white pt-20 pb-16 px-4">
-        <motion.div {...fadeUp(0)} className="max-w-5xl mx-auto">
-          {/* headline */}
-          <h1 className="text-5xl sm:text-6xl font-extrabold text-zinc-900 leading-[1.1] tracking-tight mb-5 max-w-2xl">
-            Your podcast,<br />
-            <span className="text-violet-600">transcribed in 3 minutes</span>
-          </h1>
-
-          {/* subline */}
-          <p className="text-lg text-zinc-500 leading-relaxed mb-8 max-w-lg">
-            Upload your audio. Get accurate transcripts with speaker labels,
-            timestamps, and an interactive editor.
-          </p>
-
-          {/* CTA */}
-          <a
-            href="#upload"
-            className="inline-flex bg-violet-600 hover:bg-violet-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
+      {/* ── HERO ──────────────────────────────────── */}
+      <section className="relative pt-24 pb-12 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          {/* Animated mic icon */}
+          <motion.div
+            {...fadeUp(0)}
+            className="inline-flex mb-8"
           >
-            Upload my audio — it's free
-          </a>
+            <motion.div
+              animate={{ scale: [1, 1.08, 1] }}
+              transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
+              className="w-20 h-20 rounded-2xl bg-accent-soft flex items-center justify-center"
+            >
+              <Mic size={36} className="text-accent" />
+            </motion.div>
+          </motion.div>
 
-          {/* social proof */}
-          <p className="mt-5 text-sm text-zinc-400">
-            Used by indie podcasters, journalists, and content creators.
-          </p>
-        </motion.div>
-      </section>
+          <motion.h1 {...fadeUp(0.1)} className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-text-primary leading-[1.08] tracking-tight mb-6">
+            Speech to text,{' '}
+            <span className="text-gradient">in minutes</span>
+          </motion.h1>
 
-      {/* ── HOW IT WORKS ─────────────────────────────── */}
-      <section className="py-16 px-4">
-        <div className="max-w-3xl mx-auto">
-          <motion.h2 {...fadeUp(0)} className="text-2xl font-bold text-zinc-900 text-center mb-12">
-            From file to transcript in 3 minutes
-          </motion.h2>
-          <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-10">
-            {/* connecting line */}
-            <div className="hidden sm:block absolute top-7 left-[calc(16.6%+28px)] right-[calc(16.6%+28px)] h-px bg-zinc-100" />
-            <Step icon={Upload}   number="1" title="Upload"     desc="Drag & drop MP3, WAV, or M4A — up to 500 MB"       delay={0.05} />
-            <Step icon={Cpu}      number="2" title="Transcribe" desc="AI processes your audio with speaker detection"     delay={0.15} />
-            <Step icon={FileEdit} number="3" title="Export"     desc="Edit, then download TXT, SRT, VTT, or JSON"         delay={0.25} />
-          </div>
-        </div>
-      </section>
-
-      {/* ── UPLOAD FORM ──────────────────────────────── */}
-      <section id="upload" className="py-16 px-4 bg-zinc-50">
-        <div className="max-w-lg mx-auto">
-          <motion.h2 {...fadeUp(0)} className="text-2xl font-bold text-zinc-900 text-center mb-2">
-            Upload your audio file
-          </motion.h2>
-          <motion.p {...fadeUp(0.05)} className="text-zinc-500 text-center text-sm mb-8">
-            MP3, WAV, M4A supported · Max 500 MB · No signup required
+          <motion.p {...fadeUp(0.2)} className="text-lg sm:text-xl text-text-secondary max-w-xl mx-auto mb-10 leading-relaxed">
+            Upload your audio and get accurate transcripts with speaker labels, timestamps, and an interactive editor — no signup required.
           </motion.p>
 
-          <motion.div {...fadeUp(0.1)} className="bg-white rounded-2xl shadow-md border border-zinc-100 p-8">
-            {/* drop zone */}
+          {/* ── UPLOAD ZONE ────────────────────────── */}
+          <motion.div {...fadeUp(0.3)} className="max-w-2xl mx-auto">
             <div
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
-              onClick={() => document.getElementById('fileInput')?.click()}
-              className={[
-                'border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200',
-                dragOver
-                  ? 'border-violet-400 bg-violet-50 scale-[1.02]'
+              onClick={() => document.getElementById('hero-file-input')?.click()}
+              className={`
+                relative border-2 border-dashed rounded-2xl p-12 cursor-pointer
+                transition-all duration-300 ease-spring
+                ${dragOver
+                  ? 'border-accent bg-accent-soft scale-[1.02] shadow-glow'
                   : file
-                    ? 'border-emerald-300 bg-emerald-50'
-                    : 'border-zinc-200 hover:border-violet-300 hover:bg-violet-50/30',
-              ].join(' ')}
+                    ? 'border-success bg-success-soft'
+                    : 'border-border-primary hover:border-accent/50 hover:bg-accent-soft/30'
+                }
+              `}
             >
               {file ? (
-                <div className="flex items-center justify-center gap-2 text-emerald-700">
-                  <CheckCircle size={22} />
-                  <div className="text-left">
-                    <p className="font-semibold text-sm">{file.name}</p>
-                    <p className="text-xs text-emerald-600">{formatSize(file.size)}</p>
-                  </div>
+                <div className="flex flex-col items-center gap-3">
+                  <span className="text-4xl">
+                    {file.type?.includes('wav') ? '🎵' : file.type?.includes('mp4') || file.type?.includes('m4a') ? '🍎' : '🎧'}
+                  </span>
+                  <p className="font-semibold text-text-primary">{file.name}</p>
+                  <p className="text-sm text-text-secondary">{formatSize(file.size)} · {file.type?.split('/')[1]?.toUpperCase()}</p>
                 </div>
               ) : (
-                <div className="text-zinc-400">
-                  <UploadCloud className="mx-auto w-10 h-10 mb-3 text-zinc-300" />
-                  <p className="font-medium text-zinc-600 text-sm">Drop your audio file here</p>
-                  <p className="text-xs mt-1">or click to browse</p>
+                <div className="flex flex-col items-center gap-3">
+                  <motion.div
+                    animate={dragOver ? { y: [-2, 2, -2], transition: { repeat: Infinity, duration: 1.5 } } : {}}
+                  >
+                    <UploadCloud size={48} className="text-text-tertiary" />
+                  </motion.div>
+                  <p className="font-semibold text-text-primary text-lg">Drop your audio file here</p>
+                  <p className="text-sm text-text-secondary">or click to browse · MP3, WAV, M4A · up to 500 MB</p>
                 </div>
               )}
               <input
-                id="fileInput"
+                id="hero-file-input"
                 type="file"
                 accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/m4a"
                 className="hidden"
@@ -218,80 +154,152 @@ const Home = () => {
               />
             </div>
 
-            {/* error */}
-            {error && (
-              <div className="mt-3 flex items-center gap-2 text-red-600 text-sm bg-red-50 rounded-lg px-3 py-2">
-                <AlertCircle size={15} className="shrink-0" />
-                {error}
-              </div>
-            )}
+            {/* Error */}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="mt-4 p-3 bg-error-soft text-error rounded-xl text-sm font-medium"
+                >
+                  {error}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {/* upload progress */}
+            {/* Upload progress */}
             {uploading && (
               <div className="mt-4">
-                <ProgressBar value={uploadProgress} />
-                <p className="text-xs text-zinc-400 mt-1.5 text-center tabular-nums">{uploadProgress}% uploaded</p>
+                <div className="h-1.5 bg-bg-tertiary rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-accent rounded-full"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${uploadProgress}%` }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                  />
+                </div>
+                <p className="text-xs text-text-tertiary mt-2 text-center">{uploadProgress}% uploaded</p>
               </div>
             )}
 
-            {/* terms */}
-            <label className="flex items-start gap-2.5 mt-5 text-sm text-zinc-500 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-0.5 accent-violet-600"
-              />
-              <span>
-                I agree to the{' '}
-                <a href="#" className="text-violet-600 hover:underline">Terms</a>
-                {' '}and{' '}
-                <a href="#" className="text-violet-600 hover:underline">Privacy Policy</a>
-              </span>
-            </label>
+            {/* Terms + Button */}
+            {file && !uploading && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                className="mt-6 space-y-4"
+              >
+                <label className="flex items-center justify-center gap-2.5 text-sm text-text-secondary cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    className="accent-accent rounded"
+                  />
+                  I agree to the Terms of Service and Privacy Policy
+                </label>
+                <Button
+                  onClick={handleUpload}
+                  disabled={!agreed}
+                  size="lg"
+                  className="w-full"
+                >
+                  <Mic size={18} />
+                  Transcribe my audio
+                </Button>
+              </motion.div>
+            )}
+          </motion.div>
 
-            {/* submit */}
-            <motion.button
-              whileHover={!file || !agreed || uploading ? {} : { scale: 1.01 }}
-              whileTap={!file || !agreed || uploading ? {} : { scale: 0.98 }}
-              onClick={handleUpload}
-              disabled={!file || !agreed || uploading}
-              className={[
-                'mt-5 w-full py-3 rounded-xl font-semibold text-sm transition-all',
-                !file || !agreed || uploading
-                  ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
-                  : 'bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-200',
-              ].join(' ')}
-            >
-              {uploading ? 'Uploading…' : 'Transcribe my audio'}
-            </motion.button>
+          {/* Trust badges */}
+          <motion.div {...fadeUp(0.5)} className="mt-10 flex items-center justify-center gap-6 text-xs text-text-tertiary">
+            <span className="flex items-center gap-1.5">
+              <Shield size={14} /> Auto-deleted after 24h
+            </span>
+            <span className="w-1 h-1 rounded-full bg-border-primary" />
+            <span className="flex items-center gap-1.5">
+              <Check size={14} /> No AI training
+            </span>
+            <span className="w-1 h-1 rounded-full bg-border-primary" />
+            <span className="flex items-center gap-1.5">
+              <Check size={14} /> GDPR compliant
+            </span>
           </motion.div>
         </div>
       </section>
 
-      {/* ── FEATURES ─────────────────────────────────── */}
-      <section className="py-16 px-4">
-        <div className="max-w-3xl mx-auto">
-          <motion.h2 {...fadeUp(0)} className="text-2xl font-bold text-zinc-900 text-center mb-10">
-            Built for podcasters who edit alone
-          </motion.h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <Feature icon={Users}  title="Speaker diarization" desc="Know exactly who said what — labeled automatically by speaker."        delay={0.05} />
-            <Feature icon={Clock}  title="Word timestamps"     desc="Click any word to jump to that exact moment in the audio."             delay={0.15} />
-            <Feature icon={Shield} title="Private & temporary" desc="Files are deleted after 24 hours. No account or signup required."      delay={0.25} />
+      {/* ── HOW IT WORKS ──────────────────────────── */}
+      <section className="py-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-14"
+          >
+            <h2 className="text-3xl font-bold text-text-primary mb-3">How it works</h2>
+            <p className="text-text-secondary">Three simple steps to get your transcript.</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              { icon: Upload, title: 'Upload', desc: 'Drag and drop your audio file. We support MP3, WAV, and M4A formats.' },
+              { icon: Cpu, title: 'Process', desc: 'Our AI transcribes your audio with speaker detection and word timestamps.' },
+              { icon: FileEdit, title: 'Export', desc: 'Edit the transcript and download in TXT, SRT, VTT, JSON, or PDF.' },
+            ].map((step, i) => (
+              <motion.div
+                key={step.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.1 }}
+                className="text-center"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-accent-soft flex items-center justify-center mx-auto mb-4">
+                  <step.icon size={24} className="text-accent" />
+                </div>
+                <h3 className="font-semibold text-text-primary mb-2">{step.title}</h3>
+                <p className="text-sm text-text-secondary leading-relaxed">{step.desc}</p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── FOOTER ───────────────────────────────────── */}
-      <footer className="bg-zinc-50 border-t border-zinc-100 py-8 text-center text-sm text-zinc-400">
-        <div className="flex items-center justify-center gap-4">
-          <span>© 2025 Transcriber Pro</span>
-          <a href="#" className="hover:text-zinc-600 transition-colors">Privacy</a>
-          <a href="#" className="hover:text-zinc-600 transition-colors">Terms</a>
-        </div>
-      </footer>
+      {/* ── FEATURES ───────────────────────────────── */}
+      <section className="py-20 px-4 bg-bg-tertiary/50">
+        <div className="max-w-4xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-14"
+          >
+            <h2 className="text-3xl font-bold text-text-primary mb-3">Built for creators</h2>
+            <p className="text-text-secondary">Everything you need to work with transcripts efficiently.</p>
+          </motion.div>
 
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { icon: Users, title: 'Speaker diarization', desc: 'Automatically detect and label different speakers in your audio.' },
+              { icon: Clock, title: 'Word-level timestamps', desc: 'Click any word to jump to that exact moment in the audio.' },
+              { icon: Shield, title: 'Private & secure', desc: 'Files are encrypted and deleted after 24 hours. Your data stays yours.' },
+            ].map((feat, i) => (
+              <Card key={feat.title} className="text-center">
+                <div className="w-12 h-12 rounded-xl bg-accent-soft flex items-center justify-center mx-auto mb-4">
+                  <feat.icon size={22} className="text-accent" />
+                </div>
+                <h3 className="font-semibold text-text-primary mb-2">{feat.title}</h3>
+                <p className="text-sm text-text-secondary leading-relaxed">{feat.desc}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Footer />
     </div>
   );
 };

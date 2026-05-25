@@ -1,33 +1,44 @@
 package com.transcriber.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.transcriber.model.TranscriptionTask;
-import com.transcriber.model.TranscriptionTask.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.transcriber.model.Task;
+import com.transcriber.security.UserPrincipal;
 import com.transcriber.service.DeepgramService;
-import com.transcriber.service.TaskStore;
+import com.transcriber.service.TaskService;
+
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.Map;
-import java.util.UUID;
-import java.io.BufferedInputStream;
-import java.io.InputStream;
 
 @Slf4j
 @RestController
@@ -35,200 +46,246 @@ import java.io.InputStream;
 @Tag(name = "Transcription API", description = "Endpoints for uploading audio and retrieving transcription results")
 public class TaskController {
 
-    private final TaskStore taskStore;
+    private final TaskService taskService;
     private final DeepgramService deepgramService;
     private final Path uploadDir = Path.of("uploads");
 
-    public TaskController(TaskStore taskStore, DeepgramService deepgramService) {
-        this.taskStore = taskStore;
+    public TaskController(TaskService taskService, DeepgramService deepgramService) {
+        this.taskService = taskService;
         this.deepgramService = deepgramService;
         try {
             Files.createDirectories(uploadDir);
-            log.info("Upload directory created at {}", uploadDir.toAbsolutePath());
         } catch (IOException e) {
-            log.error("Could not create upload directory", e);
             throw new RuntimeException("Could not create upload directory", e);
         }
     }
 
     @Operation(summary = "Upload an audio file for transcription", description = "Accepts a multipart file upload, creates a task, and starts asynchronous transcription.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Task created successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UploadResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid input (e.g., empty file or unsupported format)", content = @Content(mediaType = "application/json")),
-            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(mediaType = "application/json"))
+            @ApiResponse(responseCode = "200", description = "Task created successfully",
+                    content = @Content(schema = @Schema(example = "{\"taskId\":\"d2f335fa-0b4e-43ae-9836-447aa14cc418\",\"status\":\"PROCESSING\"}"))),
+            @ApiResponse(responseCode = "400", description = "Invalid input (e.g., empty file or unsupported format)"),
+            @ApiResponse(responseCode = "403", description = "Monthly limit exceeded",
+                    content = @Content(schema = @Schema(example = "{\"error\":\"Monthly limit exceeded. Upgrade your plan.\"}"))),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping("/tasks")
-    public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file) {
-        log.info("Received upload request: fileName={}, size={}", file.getOriginalFilename(), file.getSize());
+    public ResponseEntity<?> uploadFile(
+            @Parameter(description = "Audio file to transcribe") @RequestParam("file") MultipartFile file,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        UUID userId = principal.userId();
 
-        if (file.isEmpty()) {
-            log.warn("Upload request rejected: file is empty");
-            return ResponseEntity.badRequest().body(error("File is empty"));
-        }
-
-        try {
-            validateAudioFile(file);
-        } catch (IOException e) {
-            log.warn("Invalid audio file: {}", e.getMessage());
-            return ResponseEntity.badRequest().body(error("Invalid audio file: " + e.getMessage()));
-        }
-
-        var taskId = UUID.randomUUID().toString();
-        log.info("Generated taskId={}", taskId);
-
-        var taskDir = uploadDir.resolve(taskId);
+        String taskId = UUID.randomUUID().toString();
+        Path taskDir = uploadDir.resolve(taskId);
         try {
             Files.createDirectories(taskDir);
-            log.info("Created task directory: {}", taskDir);
         } catch (IOException e) {
-            log.error("Failed to create task directory {}: {}", taskDir, e.getMessage());
-            return ResponseEntity.internalServerError().body(error("Could not create task directory"));
+            return ResponseEntity.internalServerError().body(Map.of("error", "Could not create task directory"));
         }
 
-        var originalFilename = file.getOriginalFilename();
-        var extension = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-        }
-        var storedFilename = "audio" + extension;
-        var audioPath = taskDir.resolve(storedFilename);
-
-        try (var inputStream = file.getInputStream()) {
-            long bytes = Files.copy(inputStream, audioPath, StandardCopyOption.REPLACE_EXISTING);
-            log.info("Saved file: path={}, bytes={}", audioPath, bytes);
+        String originalFilename = file.getOriginalFilename();
+        Path audioPath = taskDir.resolve("audio" + getExtension(originalFilename));
+        try {
+            Files.copy(file.getInputStream(), audioPath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            log.error("Failed to save file for task {}: {}", taskId, e.getMessage());
-            return ResponseEntity.internalServerError().body(error("Failed to save file"));
+            return ResponseEntity.internalServerError().body(Map.of("error", "Failed to save file"));
         }
 
-        var task = new TranscriptionTask(taskId, originalFilename, audioPath.toString());
-        task.setStatus(new Processing(10));
-        taskStore.add(task);
-        log.info("Task {} added to store, initial status: processing (10%)", taskId);
+        try {
+            Task task = taskService.createTask(userId, originalFilename, audioPath.toString());
+            deepgramService.transcribe(task.getId(), audioPath.toString());
+            return ResponseEntity.ok(Map.of("taskId", task.getId().toString(), "status", task.getStatus()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
+        }
+    }
 
-        // Запуск асинхронной обработки
-        deepgramService.transcribe(taskId, audioPath.toString(), taskStore);
-        log.info("Async transcription started for task {}", taskId);
+    @Operation(summary = "Upload an audio file anonymously", description = "Public endpoint for uploading audio without authentication. The task is not linked to any user.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Task created successfully",
+                    content = @Content(schema = @Schema(example = "{\"taskId\":\"d2f335fa-0b4e-43ae-9836-447aa14cc418\",\"status\":\"PROCESSING\"}"))),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    @PostMapping("/tasks/public")
+    public ResponseEntity<?> uploadFilePublic(
+            @Parameter(description = "Audio file to transcribe") @RequestParam("file") MultipartFile file) {
+        String taskId = UUID.randomUUID().toString();
+        Path taskDir = uploadDir.resolve(taskId);
+        try {
+            Files.createDirectories(taskDir);
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body(Map.of("error", "Could not create task directory"));
+        }
 
-        log.info("Request completed: taskId={}, status=processing", taskId);
-        return ResponseEntity.ok(Map.of("taskId", taskId, "status", "processing"));
+        String originalFilename = file.getOriginalFilename();
+        Path audioPath = taskDir.resolve("audio" + getExtension(originalFilename));
+        try {
+            Files.copy(file.getInputStream(), audioPath, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body(Map.of("error", "Failed to save file"));
+        }
+
+        Task task = taskService.createAnonymousTask(originalFilename, audioPath.toString());
+        return ResponseEntity.ok(Map.of("taskId", task.getId().toString(), "status", task.getStatus()));
+    }
+
+    @Operation(summary = "Get anonymous task status", description = "Returns status and transcript for anonymous tasks (no auth required).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Task status and optional transcript"),
+            @ApiResponse(responseCode = "404", description = "Task not found or belongs to a user")
+    })
+    @GetMapping("/tasks/public/{taskId}")
+    public ResponseEntity<?> getPublicTaskStatus(@PathVariable UUID taskId, Authentication authentication) {
+        Optional<Task> taskOpt;
+
+        if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal) {
+            taskOpt = taskService.claimAndGetTask(taskId, principal.userId());
+            if (taskOpt.isPresent() && "PENDING_AUTH".equals(taskOpt.get().getStatus())) {
+                Task task = taskOpt.get();
+                taskService.updateTaskStatus(task.getId(), "PROCESSING", null);
+                task.setStatus("PROCESSING");
+                deepgramService.transcribe(task.getId(), task.getAudioPath());
+            }
+        } else {
+            taskOpt = taskService.getAnonymousTask(taskId);
+        }
+
+        return taskOpt
+                .map(task -> {
+                    Map<String, Object> response = new LinkedHashMap<>();
+                    response.put("taskId", task.getId().toString());
+                    response.put("status", task.getStatus());
+                    response.put("progress", task.getProgress());
+                    if ("COMPLETED".equals(task.getStatus()) && task.getTranscriptPath() != null) {
+                        try {
+                            String json = Files.readString(Path.of(task.getTranscriptPath()));
+                            response.put("result", new ObjectMapper().readValue(json, Object.class));
+                        } catch (Exception e) {
+                            log.warn("Could not read transcript for task {}", taskId);
+                        }
+                    }
+                    return ResponseEntity.ok(response);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @Operation(summary = "Get task status and result", description = "Returns the current status of the transcription task. If completed, the result field contains the transcript data.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Task status retrieved", content = @Content(mediaType = "application/json")),
-            @ApiResponse(responseCode = "404", description = "Task not found", content = @Content(mediaType = "application/json"))
+            @ApiResponse(responseCode = "200", description = "Task status retrieved"),
+            @ApiResponse(responseCode = "404", description = "Task not found or not owned by the current user")
     })
     @GetMapping("/tasks/{taskId}")
-    public ResponseEntity<?> getTaskStatus(@PathVariable String taskId) {
-        log.info("Status request for task {}", taskId);
-
-        var taskOpt = taskStore.get(taskId);
-        if (taskOpt.isEmpty()) {
-            log.warn("Task {} not found", taskId);
+    public ResponseEntity<?> getTask(
+            @Parameter(description = "Task UUID") @PathVariable UUID taskId,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            Task task = taskService.getTaskForUser(taskId, principal.userId());
+            return ResponseEntity.ok(Map.of(
+                    "taskId", task.getId().toString(),
+                    "status", task.getStatus(),
+                    "progress", task.getProgress(),
+                    "originalFilename", task.getOriginalFilename()
+            ));
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
-        var task = taskOpt.get();
+    }
 
-        var response = switch (task.getStatus()) {
-            case Pending p -> new TaskStatusResponse(task.getTaskId(), "pending", 0);
-            case Processing p -> {
-                log.info("Task {} is processing: {}%", taskId, p.progressPercent());
-                yield new TaskStatusResponse(task.getTaskId(), "processing", p.progressPercent());
-            }
-            case Completed c -> {
-                Path path = Path.of(c.transcriptPath());
-                try {
-                    String json = Files.readString(path);
-                    Object result = new ObjectMapper().readValue(json, Object.class);
-                    log.info("Task {} completed, result size: {}", taskId, json.length());
-                    yield new TaskStatusResponseWithResult(task.getTaskId(), "completed", 100, result);
-                } catch (IOException e) {
-                    log.error("Failed to read transcript file for task {}", taskId, e);
-                    yield new TaskStatusResponse(task.getTaskId(), "completed", 100, "Transcript file read error");
-                }
-            }
-            case Failed f -> {
-                log.warn("Task {} failed: {}", taskId, f.errorMessage());
-                yield new TaskStatusResponse(task.getTaskId(), "failed", 0, f.errorMessage());
-            }
-        };
+    @Operation(summary = "Delete a task", description = "Deletes the transcription task. Only the owner can delete it.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Task deleted",
+                    content = @Content(schema = @Schema(example = "{\"message\":\"Task deleted\"}"))),
+            @ApiResponse(responseCode = "404", description = "Task not found or not owned by the current user")
+    })
+    @DeleteMapping("/tasks/{taskId}")
+    public ResponseEntity<?> deleteTask(
+            @Parameter(description = "Task UUID") @PathVariable UUID taskId,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        log.info("[DELETE] taskId={} userId={}", taskId, principal.userId());
+        try {
+            taskService.deleteTask(taskId, principal.userId());
+            log.info("[DELETE] success taskId={}", taskId);
+            return ResponseEntity.ok(Map.of("message", "Task deleted"));
+        } catch (IllegalArgumentException e) {
+            log.warn("[DELETE] not found taskId={} userId={}", taskId, principal.userId());
+            return ResponseEntity.notFound().build();
+        }
+    }
 
-        return ResponseEntity.ok(response);
+    @Operation(summary = "Get transcript data", description = "Returns the transcript JSON for a completed task.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Transcript JSON"),
+            @ApiResponse(responseCode = "404", description = "Task not found, not owned, or not yet completed")
+    })
+    @GetMapping("/tasks/{taskId}/transcript")
+    public ResponseEntity<?> getTranscript(
+            @PathVariable UUID taskId,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            Task task = taskService.getTaskForUser(taskId, principal.userId());
+            if (!"COMPLETED".equals(task.getStatus()) || task.getTranscriptPath() == null) {
+                return ResponseEntity.notFound().build();
+            }
+            Path transcriptPath = Path.of(task.getTranscriptPath());
+            if (!Files.exists(transcriptPath)) {
+                return ResponseEntity.notFound().build();
+            }
+            String json = Files.readString(transcriptPath);
+            return ResponseEntity.ok()
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .body(new ObjectMapper().readValue(json, Object.class));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            log.error("Error reading transcript for task {}", taskId, e);
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
     @Operation(summary = "Get the original audio file", description = "Streams the uploaded audio file for playback. Supports HTTP Range headers for seeking.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Audio file streamed", content = @Content(mediaType = "audio/mpeg")),
-            @ApiResponse(responseCode = "404", description = "Task or audio file not found", content = @Content(mediaType = "application/json"))
+            @ApiResponse(responseCode = "200", description = "Audio file streamed",
+                    content = @Content(mediaType = "audio/mpeg")),
+            @ApiResponse(responseCode = "404", description = "Task or audio file not found"),
+            @ApiResponse(responseCode = "410", description = "Audio was deleted after 24h retention period",
+                    content = @Content(schema = @Schema(example = "{\"error\":\"Audio has been deleted\",\"deletedAt\":\"2026-05-21T12:00:00Z\"}")))
     })
     @GetMapping("/tasks/{taskId}/audio")
-    public ResponseEntity<Resource> getAudio(@PathVariable String taskId) throws IOException {
-        log.info("Audio request for task {}", taskId);
-        var taskOpt = taskStore.get(taskId);
-        if (taskOpt.isEmpty()) {
-            log.warn("Task {} not found for audio", taskId);
-            return ResponseEntity.notFound().build();
-        }
-        var task = taskOpt.get();
-        Path audioPath = Path.of(task.getAudioFilePath());
-        if (!Files.exists(audioPath)) {
-            log.warn("Audio file not found for task {}: {}", taskId, audioPath);
-            return ResponseEntity.notFound().build();
-        }
-        FileSystemResource resource = new FileSystemResource(audioPath);
-        log.info("Serving audio for task {}: {} ({} bytes)", taskId, audioPath, resource.contentLength());
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType("audio/mpeg"))
-                .header(HttpHeaders.ACCEPT_RANGES, "bytes")
-                .body(resource);
-    }
-
-    public record TaskStatusResponseWithResult(String taskId, String status, int progress, Object result) {}
-
-
-    private void validateAudioFile(MultipartFile file) throws IOException {
-        byte[] header = new byte[12];
-        try (InputStream is = new BufferedInputStream(file.getInputStream())) {
-            is.mark(12);
-            int read = is.read(header);
-            is.reset();
-            if (read < 12) {
-                throw new IOException("File too small to validate");
+    public ResponseEntity<?> getAudio(
+            @Parameter(description = "Task UUID") @PathVariable UUID taskId,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            Task task = taskService.getTaskForUser(taskId, principal.userId());
+            if (task.getAudioDeletedAt() != null) {
+                return ResponseEntity.status(HttpStatus.GONE)
+                        .body(Map.of("error", "Audio has been deleted", "deletedAt", task.getAudioDeletedAt().toString()));
             }
-        }
-        // MP3: ID3 tag или sync bits
-        boolean isMp3 = (header[0] == 'I' && header[1] == 'D' && header[2] == '3') ||
-                ((header[0] & 0xFF) == 0xFF && (header[1] & 0xE0) == 0xE0);
-        // WAV: RIFF
-        boolean isWav = header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F';
-        // M4A/MP4: ftyp
-        boolean isMp4 = header[4] == 'f' && header[5] == 't' && header[6] == 'y' && header[7] == 'p';
-
-        if (!(isMp3 || isWav || isMp4)) {
-            throw new IOException("Unsupported audio format");
+            if (task.getAudioPath() == null) {
+                return ResponseEntity.notFound().build();
+            }
+            Path audioPath = Path.of(task.getAudioPath());
+            if (!Files.exists(audioPath)) {
+                return ResponseEntity.notFound().build();
+            }
+            FileSystemResource resource = new FileSystemResource(audioPath);
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType("audio/mpeg"))
+                    .header(HttpHeaders.ACCEPT_RANGES, "bytes")
+                    .body(resource);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
         }
     }
 
-    private Map<String, String> error(String message) {
-        return Map.of("error", message);
-    }
-
-    @Schema(description = "Response returned when a new transcription task is created")
-    public record UploadResponse(
-            @Schema(description = "Unique identifier of the task", example = "d2f335fa-0b4e-43ae-9836-447aa14cc418") String taskId,
-            @Schema(description = "Current status of the task", example = "processing") String status
-    ) {}
-
-    @Schema(description = "Response with task status and optional result data")
-    public record TaskStatusResponse(
-            @Schema(description = "Unique identifier of the task") String taskId,
-            @Schema(description = "Current status", example = "completed") String status,
-            @Schema(description = "Processing progress (0-100)") int progress,
-            @Schema(description = "Error message (only present if status is 'failed')", nullable = true) String error
-    ) {
-        public TaskStatusResponse(String taskId, String status, int progress) {
-            this(taskId, status, progress, null);
+    private String getExtension(String filename) {
+        if (filename != null && filename.contains(".")) {
+            return filename.substring(filename.lastIndexOf("."));
         }
+        return "";
     }
 }

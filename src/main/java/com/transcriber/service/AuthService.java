@@ -1,0 +1,138 @@
+package com.transcriber.service;
+
+import com.transcriber.model.RefreshToken;
+import com.transcriber.model.User;
+import com.transcriber.repository.RefreshTokenRepository;
+import com.transcriber.repository.UserRepository;
+import com.transcriber.security.JwtTokenProvider;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.UUID;
+
+@Service
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final EmailService emailService;
+
+    public AuthService(UserRepository userRepository,
+                       RefreshTokenRepository refreshTokenRepository,
+                       PasswordEncoder passwordEncoder,
+                       JwtTokenProvider jwtTokenProvider,
+                       EmailService emailService) {
+        this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtTokenProvider = jwtTokenProvider;
+        this.emailService = emailService;
+    }
+
+    public record AuthTokens(String accessToken, String refreshToken) {}
+
+    @Transactional
+    public void register(String email, String password) {
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+        User user = new User();
+        user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode(password));
+        user = userRepository.save(user);
+
+        String verificationToken = jwtTokenProvider.generateAccessToken(user.getId(), email);
+        emailService.sendVerificationEmail(email, verificationToken);
+    }
+
+    @Transactional
+    public AuthTokens login(String email, String password) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw new IllegalArgumentException("Invalid password");
+        }
+        if (!user.isEmailVerified()) {
+            throw new IllegalStateException("Email not verified");
+        }
+        return issueTokens(user);
+    }
+
+    @Transactional
+    public AuthTokens refresh(String rawRefreshToken) {
+        String hashed = hashToken(rawRefreshToken);
+        RefreshToken storedToken = refreshTokenRepository.findByTokenHash(hashed)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid refresh token"));
+        if (storedToken.getExpiresAt().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(storedToken);
+            throw new IllegalArgumentException("Refresh token expired");
+        }
+        refreshTokenRepository.delete(storedToken);
+        return issueTokens(storedToken.getUser());
+    }
+
+    public void forgotPassword(String email) {
+        userRepository.findByEmail(email).ifPresent(user -> {
+            String resetToken = jwtTokenProvider.generateAccessToken(user.getId(), email);
+            emailService.sendPasswordResetEmail(email, resetToken);
+        });
+    }
+
+    @Transactional
+    public void resetPassword(String token, String newPassword) {
+        if (!jwtTokenProvider.validateToken(token)) {
+            throw new IllegalArgumentException("Invalid reset token");
+        }
+        UUID userId = jwtTokenProvider.getUserIdFromToken(token);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void verifyEmail(String token) {
+        if (!jwtTokenProvider.validateToken(token)) {
+            throw new IllegalArgumentException("Invalid verification token");
+        }
+        UUID userId = jwtTokenProvider.getUserIdFromToken(token);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        user.setEmailVerified(true);
+        userRepository.save(user);
+    }
+
+    private AuthTokens issueTokens(User user) {
+        refreshTokenRepository.deleteByUser(user);
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getId(), user.getEmail());
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
+        saveRefreshToken(user, refreshToken);
+        return new AuthTokens(accessToken, refreshToken);
+    }
+
+    private void saveRefreshToken(User user, String rawToken) {
+        RefreshToken rt = new RefreshToken();
+        rt.setUser(user);
+        rt.setTokenHash(hashToken(rawToken));
+        rt.setExpiresAt(Instant.now().plusSeconds(30 * 24 * 3600)); // 30 дней
+        refreshTokenRepository.save(rt);
+    }
+
+    private String hashToken(String token) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(token.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
+    }
+}
