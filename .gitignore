@@ -31,13 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
-.claude
+.claude/
 
 *.txt
 uploads/
 .mcp.json
-collect_frontend.py
 collect.bat
-press_enter.py
+*.py
 *.exe
 *.md
