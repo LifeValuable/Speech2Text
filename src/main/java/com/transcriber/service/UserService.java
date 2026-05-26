@@ -4,6 +4,7 @@ import com.transcriber.model.Task;
 import com.transcriber.model.User;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
+import com.transcriber.security.JwtTokenProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,8 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.UUID;
+import java.time.Instant;
+import java.util.*;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -24,15 +25,18 @@ public class UserService {
     private final TaskRepository taskRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     public UserService(UserRepository userRepository,
                        TaskRepository taskRepository,
                        PasswordEncoder passwordEncoder,
-                       EmailService emailService) {
+                       EmailService emailService,
+                       JwtTokenProvider jwtTokenProvider) {
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.jwtTokenProvider = jwtTokenProvider;
     }
 
     public User getUserById(UUID userId) {
@@ -58,18 +62,108 @@ public class UserService {
     }
 
     @Transactional
+    public void requestEmailChange(UUID userId, String newEmail) {
+        if (userRepository.existsByEmail(newEmail)) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+        User user = getUserById(userId);
+        // Token encodes userId|newEmail — JwtTokenProvider wraps subject as userId
+        String token = jwtTokenProvider.generateEmailChangeToken(user.getId(), newEmail);
+        emailService.sendEmailChangeVerificationEmail(newEmail, token);
+    }
+
+    @Transactional
+    public void confirmEmailChange(UUID userId, String token) {
+        if (!jwtTokenProvider.validateToken(token)) {
+            throw new IllegalArgumentException("Invalid or expired token");
+        }
+        String newEmail = jwtTokenProvider.getEmailChangeTarget(token);
+        UUID tokenUserId = jwtTokenProvider.getUserIdFromToken(token);
+        if (!tokenUserId.equals(userId)) {
+            throw new IllegalArgumentException("Token does not match user");
+        }
+        if (userRepository.existsByEmail(newEmail)) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+        User user = getUserById(userId);
+        user.setEmail(newEmail);
+        user.setUpdatedAt(Instant.now());
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void confirmEmailChangeFromToken(String token) {
+        if (!jwtTokenProvider.validateToken(token)) {
+            throw new IllegalArgumentException("Invalid or expired token");
+        }
+        String newEmail = jwtTokenProvider.getEmailChangeTarget(token);
+        if (newEmail == null) {
+            throw new IllegalArgumentException("Invalid token type");
+        }
+        UUID tokenUserId = jwtTokenProvider.getUserIdFromToken(token);
+        if (userRepository.existsByEmail(newEmail)) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+        User user = getUserById(tokenUserId);
+        user.setEmail(newEmail);
+        user.setUpdatedAt(Instant.now());
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void updateNotificationPreferences(UUID userId, boolean emailNotificationsEnabled) {
+        User user = getUserById(userId);
+        user.setEmailNotificationsEnabled(emailNotificationsEnabled);
+        userRepository.save(user);
+    }
+
+    public Map<String, Object> exportUserData(UUID userId) {
+        User user = getUserById(userId);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", user.getId());
+        data.put("email", user.getEmail());
+        data.put("name", user.getName());
+        data.put("emailVerified", user.isEmailVerified());
+        data.put("authProvider", user.getAuthProvider());
+        data.put("role", user.getRole());
+        data.put("emailNotificationsEnabled", user.isEmailNotificationsEnabled());
+        data.put("createdAt", user.getCreatedAt());
+
+        var sub = user.getSubscription();
+        if (sub != null) {
+            Map<String, Object> subMap = new LinkedHashMap<>();
+            subMap.put("plan", sub.getPlan());
+            subMap.put("status", sub.getStatus());
+            subMap.put("currentPeriodEnd", sub.getCurrentPeriodEnd());
+            data.put("subscription", subMap);
+        }
+
+        List<Map<String, Object>> tasks = taskRepository.findByUserId(userId).stream()
+                .map(t -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", t.getId());
+                    m.put("originalFilename", t.getOriginalFilename());
+                    m.put("displayName", t.getDisplayName());
+                    m.put("status", t.getStatus());
+                    m.put("duration", t.getDuration());
+                    m.put("createdAt", t.getCreatedAt());
+                    return m;
+                })
+                .toList();
+        data.put("tasks", tasks);
+        return data;
+    }
+
+    @Transactional
     public void deleteAccount(UUID userId) {
         User user = getUserById(userId);
         String email = user.getEmail();
 
-        // Удаляем файлы всех задач пользователя с диска
         List<Task> tasks = taskRepository.findByUserId(userId);
         for (Task task : tasks) {
             deleteTaskFiles(task);
         }
 
-        // Каскадно удаляет subscription, refresh_tokens; tasks.user_id -> SET NULL,
-        // поэтому удаляем задачи явно
         taskRepository.deleteAll(tasks);
         userRepository.delete(user);
 

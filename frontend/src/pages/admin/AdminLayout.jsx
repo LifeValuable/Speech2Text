@@ -1,11 +1,12 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { LayoutDashboard, Users, ListChecks, ArrowLeft, Mic } from 'lucide-react';
+import { LayoutDashboard, Users, ListChecks, ArrowLeft, Mic, Settings } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', end: true, label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/tasks', label: 'Tasks', icon: ListChecks },
+  { to: '/admin/config', label: 'Config', icon: Settings },
 ];
 
 const AdminLayout = () => (

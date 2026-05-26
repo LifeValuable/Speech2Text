@@ -122,9 +122,9 @@ const ParagraphBlock = ({
                   ${isSelected
                     ? 'bg-accent-soft ring-1 ring-accent/50'
                     : isActive && selectedWords?.length === 0
-                      ? 'bg-warning-soft ring-1 ring-warning/50 scale-105'
+                      ? 'word-active'
                       : isActive
-                        ? 'bg-warning-soft/50'
+                        ? 'word-active-dim'
                         : 'hover:bg-bg-tertiary'
                   }
                 `}

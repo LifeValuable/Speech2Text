@@ -1,24 +1,78 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getTaskStatus, getTaskStatusAuth, getTranscript, getAudio } from '../api';
+import { getTaskStatus, getTaskStatusAuth, getTranscript, getAudio, shareTask } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import TranscriptEditor from '../components/TranscriptEditor';
-import { motion } from 'motion/react';
-import { ArrowLeft, LogIn, Mic, Moon, Sun } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowLeft, LogIn, Mic, Moon, Sun, Share2, Copy, Check, X } from 'lucide-react';
 import Button from '../components/ui/Button';
+import { useToast } from '../components/Toast';
+
+const ShareModal = ({ shareToken, onClose }) => {
+  const [copied, setCopied] = useState(false);
+  const shareUrl = `${window.location.origin}/share/${shareToken}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/40" onClick={onClose}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-bg-secondary rounded-2xl border border-border-secondary p-6 w-full max-w-md shadow-xl"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-semibold text-text-primary">Share transcript</h3>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-bg-tertiary text-text-tertiary">
+            <X size={16} />
+          </button>
+        </div>
+        <p className="text-sm text-text-secondary mb-4">
+          Anyone with this link can view the transcript (read-only, no login required).
+        </p>
+        <div className="flex items-center gap-2">
+          <input
+            readOnly
+            value={shareUrl}
+            className="flex-1 bg-bg-tertiary border border-border-primary rounded-lg px-3 py-2 text-sm text-text-primary font-mono truncate focus:outline-none"
+          />
+          <button
+            onClick={handleCopy}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-accent text-white hover:bg-accent-hover transition-colors shrink-0"
+          >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? 'Copied!' : 'Copy'}
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
 
 const Editor = () => {
   const { taskId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const addToast = useToast();
   const [data, setData] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
   const [status, setStatus] = useState('processing');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
   const [needsAuth, setNeedsAuth] = useState(false);
+  const [shareToken, setShareToken] = useState(null);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(async () => {
@@ -79,6 +133,23 @@ const Editor = () => {
     document.title = 'Transcriber Pro — Editor';
     return () => { document.title = 'Transcriber Pro — Speech to Text'; };
   }, []);
+
+  const handleShare = async () => {
+    if (shareToken) {
+      setShowShareModal(true);
+      return;
+    }
+    setSharing(true);
+    try {
+      const res = await shareTask(taskId);
+      setShareToken(res.data.shareToken);
+      setShowShareModal(true);
+    } catch {
+      addToast('Failed to create share link', 'error');
+    } finally {
+      setSharing(false);
+    }
+  };
 
   // Processing screen
   if (status === 'processing') {
@@ -188,6 +259,17 @@ const Editor = () => {
             <span className="text-xs text-text-tertiary hidden sm:block">
               Space to play/pause · Click word to seek
             </span>
+            {isAuthenticated && (
+              <button
+                onClick={handleShare}
+                disabled={sharing}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border-primary text-text-secondary hover:text-text-primary hover:border-border-secondary transition-colors"
+                title="Share transcript"
+              >
+                <Share2 size={13} />
+                {sharing ? 'Sharing...' : 'Share'}
+              </button>
+            )}
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
@@ -202,7 +284,15 @@ const Editor = () => {
       <TranscriptEditor
         transcriptData={data}
         audioSrc={audioUrl}
+        onShare={handleShare}
+        taskCompleted={status === 'completed'}
       />
+
+      <AnimatePresence>
+        {showShareModal && shareToken && (
+          <ShareModal shareToken={shareToken} onClose={() => setShowShareModal(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -29,3 +29,18 @@ export const getTranscriptions = (page = 0, size = 20) =>
 
 export const deleteTask = (taskId) =>
   apiClient.delete(`/tasks/${taskId}`);
+
+export const shareTask = (taskId) =>
+  apiClient.post(`/tasks/${taskId}/share`);
+
+export const revokeShare = (taskId) =>
+  apiClient.delete(`/tasks/${taskId}/share`);
+
+export const getSharedTask = (shareToken) =>
+  apiClient.get(`/tasks/shared/${shareToken}`);
+
+export const renameTask = (taskId, displayName) =>
+  apiClient.patch(`/tasks/${taskId}/rename`, { displayName });
+
+export const saveTranscript = (taskId, data) =>
+  apiClient.put(`/tasks/${taskId}/transcript`, data);

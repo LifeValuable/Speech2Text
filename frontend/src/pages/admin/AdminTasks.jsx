@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getAdminTasks } from '../../api';
+import { Loader2, ChevronLeft, ChevronRight, RotateCcw, XCircle } from 'lucide-react';
+import { getAdminTasks, retryAdminTask, cancelAdminTask } from '../../api';
 import { useToast } from '../../components/Toast';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
@@ -25,6 +25,7 @@ const AdminTasks = () => {
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [actionId, setActionId] = useState(null);
 
   const load = useCallback(async (p, st) => {
     setLoading(true);
@@ -41,6 +42,33 @@ const AdminTasks = () => {
   }, [addToast]);
 
   useEffect(() => { load(page, status); }, [page, status, load]);
+
+  const handleRetry = async (taskId) => {
+    setActionId(taskId);
+    try {
+      await retryAdminTask(taskId);
+      addToast('Task requeued for processing', 'success');
+      setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: 'PROCESSING', progress: 0 } : t));
+    } catch (err) {
+      addToast(err.response?.data?.error || 'Failed to retry task', 'error');
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const handleCancel = async (taskId) => {
+    if (!window.confirm('Force-cancel this task?')) return;
+    setActionId(taskId);
+    try {
+      await cancelAdminTask(taskId);
+      addToast('Task cancelled', 'success');
+      setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: 'FAILED' } : t));
+    } catch {
+      addToast('Failed to cancel task', 'error');
+    } finally {
+      setActionId(null);
+    }
+  };
 
   return (
     <div>
@@ -74,18 +102,45 @@ const AdminTasks = () => {
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Duration</th>
                   <th className="px-4 py-3 font-medium">Created</th>
+                  <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {tasks.map((t) => (
                   <tr key={t.id} className="border-b border-border-secondary last:border-0">
-                    <td className="px-4 py-3 text-text-primary truncate max-w-[200px]">{t.originalFilename || '—'}</td>
+                    <td className="px-4 py-3 text-text-primary truncate max-w-[180px]">
+                      {t.displayName || t.originalFilename || '—'}
+                    </td>
                     <td className="px-4 py-3 text-text-secondary">{t.userEmail || 'Anonymous'}</td>
                     <td className="px-4 py-3"><Badge variant={statusVariant(t.status)}>{t.status}</Badge></td>
                     <td className="px-4 py-3 text-text-secondary tabular-nums">
                       {t.duration != null ? `${Math.round(t.duration)}s` : '—'}
                     </td>
                     <td className="px-4 py-3 text-text-tertiary">{formatDate(t.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        {(t.status === 'FAILED' || t.status === 'PENDING_AUTH') && (
+                          <button
+                            title="Retry"
+                            disabled={actionId === t.id}
+                            onClick={() => handleRetry(t.id)}
+                            className="p-1.5 rounded-lg text-text-tertiary hover:text-accent hover:bg-accent-soft transition-colors disabled:opacity-50"
+                          >
+                            <RotateCcw size={14} />
+                          </button>
+                        )}
+                        {t.status === 'PROCESSING' && (
+                          <button
+                            title="Force cancel"
+                            disabled={actionId === t.id}
+                            onClick={() => handleCancel(t.id)}
+                            className="p-1.5 rounded-lg text-text-tertiary hover:text-error hover:bg-error-soft transition-colors disabled:opacity-50"
+                          >
+                            <XCircle size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>

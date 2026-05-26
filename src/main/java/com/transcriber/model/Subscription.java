@@ -32,6 +32,9 @@ public class Subscription {
     @Column(name = "external_subscription_id")
     private String externalSubscriptionId;
 
+    @Column(name = "stripe_customer_id")
+    private String stripeCustomerId;
+
     @Column(name = "current_period_end")
     private Instant currentPeriodEnd;
 

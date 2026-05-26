@@ -36,6 +36,15 @@ public class User {
     @Column(nullable = false)
     private String role = "USER";
 
+    @Column(nullable = false)
+    private boolean blocked = false;
+
+    @Column(name = "monthly_limit_override")
+    private Integer monthlyLimitOverride;
+
+    @Column(name = "email_notifications_enabled", nullable = false)
+    private boolean emailNotificationsEnabled = true;
+
     @Column(name = "created_at")
     private Instant createdAt = Instant.now();
 

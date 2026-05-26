@@ -59,6 +59,8 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     @Query("SELECT t FROM Task t WHERE t.status = 'COMPLETED'")
     List<Task> findAllCompleted();
 
+    Optional<Task> findByShareToken(String shareToken);
+
     @Query(nativeQuery = true,
            value = "SELECT u.id::text, u.email, COUNT(t.id) AS monthly_count " +
                    "FROM users u " +

@@ -23,6 +23,7 @@ const UserHeader = ({ user, busy, onRole, onDelete }) => (
             <Badge variant={user.emailVerified ? 'success' : 'warning'}>
               {user.emailVerified ? 'Verified' : 'Unverified'}
             </Badge>
+            {user.blocked && <Badge variant="error">Blocked</Badge>}
           </div>
         </div>
       </div>

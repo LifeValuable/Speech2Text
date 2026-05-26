@@ -37,7 +37,9 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/tasks/public", "/api/tasks/public/**", "/api/billing/webhook", "/actuator/health").permitAll()
+                .requestMatchers("/api/auth/**", "/api/tasks/public", "/api/tasks/public/**",
+                        "/api/tasks/shared/**", "/api/billing/webhook", "/actuator/health",
+                        "/api/user/confirm-email-change").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()

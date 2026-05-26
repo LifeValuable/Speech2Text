@@ -28,13 +28,17 @@ const TranscriptView = ({
   onRedo,
 }) => {
   const containerRef = useRef(null);
+  const lastActiveElRef = useRef(null);
 
-  const scrollToActive = useCallback(() => {
+  // Only scroll when the active word element actually changes, not on every time update.
+  // Calling scrollIntoView on every rAF tick creates a "smooth scroll war" that blocks rendering.
+  useEffect(() => {
     const active = containerRef.current?.querySelector('[data-active="true"]');
-    if (active) active.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, []);
-
-  useEffect(() => { scrollToActive(); }, [currentTime, scrollToActive]);
+    if (active && active !== lastActiveElRef.current) {
+      lastActiveElRef.current = active;
+      active.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [currentTime]);
 
   const activeParagraphIndex = (() => {
     for (let i = 0; i < paragraphs.length; i++) {

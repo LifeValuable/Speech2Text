@@ -11,7 +11,7 @@ import EditorToolbar from './editor/EditorToolbar';
 import SpeakersSidebar from './editor/SpeakersSidebar';
 import ExportSidebar from './editor/ExportSidebar';
 
-const TranscriptEditor = ({ transcriptData, audioSrc }) => {
+const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) => {
   const playerRef = useRef(null);
   const editor = useTranscriptEditor(transcriptData, playerRef);
 
@@ -30,6 +30,13 @@ const TranscriptEditor = ({ transcriptData, audioSrc }) => {
         onJumpTo={editor.handleJumpTo}
         onToggleHistory={() => editor.setShowHistory(v => !v)}
         onShowShortcuts={() => editor.setShowShortcuts(true)}
+        onShare={onShare}
+        taskCompleted={taskCompleted}
+        onSave={editor.save}
+        saving={editor.saving}
+        canSave={editor.canSave}
+        cooldownSec={editor.cooldownSec}
+        justSaved={editor.justSaved}
       />
 
       <AudioPlayer
@@ -80,6 +87,12 @@ const TranscriptEditor = ({ transcriptData, audioSrc }) => {
           <ExportSidebar
             onExport={editor.handleExport}
             onOpenEmailModal={() => editor.setShowEmailModal(true)}
+            onCopyText={() => {
+              const text = editor.resolvedParagraphs
+                .map((p) => p.words?.map((w) => w.word).join(' ') ?? '')
+                .join('\n\n');
+              return navigator.clipboard.writeText(text);
+            }}
           />
         </aside>
       </div>

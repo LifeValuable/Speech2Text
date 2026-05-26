@@ -41,6 +41,12 @@ public class Task {
 
     private Double duration;
 
+    @Column(name = "share_token", unique = true)
+    private String shareToken;
+
+    @Column(name = "display_name")
+    private String displayName;
+
     @Column(name = "audio_deleted_at")
     private Instant audioDeletedAt;
 

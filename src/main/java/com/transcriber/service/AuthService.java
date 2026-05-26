@@ -5,6 +5,7 @@ import com.transcriber.model.User;
 import com.transcriber.repository.RefreshTokenRepository;
 import com.transcriber.repository.UserRepository;
 import com.transcriber.security.JwtTokenProvider;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,23 +25,29 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final EmailService emailService;
+    private final AdminService adminService;
 
     public AuthService(UserRepository userRepository,
                        RefreshTokenRepository refreshTokenRepository,
                        PasswordEncoder passwordEncoder,
                        JwtTokenProvider jwtTokenProvider,
-                       EmailService emailService) {
+                       EmailService emailService,
+                       @Lazy AdminService adminService) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
         this.emailService = emailService;
+        this.adminService = adminService;
     }
 
     public record AuthTokens(String accessToken, String refreshToken) {}
 
     @Transactional
     public void register(String email, String password) {
+        if (!adminService.isRegistrationEnabled()) {
+            throw new IllegalStateException("Registration is currently disabled");
+        }
         if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Email already exists");
         }
@@ -51,6 +58,9 @@ public class AuthService {
 
         String verificationToken = jwtTokenProvider.generateAccessToken(user.getId(), email);
         emailService.sendVerificationEmail(email, verificationToken);
+        try {
+            emailService.sendWelcomeEmail(email, null);
+        } catch (Exception ignored) {}
     }
 
     @Transactional
@@ -62,6 +72,9 @@ public class AuthService {
         }
         if (!user.isEmailVerified()) {
             throw new IllegalStateException("Email not verified");
+        }
+        if (user.isBlocked()) {
+            throw new IllegalStateException("Account is suspended. Please contact support.");
         }
         return issueTokens(user);
     }

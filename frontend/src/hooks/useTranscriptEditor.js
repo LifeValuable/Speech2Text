@@ -6,6 +6,7 @@ import useWordOperations from './useWordOperations';
 import useTableOperations from './useTableOperations';
 import useSpeakerOperations from './useSpeakerOperations';
 import useExport from './useExport';
+import useSave from './useSave';
 import { useToast } from '../components/Toast';
 
 export const SPEAKER_PALETTE = [
@@ -86,16 +87,31 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     [editedParagraphs, speakerNames]
   );
 
+  // Keep a ref so useSave always reads the latest data without stale closures
+  const resolvedDataRef = useRef({ speakers: [], paragraphs: [] });
+  resolvedDataRef.current = {
+    speakers: [...new Set(resolvedParagraphs.map(p => p.speaker))],
+    paragraphs: resolvedParagraphs,
+  };
+
   // ─── Sub-hooks ────────────────────────────────────────
   const { currentTime, isPlaying, setIsPlaying, handleTogglePlay } = useAudioSync(playerRef);
 
-  const doUndo = () => { const r = undo(); if (r) saveDraft(r.paragraphs, r.speakerNames); };
-  const doRedo = () => { const r = redo(); if (r) saveDraft(r.paragraphs, r.speakerNames); };
-  const handleJumpTo = (index) => { const r = jumpTo(index); if (r) saveDraft(r.paragraphs, r.speakerNames); };
+  const { save, triggerAutoSave, saving, canSave, cooldownSec, justSaved } = useSave(taskId, resolvedDataRef);
 
-  const wordOps = useWordOperations(editedParagraphs, speakerNames, pushState, saveDraft, playerRef);
-  const tableOps = useTableOperations(editedParagraphs, speakerNames, pushState, saveDraft);
-  const speakerOps = useSpeakerOperations(editedParagraphs, speakerNames, pushState, saveDraft);
+  // Every edit saves to localStorage AND schedules a server auto-save via the shared lock
+  const saveDraftAndAutoSave = useCallback((paragraphs, names) => {
+    saveDraft(paragraphs, names);
+    triggerAutoSave();
+  }, [saveDraft, triggerAutoSave]);
+
+  const doUndo = () => { const r = undo(); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames); };
+  const doRedo = () => { const r = redo(); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames); };
+  const handleJumpTo = (index) => { const r = jumpTo(index); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames); };
+
+  const wordOps = useWordOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave, playerRef);
+  const tableOps = useTableOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
+  const speakerOps = useSpeakerOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
   const exportOps = useExport(resolvedParagraphs, speakerNames, taskId, clearDraft);
 
   const handleWordClick = useCallback((time) => {
@@ -152,6 +168,8 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     ...speakerOps,
     // export
     ...exportOps,
+    // manual save
+    save, saving, canSave, cooldownSec, justSaved,
     // misc
     taskId,
   };

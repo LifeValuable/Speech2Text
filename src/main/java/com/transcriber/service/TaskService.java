@@ -11,6 +11,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
@@ -41,14 +44,27 @@ public class TaskService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        // Проверяем лимит только для бесплатного плана
         Subscription sub = user.getSubscription();
         String plan = (sub != null) ? sub.getPlan() : "FREE";
         if ("FREE".equals(plan)) {
             Instant startOfMonth = YearMonth.now().atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
             long count = taskRepository.countByUserIdAndCreatedAtAfter(userId, startOfMonth);
-            if (count >= props.freeMonthlyLimit()) {
+            int limit = user.getMonthlyLimitOverride() != null
+                    ? user.getMonthlyLimitOverride()
+                    : props.freeMonthlyLimit();
+            if (count >= limit) {
                 throw new IllegalStateException("Monthly limit exceeded. Upgrade your plan.");
+            }
+            // near-limit notification: at 80% and exactly at limit
+            long newCount = count + 1;
+            if (user.isEmailNotificationsEnabled()) {
+                try {
+                    if (newCount == limit) {
+                        emailService.sendLimitWarningEmail(user.getEmail(), newCount, limit);
+                    } else if (limit >= 5 && newCount == Math.round(limit * 0.8)) {
+                        emailService.sendLimitWarningEmail(user.getEmail(), newCount, limit);
+                    }
+                } catch (Exception ignored) {}
             }
         }
 
@@ -84,7 +100,7 @@ public class TaskService {
                     } else if (task.getUser().getId().equals(userId)) {
                         return task;
                     }
-                    return null; // owned by another user
+                    return null;
                 });
     }
 
@@ -117,13 +133,12 @@ public class TaskService {
             task.setUpdatedAt(Instant.now());
             taskRepository.save(task);
 
-            if ("COMPLETED".equals(status) && !wasCompleted && task.getUser() != null) {
+            if ("COMPLETED".equals(status) && !wasCompleted && task.getUser() != null
+                    && task.getUser().isEmailNotificationsEnabled()) {
                 try {
                     emailService.sendTranscriptionCompleteEmail(
                             task.getUser().getEmail(), task.getOriginalFilename());
-                } catch (Exception e) {
-                    // не блокируем завершение задачи из-за ошибки почты
-                }
+                } catch (Exception ignored) {}
             }
         });
     }
@@ -133,7 +148,6 @@ public class TaskService {
                 .filter(t -> t.getUser() == null && t.getDeletedAt() == null);
     }
 
-    // Finds task owned by user OR anonymous (user_id = null)
     public Task getTaskForUser(UUID taskId, UUID userId) {
         return taskRepository.findById(taskId)
                 .filter(t -> t.getDeletedAt() == null)
@@ -172,4 +186,58 @@ public class TaskService {
         Instant startOfMonth = YearMonth.now().atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
         return taskRepository.countByUserIdAndCreatedAtAfter(userId, startOfMonth);
     }
-}   
+
+    @Transactional
+    public String createOrGetShareToken(UUID taskId, UUID userId) {
+        Task task = taskRepository.findByIdAndUserIdAndDeletedAtIsNull(taskId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        if (!"COMPLETED".equals(task.getStatus())) {
+            throw new IllegalStateException("Task is not completed yet");
+        }
+        if (task.getShareToken() == null) {
+            task.setShareToken(UUID.randomUUID().toString().replace("-", ""));
+            task.setUpdatedAt(Instant.now());
+            taskRepository.save(task);
+        }
+        return task.getShareToken();
+    }
+
+    @Transactional
+    public void revokeShareToken(UUID taskId, UUID userId) {
+        Task task = taskRepository.findByIdAndUserIdAndDeletedAtIsNull(taskId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        task.setShareToken(null);
+        task.setUpdatedAt(Instant.now());
+        taskRepository.save(task);
+    }
+
+    public Optional<Task> getTaskByShareToken(String shareToken) {
+        return taskRepository.findByShareToken(shareToken)
+                .filter(t -> t.getDeletedAt() == null && "COMPLETED".equals(t.getStatus()));
+    }
+
+    @Transactional
+    public Task renameTask(UUID taskId, UUID userId, String displayName) {
+        Task task = taskRepository.findByIdAndUserIdAndDeletedAtIsNull(taskId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        task.setDisplayName(displayName != null && !displayName.isBlank() ? displayName.trim() : null);
+        task.setUpdatedAt(Instant.now());
+        return taskRepository.save(task);
+    }
+
+    public void saveTranscript(UUID taskId, UUID userId, String json) {
+        Task task = taskRepository.findByIdAndUserIdAndDeletedAtIsNull(taskId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        if (!"COMPLETED".equals(task.getStatus())) {
+            throw new IllegalStateException("Task is not completed");
+        }
+        if (task.getTranscriptPath() == null) {
+            throw new IllegalStateException("Transcript path is not set");
+        }
+        try {
+            Files.writeString(Path.of(task.getTranscriptPath()), json);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to save transcript", e);
+        }
+    }
+}

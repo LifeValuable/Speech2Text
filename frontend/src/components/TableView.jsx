@@ -269,6 +269,7 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
             }}
             onMouseEnter={() => clearTimeout(hideTimer.current)}
             onMouseLeave={() => { hideTimer.current = setTimeout(hideHint, 120); }}
+            onWheel={(e) => { tableScrollRef.current?.scrollBy({ top: e.deltaY }); }}
             onClick={() => { onInsertWord?.(insertIndexRef.current); hideHint(); }}
             title="Insert word here"
           >

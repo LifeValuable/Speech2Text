@@ -97,4 +97,26 @@ public class JwtTokenProvider {
         String role = claims.get("role", String.class);
         return role != null ? role : "USER";
     }
+
+    public String generateEmailChangeToken(UUID userId, String newEmail) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + accessExpiration);
+        return Jwts.builder()
+                .subject(userId.toString())
+                .claim("emailChangeTarget", newEmail)
+                .claim("type", "email_change")
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(key)
+                .compact();
+    }
+
+    public String getEmailChangeTarget(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.get("emailChangeTarget", String.class);
+    }
 }

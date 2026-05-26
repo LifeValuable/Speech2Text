@@ -18,32 +18,76 @@ import java.util.concurrent.ConcurrentMap;
 @Component
 public class RateLimitFilter implements Filter {
 
-    private final ConcurrentMap<String, Bucket> buckets = new ConcurrentHashMap<>();
+    // upload: 5 per hour per IP
+    private final ConcurrentMap<String, Bucket> uploadBuckets = new ConcurrentHashMap<>();
+    // login: 10 attempts per 15 minutes per IP
+    private final ConcurrentMap<String, Bucket> loginBuckets = new ConcurrentHashMap<>();
+    // transcript save: 10 per minute per IP
+    private final ConcurrentMap<String, Bucket> saveBuckets = new ConcurrentHashMap<>();
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
+        String uri = httpRequest.getRequestURI();
+        String method = httpRequest.getMethod();
 
-        if (httpRequest.getRequestURI().startsWith("/api/tasks") && "POST".equalsIgnoreCase(httpRequest.getMethod())) {
-            String clientIp = httpRequest.getRemoteAddr();
-            Bucket bucket = buckets.computeIfAbsent(clientIp, k -> createNewBucket());
-            if (bucket.tryConsume(1)) {
-                chain.doFilter(request, response);
-            } else {
-                log.warn("Rate limit exceeded for IP {}", clientIp);
+        if ("/api/auth/login".equals(uri) && "POST".equalsIgnoreCase(method)) {
+            String clientIp = getClientIp(httpRequest);
+            Bucket bucket = loginBuckets.computeIfAbsent(clientIp, k -> createLoginBucket());
+            if (!bucket.tryConsume(1)) {
+                log.warn("Login rate limit exceeded for IP {}", clientIp);
+                httpResponse.setContentType("application/json");
+                httpResponse.setStatus(429);
+                httpResponse.getWriter().write("{\"error\":\"Too many login attempts. Please try again later.\"}");
+                return;
+            }
+        } else if (uri.matches("/api/tasks/[^/]+/transcript") && "PUT".equalsIgnoreCase(method)) {
+            String clientIp = getClientIp(httpRequest);
+            Bucket bucket = saveBuckets.computeIfAbsent(clientIp, k -> createSaveBucket());
+            if (!bucket.tryConsume(1)) {
+                log.warn("Transcript save rate limit exceeded for IP {}", clientIp);
+                httpResponse.setContentType("application/json");
+                httpResponse.setStatus(429);
+                httpResponse.getWriter().write("{\"error\":\"Too many save requests. Please wait before saving again.\"}");
+                return;
+            }
+        } else if (uri.startsWith("/api/tasks") && "POST".equalsIgnoreCase(method) && !uri.contains("/share") && !uri.contains("/retry") && !uri.contains("/cancel")) {
+            String clientIp = getClientIp(httpRequest);
+            Bucket bucket = uploadBuckets.computeIfAbsent(clientIp, k -> createUploadBucket());
+            if (!bucket.tryConsume(1)) {
+                log.warn("Upload rate limit exceeded for IP {}", clientIp);
                 httpResponse.setContentType("application/json");
                 httpResponse.setStatus(429);
                 httpResponse.getWriter().write("{\"error\":\"Too many requests. Try again later.\"}");
+                return;
             }
-        } else {
-            chain.doFilter(request, response);
         }
+
+        chain.doFilter(request, response);
     }
 
-    private Bucket createNewBucket() {
+    private String getClientIp(HttpServletRequest request) {
+        String xff = request.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.isBlank()) {
+            return xff.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
+    }
+
+    private Bucket createUploadBucket() {
         Bandwidth limit = Bandwidth.classic(5, Refill.intervally(5, Duration.ofHours(1)));
+        return Bucket.builder().addLimit(limit).build();
+    }
+
+    private Bucket createLoginBucket() {
+        Bandwidth limit = Bandwidth.classic(10, Refill.intervally(10, Duration.ofMinutes(15)));
+        return Bucket.builder().addLimit(limit).build();
+    }
+
+    private Bucket createSaveBucket() {
+        Bandwidth limit = Bandwidth.classic(10, Refill.intervally(10, Duration.ofMinutes(1)));
         return Bucket.builder().addLimit(limit).build();
     }
 }

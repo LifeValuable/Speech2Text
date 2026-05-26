@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { getTranscriptions, getProfile, deleteTask } from '../api';
+import { getTranscriptions, getProfile, deleteTask, renameTask } from '../api';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  AlertCircle, Loader2, RefreshCw, Plus, Search, FileAudio,
+  AlertCircle, Loader2, RefreshCw, Plus, Search, FileAudio, Trash2, CheckSquare,
 } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import Nav from '../components/Nav';
@@ -14,7 +14,6 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import TaskCard, { SkeletonCard } from '../components/TaskCard';
 
-/* ─── Main component ───────────────────────────────── */
 const Dashboard = () => {
   const navigate = useNavigate();
   const addToast = useToast();
@@ -29,13 +28,14 @@ const Dashboard = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [selected, setSelected] = useState(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const sentinelRef = useRef(null);
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
-      const matchesSearch = (t.originalFilename || '')
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase().trim());
+      const name = (t.displayName || t.originalFilename || '').toLowerCase();
+      const matchesSearch = name.includes(searchQuery.toLowerCase().trim());
       const status = (t.status || '').toUpperCase();
       const matchesStatus =
         statusFilter === 'ALL' ||
@@ -62,9 +62,7 @@ const Dashboard = () => {
     try {
       const res = await getProfile();
       setProfile(res.data);
-    } catch {
-      // профиль не критичен
-    }
+    } catch {}
   }, []);
 
   useEffect(() => {
@@ -106,11 +104,61 @@ const Dashboard = () => {
     try {
       await deleteTask(taskId);
       setTasks(prev => prev.filter(t => t.id !== taskId));
+      setSelected(prev => { const s = new Set(prev); s.delete(taskId); return s; });
       addToast('Transcription deleted', 'success');
     } catch {
       addToast('Failed to delete', 'error');
     }
     setDeletingId(null);
+  };
+
+  const handleRename = async (taskId, displayName) => {
+    try {
+      const res = await renameTask(taskId, displayName);
+      setTasks(prev => prev.map(t => t.id === taskId
+        ? { ...t, displayName: res.data.displayName || null }
+        : t
+      ));
+    } catch {
+      addToast('Failed to rename', 'error');
+    }
+  };
+
+  const handleSelect = (taskId) => {
+    setSelected(prev => {
+      const s = new Set(prev);
+      if (s.has(taskId)) s.delete(taskId);
+      else s.add(taskId);
+      return s;
+    });
+  };
+
+  const handleSelectAll = () => {
+    if (selected.size === filteredTasks.length) {
+      setSelected(new Set());
+    } else {
+      setSelected(new Set(filteredTasks.map(t => t.id)));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selected.size === 0) return;
+    if (!window.confirm(`Delete ${selected.size} transcription(s)?`)) return;
+    setBulkDeleting(true);
+    const ids = [...selected];
+    let failed = 0;
+    for (const id of ids) {
+      try {
+        await deleteTask(id);
+        setTasks(prev => prev.filter(t => t.id !== id));
+        setSelected(prev => { const s = new Set(prev); s.delete(id); return s; });
+      } catch {
+        failed++;
+      }
+    }
+    setBulkDeleting(false);
+    if (failed > 0) addToast(`${failed} deletion(s) failed`, 'error');
+    else addToast(`Deleted ${ids.length} transcription(s)`, 'success');
   };
 
   const monthlyUsed = profile?.monthlyUsageCount ?? 0;
@@ -129,12 +177,10 @@ const Dashboard = () => {
 
       <div className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
 
-        {/* ── HEADER ──────────────────────────────── */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-text-primary">My transcriptions</h1>
         </div>
 
-        {/* ── LIMIT TRACKER ────────────────────────── */}
         {isFree && (
           <motion.div
             initial={{ opacity: 0, y: -8 }}
@@ -165,7 +211,6 @@ const Dashboard = () => {
           </motion.div>
         )}
 
-        {/* ── SEARCH & FILTER ──────────────────────── */}
         {!loading && !error && tasks.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-3 mb-5">
             <div className="flex-1">
@@ -189,7 +234,29 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* ── ERROR ────────────────────────────────── */}
+        {!loading && !error && filteredTasks.length > 0 && (
+          <div className="flex items-center gap-3 mb-3">
+            <button
+              onClick={handleSelectAll}
+              className="flex items-center gap-1.5 text-xs font-medium text-text-tertiary hover:text-text-secondary transition-colors"
+            >
+              <CheckSquare size={14} />
+              {selected.size === filteredTasks.length ? 'Deselect all' : 'Select all'}
+            </button>
+            {selected.size > 0 && (
+              <Button
+                size="sm"
+                variant="danger"
+                icon={Trash2}
+                loading={bulkDeleting}
+                onClick={handleBulkDelete}
+              >
+                Delete {selected.size} selected
+              </Button>
+            )}
+          </div>
+        )}
+
         {error && (
           <div className="bg-error-soft rounded-xl border border-error/20 p-6 text-center mb-6">
             <AlertCircle size={24} className="text-error mx-auto mb-2" />
@@ -209,7 +276,6 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* ── LOADING ──────────────────────────────── */}
         {loading && (
           <div className="space-y-3">
             <SkeletonCard />
@@ -218,7 +284,6 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* ── EMPTY ────────────────────────────────── */}
         {!loading && !error && tasks.length === 0 && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -236,7 +301,6 @@ const Dashboard = () => {
           </motion.div>
         )}
 
-        {/* ── NO RESULTS (filtered) ────────────────── */}
         {!loading && !error && tasks.length > 0 && filteredTasks.length === 0 && (
           <div className="text-center py-16">
             <div className="w-14 h-14 rounded-2xl bg-bg-tertiary flex items-center justify-center mx-auto mb-3">
@@ -249,7 +313,6 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* ─── TASKS LIST ──────────────────────────── */}
         {!loading && !error && filteredTasks.length > 0 && (
           <div className="space-y-3">
             <AnimatePresence>
@@ -259,6 +322,9 @@ const Dashboard = () => {
                   task={task}
                   deletingId={deletingId}
                   onDelete={handleDelete}
+                  onRename={handleRename}
+                  selected={selected.has(task.id)}
+                  onSelect={handleSelect}
                 />
               ))}
             </AnimatePresence>

@@ -1,11 +1,13 @@
 package com.transcriber.service;
 
+import com.transcriber.config.SubscriptionProperties;
 import com.transcriber.model.Subscription;
 import com.transcriber.model.Task;
 import com.transcriber.model.User;
 import com.transcriber.repository.SubscriptionRepository;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
+import com.transcriber.service.DeepgramService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,8 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class AdminService {
@@ -26,15 +30,29 @@ public class AdminService {
     private final TaskRepository taskRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final UserService userService;
+    private final DeepgramService deepgramService;
+    private final SubscriptionProperties subscriptionProperties;
+
+    // Runtime-configurable flags (survive app restart only if persisted to DB; here in-memory for simplicity)
+    private final AtomicBoolean registrationEnabled = new AtomicBoolean(true);
+    private final AtomicInteger configFreeMonthlyLimit = new AtomicInteger(-1); // -1 = use application.properties value
 
     public AdminService(UserRepository userRepository,
                         TaskRepository taskRepository,
                         SubscriptionRepository subscriptionRepository,
-                        UserService userService) {
+                        UserService userService,
+                        DeepgramService deepgramService,
+                        SubscriptionProperties subscriptionProperties) {
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.userService = userService;
+        this.deepgramService = deepgramService;
+        this.subscriptionProperties = subscriptionProperties;
+    }
+
+    public boolean isRegistrationEnabled() {
+        return registrationEnabled.get();
     }
 
     public Page<Map<String, Object>> listUsers(int page, int size, String search) {
@@ -100,6 +118,8 @@ public class AdminService {
         m.put("plan", sub != null ? sub.getPlan() : "FREE");
         m.put("role", user.getRole());
         m.put("emailVerified", user.isEmailVerified());
+        m.put("blocked", user.isBlocked());
+        m.put("monthlyLimitOverride", user.getMonthlyLimitOverride());
         m.put("createdAt", user.getCreatedAt());
         m.put("monthlyUsageCount", countMonthlyTasks(user.getId()));
         return m;
@@ -286,11 +306,74 @@ public class AdminService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", task.getId());
         m.put("originalFilename", task.getOriginalFilename());
+        m.put("displayName", task.getDisplayName());
         m.put("status", task.getStatus());
         m.put("progress", task.getProgress());
         m.put("duration", task.getDuration());
         m.put("userEmail", task.getUser() != null ? task.getUser().getEmail() : null);
         m.put("createdAt", task.getCreatedAt());
         return m;
+    }
+
+    @Transactional
+    public void setBlocked(UUID userId, boolean blocked) {
+        User user = userService.getUserById(userId);
+        user.setBlocked(blocked);
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void overrideMonthlyLimit(UUID userId, Integer limit) {
+        User user = userService.getUserById(userId);
+        user.setMonthlyLimitOverride(limit);
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void retryTask(UUID taskId) {
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        if ("PROCESSING".equals(task.getStatus())) {
+            throw new IllegalStateException("Task is already processing");
+        }
+        task.setStatus("PROCESSING");
+        task.setProgress(0);
+        task.setUpdatedAt(Instant.now());
+        taskRepository.save(task);
+        if (task.getAudioPath() != null) {
+            deepgramService.transcribe(task.getId(), task.getAudioPath());
+        }
+    }
+
+    @Transactional
+    public void cancelTask(UUID taskId) {
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        task.setStatus("FAILED");
+        task.setUpdatedAt(Instant.now());
+        taskRepository.save(task);
+    }
+
+    public Map<String, Object> getConfig() {
+        Map<String, Object> config = new LinkedHashMap<>();
+        int limit = configFreeMonthlyLimit.get();
+        config.put("freeMonthlyLimit", limit > 0 ? limit : subscriptionProperties.freeMonthlyLimit());
+        config.put("registrationEnabled", registrationEnabled.get());
+        return config;
+    }
+
+    public void updateConfig(Map<String, Object> body) {
+        if (body.containsKey("freeMonthlyLimit")) {
+            Object val = body.get("freeMonthlyLimit");
+            if (val instanceof Number num && num.intValue() > 0) {
+                configFreeMonthlyLimit.set(num.intValue());
+            }
+        }
+        if (body.containsKey("registrationEnabled")) {
+            Object val = body.get("registrationEnabled");
+            if (val instanceof Boolean b) {
+                registrationEnabled.set(b);
+            }
+        }
     }
 }

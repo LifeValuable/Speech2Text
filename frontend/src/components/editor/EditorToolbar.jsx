@@ -1,12 +1,13 @@
 import { AnimatePresence } from 'motion/react';
-import { Undo2, Redo2, History, Keyboard } from 'lucide-react';
+import { Undo2, Redo2, History, Keyboard, Share2, Save, Check, Loader2 } from 'lucide-react';
 import HistoryPanel from '../HistoryPanel';
 
 const EditorToolbar = ({
   canUndo, canRedo, historyList, showHistory,
   onUndo, onRedo, onJumpTo,
   onToggleHistory, onShowShortcuts,
-  changesCount,
+  changesCount, onShare, taskCompleted,
+  onSave, saving, canSave, cooldownSec, justSaved,
 }) => (
   <div className="flex items-center justify-between mb-4">
     <span className="text-xs text-text-tertiary font-mono">{changesCount} changes</span>
@@ -52,6 +53,33 @@ const EditorToolbar = ({
       >
         <Keyboard size={16} />
       </button>
+
+      {taskCompleted && (
+        <>
+          <div className="w-px h-5 bg-border-secondary mx-1" />
+          <button
+            onClick={onSave}
+            disabled={!canSave}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border-primary text-text-secondary hover:text-text-primary hover:border-border-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            title={saving ? 'Saving…' : cooldownSec > 0 ? `Available in ${cooldownSec}s` : 'Save changes'}
+          >
+            {saving
+              ? <Loader2 size={13} className="animate-spin" />
+              : justSaved
+              ? <Check size={13} className="text-success" />
+              : <Save size={13} />}
+            {saving ? 'Saving…' : justSaved ? 'Saved' : cooldownSec > 0 ? `Save (${cooldownSec}s)` : 'Save'}
+          </button>
+          <button
+            onClick={onShare}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white hover:bg-accent-hover transition-colors"
+            title="Share transcript"
+          >
+            <Share2 size={13} />
+            Share
+          </button>
+        </>
+      )}
 
       <AnimatePresence>
         {showHistory && (

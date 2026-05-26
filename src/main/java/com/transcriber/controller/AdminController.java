@@ -110,6 +110,41 @@ public class AdminController {
         return ResponseEntity.ok(adminService.getNearLimitUsers());
     }
 
+    @Operation(summary = "Block or unblock user")
+    @PutMapping("/users/{userId}/blocked")
+    public ResponseEntity<?> setBlocked(@PathVariable UUID userId, @RequestBody Map<String, Object> body) {
+        Object val = body.get("blocked");
+        if (!(val instanceof Boolean)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "blocked must be boolean"));
+        }
+        try {
+            adminService.setBlocked(userId, (Boolean) val);
+            return ResponseEntity.ok(Map.of("blocked", val));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @Operation(summary = "Override monthly limit for a user (null = use plan default)")
+    @PutMapping("/users/{userId}/limit")
+    public ResponseEntity<?> overrideLimit(@PathVariable UUID userId, @RequestBody Map<String, Object> body) {
+        Object val = body.get("monthlyLimitOverride");
+        Integer limit = null;
+        if (val != null) {
+            if (!(val instanceof Number)) {
+                return ResponseEntity.badRequest().body(Map.of("error", "monthlyLimitOverride must be integer or null"));
+            }
+            limit = ((Number) val).intValue();
+            if (limit < 0) return ResponseEntity.badRequest().body(Map.of("error", "limit must be >= 0"));
+        }
+        try {
+            adminService.overrideMonthlyLimit(userId, limit);
+            return ResponseEntity.ok(Map.of("monthlyLimitOverride", val == null ? "null" : val));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @Operation(summary = "List tasks")
     @GetMapping("/tasks")
     public ResponseEntity<?> listTasks(
@@ -117,5 +152,42 @@ public class AdminController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String status) {
         return ResponseEntity.ok(adminService.listTasks(page, size, status));
+    }
+
+    @Operation(summary = "Retry a failed task")
+    @PostMapping("/tasks/{taskId}/retry")
+    public ResponseEntity<?> retryTask(@PathVariable UUID taskId) {
+        try {
+            adminService.retryTask(taskId);
+            return ResponseEntity.ok(Map.of("message", "Task requeued"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @Operation(summary = "Force-cancel a task")
+    @PostMapping("/tasks/{taskId}/cancel")
+    public ResponseEntity<?> cancelTask(@PathVariable UUID taskId) {
+        try {
+            adminService.cancelTask(taskId);
+            return ResponseEntity.ok(Map.of("message", "Task cancelled"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @Operation(summary = "Get runtime config")
+    @GetMapping("/config")
+    public ResponseEntity<?> getConfig() {
+        return ResponseEntity.ok(adminService.getConfig());
+    }
+
+    @Operation(summary = "Update runtime config")
+    @PutMapping("/config")
+    public ResponseEntity<?> updateConfig(@RequestBody Map<String, Object> body) {
+        adminService.updateConfig(body);
+        return ResponseEntity.ok(adminService.getConfig());
     }
 }

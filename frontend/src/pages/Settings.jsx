@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
-import { User, Shield, CreditCard, AlertTriangle } from 'lucide-react';
+import { User, Shield, CreditCard, AlertTriangle, Bell } from 'lucide-react';
 import {
-  updateProfile, changePassword, logoutAll,
+  updateProfile, changePassword,
   getSubscription, createCheckout, deleteAccount,
+  requestEmailChange, getNotificationPreferences,
+  updateNotificationPreferences, exportUserData,
 } from '../api';
+import { logoutAll } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import Nav from '../components/Nav';
@@ -15,11 +18,13 @@ import ProfileTab from '../components/settings/ProfileTab';
 import SecurityTab from '../components/settings/SecurityTab';
 import SubscriptionTab from '../components/settings/SubscriptionTab';
 import DangerTab from '../components/settings/DangerTab';
+import NotificationsTab from '../components/settings/NotificationsTab';
 
 const TABS = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'security', label: 'Security', icon: Shield },
   { id: 'subscription', label: 'Subscription', icon: CreditCard },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'danger', label: 'Danger Zone', icon: AlertTriangle },
 ];
 
@@ -44,12 +49,19 @@ const Settings = () => {
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
 
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [togglingNotifications, setTogglingNotifications] = useState(false);
+  const [exportingData, setExportingData] = useState(false);
+
   useEffect(() => {
     if (profile) setName(profile.name || '');
   }, [profile]);
 
   useEffect(() => {
     getSubscription().then((res) => setSubscription(res.data)).catch(() => {});
+    getNotificationPreferences()
+      .then((res) => setEmailNotifications(res.data?.emailNotificationsEnabled ?? true))
+      .catch(() => {});
   }, []);
 
   const handleSaveProfile = async (e) => {
@@ -63,6 +75,16 @@ const Settings = () => {
       addToast('Failed to update profile', 'error');
     } finally {
       setSavingProfile(false);
+    }
+  };
+
+  const handleRequestEmailChange = async (newEmail) => {
+    try {
+      await requestEmailChange(newEmail);
+      addToast('Verification link sent to ' + newEmail, 'success');
+    } catch (err) {
+      addToast(err.response?.data?.error || 'Failed to send verification', 'error');
+      throw err;
     }
   };
 
@@ -121,6 +143,38 @@ const Settings = () => {
     }
   };
 
+  const handleToggleNotifications = async () => {
+    setTogglingNotifications(true);
+    const newVal = !emailNotifications;
+    try {
+      await updateNotificationPreferences(newVal);
+      setEmailNotifications(newVal);
+      addToast(newVal ? 'Email notifications enabled' : 'Email notifications disabled', 'success');
+    } catch {
+      addToast('Failed to update preferences', 'error');
+    } finally {
+      setTogglingNotifications(false);
+    }
+  };
+
+  const handleExportData = async () => {
+    setExportingData(true);
+    try {
+      const res = await exportUserData();
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-transcriberpro-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      addToast('Data exported', 'success');
+    } catch {
+      addToast('Failed to export data', 'error');
+    } finally {
+      setExportingData(false);
+    }
+  };
+
   const plan = subscription?.plan || profile?.plan || 'FREE';
   const isPro = plan !== 'FREE';
 
@@ -160,7 +214,14 @@ const Settings = () => {
             className="flex-1 bg-bg-secondary rounded-xl border border-border-secondary p-6"
           >
             {tab === 'profile' && (
-              <ProfileTab profile={profile} name={name} setName={setName} onSave={handleSaveProfile} saving={savingProfile} />
+              <ProfileTab
+                profile={profile}
+                name={name}
+                setName={setName}
+                onSave={handleSaveProfile}
+                saving={savingProfile}
+                onRequestEmailChange={handleRequestEmailChange}
+              />
             )}
             {tab === 'security' && (
               <SecurityTab
@@ -173,6 +234,15 @@ const Settings = () => {
             )}
             {tab === 'subscription' && (
               <SubscriptionTab subscription={subscription} plan={plan} isPro={isPro} onUpgrade={handleUpgrade} upgrading={upgrading} />
+            )}
+            {tab === 'notifications' && (
+              <NotificationsTab
+                emailNotificationsEnabled={emailNotifications}
+                onToggle={handleToggleNotifications}
+                toggling={togglingNotifications}
+                onExport={handleExportData}
+                exporting={exportingData}
+              />
             )}
             {tab === 'danger' && (
               <DangerTab confirmText={confirmText} setConfirmText={setConfirmText} onDelete={handleDeleteAccount} deleting={deleting} />

@@ -17,13 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.transcriber.model.Task;
@@ -279,6 +273,93 @@ public class TaskController {
                     .body(resource);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    @Operation(summary = "Create or get share link", description = "Generates a public share token for a completed task.")
+    @PostMapping("/tasks/{taskId}/share")
+    public ResponseEntity<?> shareTask(@PathVariable UUID taskId, Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            String token = taskService.createOrGetShareToken(taskId, principal.userId());
+            return ResponseEntity.ok(Map.of("shareToken", token));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @Operation(summary = "Revoke share link")
+    @DeleteMapping("/tasks/{taskId}/share")
+    public ResponseEntity<?> revokeShare(@PathVariable UUID taskId, Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            taskService.revokeShareToken(taskId, principal.userId());
+            return ResponseEntity.ok(Map.of("message", "Share link revoked"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @Operation(summary = "Get shared transcript", description = "Public endpoint — returns transcript for a shared task token.")
+    @GetMapping("/tasks/shared/{shareToken}")
+    public ResponseEntity<?> getSharedTask(@PathVariable String shareToken) {
+        return taskService.getTaskByShareToken(shareToken)
+                .map(task -> {
+                    Map<String, Object> response = new LinkedHashMap<>();
+                    response.put("taskId", task.getId().toString());
+                    response.put("displayName", task.getDisplayName() != null
+                            ? task.getDisplayName() : task.getOriginalFilename());
+                    response.put("originalFilename", task.getOriginalFilename());
+                    response.put("status", task.getStatus());
+                    response.put("duration", task.getDuration());
+                    if (task.getTranscriptPath() != null) {
+                        try {
+                            String json = Files.readString(Path.of(task.getTranscriptPath()));
+                            response.put("result", new ObjectMapper().readValue(json, Object.class));
+                        } catch (Exception e) {
+                            log.warn("Could not read transcript for shared task {}", task.getId());
+                        }
+                    }
+                    return ResponseEntity.ok(response);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Operation(summary = "Rename task", description = "Sets a display name for the task.")
+    @PatchMapping("/tasks/{taskId}/rename")
+    public ResponseEntity<?> renameTask(
+            @PathVariable UUID taskId,
+            @RequestBody Map<String, String> body,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        String name = body.get("displayName");
+        try {
+            Task task = taskService.renameTask(taskId, principal.userId(), name);
+            return ResponseEntity.ok(Map.of(
+                    "displayName", task.getDisplayName() != null ? task.getDisplayName() : "",
+                    "originalFilename", task.getOriginalFilename()
+            ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @Operation(summary = "Save edited transcript", description = "Overwrites the transcript on disk with the edited version from the editor.")
+    @PutMapping(value = "/tasks/{taskId}/transcript", consumes = "application/json")
+    public ResponseEntity<?> saveTranscript(
+            @PathVariable UUID taskId,
+            @RequestBody String body,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            taskService.saveTranscript(taskId, principal.userId(), body);
+            return ResponseEntity.ok(Map.of("saved", true));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 

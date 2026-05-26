@@ -14,3 +14,18 @@ export const getSubscription = () =>
 
 export const deleteAccount = () =>
   apiClient.delete('/user/me');
+
+export const requestEmailChange = (email) =>
+  apiClient.post('/user/change-email', { email });
+
+export const confirmEmailChange = (token) =>
+  apiClient.post('/user/confirm-email-change', { token });
+
+export const getNotificationPreferences = () =>
+  apiClient.get('/user/notifications');
+
+export const updateNotificationPreferences = (emailNotificationsEnabled) =>
+  apiClient.put('/user/notifications', { emailNotificationsEnabled });
+
+export const exportUserData = () =>
+  apiClient.get('/user/export', { responseType: 'blob' });

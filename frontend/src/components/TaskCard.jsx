@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { FileAudio, Trash2, ExternalLink, Loader2 } from 'lucide-react';
+import { FileAudio, Trash2, ExternalLink, Loader2, Pencil, Check, X } from 'lucide-react';
 import Button from './ui/Button';
 import Badge from './ui/Badge';
 import Card from './ui/Card';
@@ -48,12 +49,33 @@ export const SkeletonCard = () => (
   </div>
 );
 
-const TaskCard = ({ task, deletingId, onDelete }) => {
+const TaskCard = ({ task, deletingId, onDelete, onRename, selected, onSelect }) => {
   const navigate = useNavigate();
   const { variant, label } = statusVariant(task.status);
   const isProcessing = (task.status || '').toUpperCase() === 'PROCESSING';
   const isCompleted = (task.status || '').toUpperCase() === 'COMPLETED';
   const isDeleting = deletingId === task.id;
+  const [editing, setEditing] = useState(false);
+  const [editValue, setEditValue] = useState('');
+
+  const displayName = task.displayName || task.originalFilename || 'Unknown file';
+
+  const startEdit = () => {
+    setEditValue(task.displayName || task.originalFilename || '');
+    setEditing(true);
+  };
+
+  const confirmEdit = async () => {
+    setEditing(false);
+    if (onRename && editValue.trim() !== displayName) {
+      await onRename(task.id, editValue.trim() || null);
+    }
+  };
+
+  const cancelEdit = () => {
+    setEditing(false);
+    setEditValue('');
+  };
 
   return (
     <motion.div
@@ -62,15 +84,52 @@ const TaskCard = ({ task, deletingId, onDelete }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -20 }}
     >
-      <Card className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <Card className={`flex items-start justify-between gap-4 ${selected ? 'ring-2 ring-accent ring-offset-1' : ''}`}>
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          {onSelect && (
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={() => onSelect(task.id)}
+              className="w-4 h-4 rounded accent-accent shrink-0"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
           <div className="w-9 h-9 rounded-lg bg-accent-soft flex items-center justify-center shrink-0">
             <FileAudio size={17} className="text-accent" />
           </div>
-          <div className="min-w-0">
-            <p className="font-medium text-text-primary text-sm truncate" title={task.originalFilename}>
-              {truncate(task.originalFilename || 'Unknown file')}
-            </p>
+          <div className="min-w-0 flex-1">
+            {editing ? (
+              <div className="flex items-center gap-1">
+                <input
+                  autoFocus
+                  value={editValue}
+                  onChange={(e) => setEditValue(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') cancelEdit(); }}
+                  className="flex-1 bg-bg-tertiary border border-accent rounded px-2 py-0.5 text-sm text-text-primary focus:outline-none min-w-0"
+                  onClick={(e) => e.stopPropagation()}
+                />
+                <button onClick={confirmEdit} className="p-1 text-success hover:bg-success-soft rounded">
+                  <Check size={13} />
+                </button>
+                <button onClick={cancelEdit} className="p-1 text-text-tertiary hover:bg-bg-tertiary rounded">
+                  <X size={13} />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 group">
+                <p className="font-medium text-text-primary text-sm truncate" title={displayName}>
+                  {truncate(displayName)}
+                </p>
+                <button
+                  onClick={startEdit}
+                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-text-tertiary hover:text-text-secondary transition-opacity"
+                  title="Rename"
+                >
+                  <Pencil size={11} />
+                </button>
+              </div>
+            )}
             <p className="text-xs text-text-tertiary mt-0.5">
               {formatDate(task.createdAt)}
               {task.duration != null && <span> · {formatDuration(task.duration)}</span>}

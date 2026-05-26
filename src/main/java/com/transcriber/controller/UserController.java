@@ -1,5 +1,6 @@
 package com.transcriber.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -150,5 +151,69 @@ public class UserController {
             Authentication authentication) {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         return ResponseEntity.ok(taskService.getUserTasks(principal.userId(), page, size));
+    }
+
+    @Operation(summary = "Request email change", description = "Sends a verification link to the new email address.")
+    @PostMapping("/change-email")
+    public ResponseEntity<?> changeEmail(
+            @RequestBody Map<String, String> body,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        String newEmail = body.get("email");
+        if (newEmail == null || newEmail.isBlank() || !newEmail.contains("@")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid email"));
+        }
+        try {
+            userService.requestEmailChange(principal.userId(), newEmail);
+            return ResponseEntity.ok(Map.of("message", "Verification link sent to " + newEmail));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @Operation(summary = "Confirm email change", description = "Confirms the email change using a token from the verification link. Does not require authentication.")
+    @PostMapping("/confirm-email-change")
+    public ResponseEntity<?> confirmEmailChange(
+            @RequestBody Map<String, String> body) {
+        String token = body.get("token");
+        try {
+            userService.confirmEmailChangeFromToken(token);
+            return ResponseEntity.ok(Map.of("message", "Email changed successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @Operation(summary = "Update notification preferences")
+    @PutMapping("/notifications")
+    public ResponseEntity<?> updateNotifications(
+            @RequestBody Map<String, Object> body,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        Object val = body.get("emailNotificationsEnabled");
+        if (!(val instanceof Boolean)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "emailNotificationsEnabled must be boolean"));
+        }
+        userService.updateNotificationPreferences(principal.userId(), (Boolean) val);
+        return ResponseEntity.ok(Map.of("emailNotificationsEnabled", val));
+    }
+
+    @Operation(summary = "Export personal data (GDPR)", description = "Returns all personal data stored for the authenticated user.")
+    @GetMapping("/export")
+    public ResponseEntity<?> exportData(Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        Map<String, Object> data = userService.exportUserData(principal.userId());
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"my-data.json\"")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(data);
+    }
+
+    @Operation(summary = "Get notification preferences")
+    @GetMapping("/notifications")
+    public ResponseEntity<?> getNotifications(Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        com.transcriber.model.User user = userService.getUserById(principal.userId());
+        return ResponseEntity.ok(Map.of("emailNotificationsEnabled", user.isEmailNotificationsEnabled()));
     }
 }
