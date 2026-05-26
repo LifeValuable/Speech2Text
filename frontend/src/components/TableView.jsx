@@ -1,99 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus, Trash2 } from 'lucide-react';
-
-function fmtTime(sec) {
-  const m = Math.floor(sec / 60);
-  const s = (sec % 60).toFixed(3);
-  return `${m}:${s.padStart(6, '0')}`;
-}
-
-function parseTime(str) {
-  const parts = String(str).split(':');
-  if (parts.length === 2) return (parseFloat(parts[0]) || 0) * 60 + (parseFloat(parts[1]) || 0);
-  return parseFloat(str) || 0;
-}
-
-function WordCell({ value, isEditing, onStartEdit, onSave, onCancel, onTab }) {
-  const inputRef = useRef(null);
-  const [draft, setDraft] = useState(value);
-
-  useEffect(() => {
-    if (isEditing) {
-      setDraft(value);
-      setTimeout(() => { inputRef.current?.focus(); inputRef.current?.select(); }, 0);
-    }
-  }, [isEditing]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (!isEditing) {
-    return (
-      <span
-        onClick={onStartEdit}
-        className="block w-full cursor-text py-0.5 text-sm text-text-primary hover:text-accent transition-colors"
-      >
-        {value}
-      </span>
-    );
-  }
-
-  return (
-    <input
-      ref={inputRef}
-      value={draft}
-      onChange={e => setDraft(e.target.value)}
-      onBlur={() => onSave(draft.trim() || value)}
-      onKeyDown={e => {
-        if (e.key === 'Enter') { e.preventDefault(); onSave(draft.trim() || value); }
-        if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
-        if (e.key === 'Tab') { e.preventDefault(); onSave(draft.trim() || value); onTab?.(); }
-      }}
-      className="w-full bg-transparent border-b border-accent outline-none text-sm text-text-primary py-0.5"
-    />
-  );
-}
-
-function TimeCell({ value, isEditing, onStartEdit, onSave, onCancel }) {
-  const inputRef = useRef(null);
-  const [draft, setDraft] = useState(fmtTime(value));
-
-  useEffect(() => {
-    if (isEditing) {
-      setDraft(fmtTime(value));
-      setTimeout(() => { inputRef.current?.focus(); inputRef.current?.select(); }, 0);
-    }
-  }, [isEditing]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const commit = () => {
-    const parsed = parseTime(draft);
-    if (!isNaN(parsed) && parsed >= 0) onSave(parsed);
-    else onCancel();
-  };
-
-  if (!isEditing) {
-    return (
-      <span
-        onClick={onStartEdit}
-        className="block cursor-text py-0.5 text-xs font-mono text-text-secondary hover:text-text-primary transition-colors"
-      >
-        {fmtTime(value)}
-      </span>
-    );
-  }
-
-  return (
-    <input
-      ref={inputRef}
-      value={draft}
-      onChange={e => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={e => {
-        if (e.key === 'Enter') { e.preventDefault(); commit(); }
-        if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
-      }}
-      className="w-20 bg-transparent border-b border-accent outline-none text-xs font-mono text-text-primary py-0.5"
-    />
-  );
-}
+import WordCell from './table/WordCell';
+import TimeCell from './table/TimeCell';
 
 const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteWords, onMergeWords, onCollapse, onUndo, onRedo }) => {
   const { words } = paragraph;
@@ -109,7 +18,6 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
 
   useEffect(() => { setSelected(new Set()); }, [words.length]);
 
-  // Cleanup: hide hint on unmount
   useEffect(() => () => {
     clearTimeout(hideTimer.current);
     if (hintLineRef.current) hintLineRef.current.style.display = 'none';
@@ -121,7 +29,6 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
     if (hintBtnRef.current) hintBtnRef.current.style.display = 'none';
   }, []);
 
-  // Direct DOM updates — no setState, no re-render, maximum responsiveness
   const handleTableMouseMove = useCallback((e) => {
     clearTimeout(hideTimer.current);
     const container = tableScrollRef.current;
@@ -131,8 +38,6 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
     if (rows.length < 2) { hideHint(); return; }
 
     const rects = rows.map(r => r.getBoundingClientRect());
-
-    // Show hint only when cursor is within THRESHOLD px of a row border
     const THRESHOLD = 10;
     let gapIndex = -1;
     let gapY = 0;
@@ -161,7 +66,7 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
 
     const btn = hintBtnRef.current;
     if (btn) {
-      const btnR = 10; // half of 20px button
+      const btnR = 10;
       const clampedX = Math.max(cr.left + btnR, Math.min(e.clientX, cr.right - btnR));
       btn.style.display = 'flex';
       btn.style.top  = `${gapY}px`;
@@ -234,7 +139,6 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
       onKeyDown={handleKeyDown}
       tabIndex={-1}
     >
-      {/* Panel header */}
       <div className="flex items-center justify-end px-4 py-2 bg-accent-soft border-b border-accent/20">
         <button
           onClick={onCollapse}
@@ -244,7 +148,6 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
         </button>
       </div>
 
-      {/* Table — own scroll container */}
       <div
         ref={tableScrollRef}
         className="overflow-x-auto max-h-64 overflow-y-auto"
@@ -321,7 +224,6 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
         </table>
       </div>
 
-      {/* Action bar */}
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-t border-border-secondary bg-bg-tertiary">
         <button
           onClick={onAddWord}
@@ -345,39 +247,25 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
         </button>
       </div>
 
-      {/* Floating hint — always in DOM, shown/hidden via direct style, rendered via portal to escape transforms */}
       {createPortal(
         <>
           <div
             ref={hintLineRef}
             style={{
-              display: 'none',
-              position: 'fixed',
-              height: '2px',
-              background: 'var(--color-accent)',
-              opacity: 0.55,
-              pointerEvents: 'none',
-              zIndex: 9998,
-              transform: 'translateY(-50%)',
+              display: 'none', position: 'fixed', height: '2px',
+              background: 'var(--color-accent)', opacity: 0.55,
+              pointerEvents: 'none', zIndex: 9998, transform: 'translateY(-50%)',
             }}
           />
           <button
             ref={hintBtnRef}
             style={{
-              display: 'none',
-              position: 'fixed',
-              transform: 'translate(-50%, -50%)',
-              zIndex: 9999,
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '20px',
-              height: '20px',
-              borderRadius: '50%',
-              background: 'var(--color-accent)',
-              color: '#fff',
-              border: 'none',
-              cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(0,0,0,.25)',
+              display: 'none', position: 'fixed',
+              transform: 'translate(-50%, -50%)', zIndex: 9999,
+              alignItems: 'center', justifyContent: 'center',
+              width: '20px', height: '20px', borderRadius: '50%',
+              background: 'var(--color-accent)', color: '#fff',
+              border: 'none', cursor: 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,.25)',
             }}
             onMouseEnter={() => clearTimeout(hideTimer.current)}
             onMouseLeave={() => { hideTimer.current = setTimeout(hideHint, 120); }}
