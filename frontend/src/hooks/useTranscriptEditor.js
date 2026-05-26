@@ -7,6 +7,10 @@ import useTableOperations from './useTableOperations';
 import useSpeakerOperations from './useSpeakerOperations';
 import useExport from './useExport';
 import useSave from './useSave';
+import useFillerWords from './useFillerWords';
+import useSearch from './useSearch';
+import useQuotes from './useQuotes';
+import useAnnotations from './useAnnotations';
 import { useToast } from '../components/Toast';
 
 export const SPEAKER_PALETTE = [
@@ -34,6 +38,8 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   const [showHistory, setShowHistory] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [expandedParagraph, setExpandedParagraph] = useState(null);
+  const [verbatimMode, setVerbatimMode] = useState(false);
+  const [showFillerModal, setShowFillerModal] = useState(false);
 
   // ─── Draft & initial state ─────────────────────────────
   const { saveDraft, getDraft, clearDraft, initialParagraphs, initialSpeakers } = useDraft(taskId, transcriptData);
@@ -87,7 +93,6 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     [editedParagraphs, speakerNames]
   );
 
-  // Keep a ref so useSave always reads the latest data without stale closures
   const resolvedDataRef = useRef({ speakers: [], paragraphs: [] });
   resolvedDataRef.current = {
     speakers: [...new Set(resolvedParagraphs.map(p => p.speaker))],
@@ -99,7 +104,6 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
 
   const { save, triggerAutoSave, saving, canSave, cooldownSec, justSaved } = useSave(taskId, resolvedDataRef);
 
-  // Every edit saves to localStorage AND schedules a server auto-save via the shared lock
   const saveDraftAndAutoSave = useCallback((paragraphs, names) => {
     saveDraft(paragraphs, names);
     triggerAutoSave();
@@ -112,7 +116,12 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   const wordOps = useWordOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave, playerRef);
   const tableOps = useTableOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
   const speakerOps = useSpeakerOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
-  const exportOps = useExport(resolvedParagraphs, speakerNames, taskId, clearDraft);
+  const fillerOps = useFillerWords(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
+  const searchOps = useSearch(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
+  const { quotes, addQuote, removeQuote } = useQuotes(taskId);
+  const { setAnnotation } = useAnnotations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
+
+  const exportOps = useExport(resolvedParagraphs, speakerNames, taskId, clearDraft, quotes);
 
   const handleWordClick = useCallback((time) => {
     wordOps.handleWordClick(time);
@@ -120,6 +129,12 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   }, [wordOps.handleWordClick, speakerOps.setSelectedWords]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExpandParagraph = (pi) => setExpandedParagraph(prev => prev === pi ? null : pi);
+
+  const handleAddQuote = useCallback(() => {
+    addQuote(speakerOps.selectedWords, editedParagraphs);
+    speakerOps.setSelectedWords([]);
+    addToast('Quote marked', 'success');
+  }, [speakerOps.selectedWords, editedParagraphs, addQuote, speakerOps.setSelectedWords, addToast]);
 
   // ─── Keyboard shortcuts ────────────────────────────────
   useEffect(() => {
@@ -132,6 +147,12 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.shiftKey && !editable) {
         e.preventDefault(); doRedo(); return;
       }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault(); searchOps.openSearch(false); return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
+        e.preventDefault(); searchOps.openSearch(true); return;
+      }
       if (e.key === '?' && !editable) {
         e.preventDefault(); setShowShortcuts(prev => !prev); return;
       }
@@ -141,7 +162,7 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, handleTogglePlay, playerRef]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [doUndo, doRedo, handleTogglePlay, playerRef, searchOps.openSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
     // playback
@@ -150,6 +171,8 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     showHistory, setShowHistory,
     showShortcuts, setShowShortcuts,
     expandedParagraph,
+    verbatimMode, setVerbatimMode,
+    showFillerModal, setShowFillerModal,
     // computed
     editedParagraphs, speakerNames,
     canUndo, canRedo, historyList,
@@ -166,6 +189,14 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     ...tableOps,
     // speaker ops
     ...speakerOps,
+    // filler
+    ...fillerOps,
+    // search
+    ...searchOps,
+    // quotes
+    quotes, handleAddQuote, removeQuote,
+    // annotations
+    setAnnotation,
     // export
     ...exportOps,
     // manual save

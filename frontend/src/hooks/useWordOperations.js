@@ -147,11 +147,28 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     setWordPopup(p => p ? { ...p, wi: wi + 1 } : null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
+  // Split the paragraph at the given word index: words before wi stay, words from wi form a new paragraph
+  const handleSplitParagraph = useCallback((pi, wi) => {
+    const para = editedParagraphs[pi];
+    if (!para || wi <= 0 || wi >= para.words.length) return;
+    const before = para.words.slice(0, wi);
+    const after = para.words.slice(wi);
+    const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
+    updated.splice(pi, 1,
+      { ...para, words: before, end: before[before.length - 1].end },
+      { ...para, words: after, start: after[0].start },
+    );
+    pushState({ paragraphs: updated, speakerNames }, 'Split paragraph');
+    saveDraft(updated, speakerNames);
+    setWordPopup(null);
+  }, [editedParagraphs, speakerNames, pushState, saveDraft]);
+
   return {
     editingWord, wordPopup, setWordPopup,
     handleWordClick, handleWordEditStart, handleWordEditFinish, handleWordAltClick, handleWordDelete,
     handleWordPopupSave, handleWordPopupMergePrev, handleWordPopupMergeNext,
     handleWordPopupSplit, handleWordPopupDelete, handleWordPopupInsertAfter,
+    handleSplitParagraph,
   };
 };
 

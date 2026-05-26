@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ArrowLeftRight, Scissors, Trash2, Plus } from 'lucide-react';
+import { X, ArrowLeftRight, Scissors, Trash2, Plus, SplitSquareHorizontal } from 'lucide-react';
 import TimeInput from './TimeInput';
 import Button from './ui/Button';
 
@@ -20,6 +20,7 @@ const WordPopup = ({
     onSplit,
     onDelete,
     onInsertAfter,
+    onSplitParagraph,
   }) => {
   const [text, setText] = useState(word.word);
   const [start, setStart] = useState(word.start);
@@ -224,10 +225,22 @@ const WordPopup = ({
           variant="ghost"
           icon={Plus}
           onClick={onInsertAfter}
-          className="w-full text-xs mb-4"
+          className="w-full text-xs"
         >
           Insert word after
         </Button>
+
+        {wordIndex > 0 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={SplitSquareHorizontal}
+            onClick={() => onSplitParagraph?.(paragraphIndex, wordIndex)}
+            className="w-full text-xs mb-4"
+          >
+            Split paragraph here
+          </Button>
+        )}
 
         {/* Save/Cancel */}
         <div className="flex gap-2 justify-end">

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { exportTxt, exportSrt, exportVtt, exportJson, exportPdf } from '../utils/export';
+import { exportTxt, exportSrt, exportVtt, exportJson, exportPdf, exportDocx } from '../utils/export';
 import { useToast } from '../components/Toast';
 
 const downloadBlob = (content, filename, mime) => {
@@ -12,7 +12,7 @@ const downloadBlob = (content, filename, mime) => {
   URL.revokeObjectURL(url);
 };
 
-const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft) => {
+const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft, quotes = []) => {
   const addToast = useToast();
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [email, setEmail] = useState('');
@@ -26,13 +26,25 @@ const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft) => {
     }
   }, [hasExported]);
 
-  const handleExport = useCallback((format) => {
+  const handleExport = useCallback(async (format) => {
     const paragraphs = resolvedParagraphs;
     if (format === 'pdf') {
       exportPdf(paragraphs, 'transcript');
       addToast('PDF opened for printing', 'success');
       clearDraft();
       maybeShowEmailModal();
+      return;
+    }
+    if (format === 'docx') {
+      try {
+        const blob = await exportDocx(paragraphs, quotes);
+        downloadBlob(blob, 'transcript.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        addToast('Exported as DOCX', 'success');
+        clearDraft();
+        maybeShowEmailModal();
+      } catch {
+        addToast('DOCX export failed', 'error');
+      }
       return;
     }
     const formats = {
@@ -47,7 +59,7 @@ const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft) => {
     addToast(`Exported as ${format.toUpperCase()}`, 'success');
     clearDraft();
     maybeShowEmailModal();
-  }, [resolvedParagraphs, speakerNames, addToast, clearDraft, maybeShowEmailModal]);
+  }, [resolvedParagraphs, speakerNames, quotes, addToast, clearDraft, maybeShowEmailModal]);
 
   const handleEmailSubmit = useCallback(() => {
     if (!email) return;

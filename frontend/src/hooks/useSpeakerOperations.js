@@ -81,10 +81,22 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
     saveDraft(updated, speakerNames);
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
+  // Reassign all paragraphs from `fromKey` to `toKey`, then remove fromKey from speakerNames
+  const handleMergeSpeakers = useCallback((fromKey, toKey) => {
+    const updated = editedParagraphs.map(p =>
+      p.speaker === fromKey ? { ...p, speaker: toKey } : p
+    );
+    const newNames = { ...speakerNames };
+    delete newNames[fromKey];
+    pushState({ paragraphs: updated, speakerNames: newNames }, 'Merge speakers');
+    saveDraft(updated, newNames);
+  }, [editedParagraphs, speakerNames, pushState, saveDraft]);
+
   return {
     selectedWords, setSelectedWords, showSpeakerMenu, setShowSpeakerMenu,
     handleWordSelect, handleContextMenu, handleAssignSpeaker,
     handleSpeakerRename, handleParagraphEdit, handleMergeParagraphs,
+    handleMergeSpeakers,
   };
 };
 

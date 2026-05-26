@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect } from 'react';
 import ParagraphBlock from './transcript/ParagraphBlock';
 
 const TranscriptView = ({
@@ -26,12 +26,16 @@ const TranscriptView = ({
   onTableMergeWords,
   onUndo,
   onRedo,
+  verbatimMode,
+  searchMatches,
+  currentMatchIndex,
+  quotes,
+  onAnnotate,
+  onAnnotateRemove,
 }) => {
   const containerRef = useRef(null);
   const lastActiveElRef = useRef(null);
 
-  // Only scroll when the active word element actually changes, not on every time update.
-  // Calling scrollIntoView on every rAF tick creates a "smooth scroll war" that blocks rendering.
   useEffect(() => {
     const active = containerRef.current?.querySelector('[data-active="true"]');
     if (active && active !== lastActiveElRef.current) {
@@ -39,6 +43,15 @@ const TranscriptView = ({
       active.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [currentTime]);
+
+  // Scroll to current search match
+  useEffect(() => {
+    if (!searchMatches?.length) return;
+    const match = searchMatches[currentMatchIndex];
+    if (!match) return;
+    const el = containerRef.current?.querySelector(`[data-pi="${match.pi}"][data-wi="${match.wi}"]`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [currentMatchIndex, searchMatches]);
 
   const activeParagraphIndex = (() => {
     for (let i = 0; i < paragraphs.length; i++) {
@@ -81,6 +94,12 @@ const TranscriptView = ({
           onTableMergeWords={onTableMergeWords}
           onUndo={onUndo}
           onRedo={onRedo}
+          verbatimMode={verbatimMode}
+          searchMatches={searchMatches}
+          currentMatchIndex={currentMatchIndex}
+          quotes={quotes}
+          onAnnotate={onAnnotate}
+          onAnnotateRemove={onAnnotateRemove}
         />
       ))}
     </div>

@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react';
-import { Undo2, Redo2, History, Keyboard, Share2, Save, Check, Loader2 } from 'lucide-react';
+import { Undo2, Redo2, History, Keyboard, Share2, Save, Check, Loader2, Search, Eraser, Eye, EyeOff } from 'lucide-react';
 import HistoryPanel from '../HistoryPanel';
 
 const EditorToolbar = ({
@@ -8,11 +8,13 @@ const EditorToolbar = ({
   onToggleHistory, onShowShortcuts,
   changesCount, onShare, taskCompleted,
   onSave, saving, canSave, cooldownSec, justSaved,
+  verbatimMode, onToggleVerbatim,
+  onOpenSearch, onOpenFillers,
 }) => (
   <div className="flex items-center justify-between mb-4">
     <span className="text-xs text-text-tertiary font-mono">{changesCount} changes</span>
 
-    <div className="flex items-center gap-1.5 relative">
+    <div className="flex items-center gap-1.5 relative flex-wrap justify-end">
       <button
         onClick={onUndo}
         disabled={!canUndo}
@@ -31,6 +33,42 @@ const EditorToolbar = ({
         title="Redo (Ctrl+Shift+Z)"
       >
         <Redo2 size={16} className="text-text-secondary" />
+      </button>
+
+      <div className="w-px h-5 bg-border-secondary mx-1" />
+
+      {/* Search */}
+      <button
+        onClick={() => onOpenSearch(false)}
+        className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
+        aria-label="Search"
+        title="Search (Ctrl+F)"
+      >
+        <Search size={16} />
+      </button>
+
+      {/* Clean fillers */}
+      <button
+        onClick={onOpenFillers}
+        className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
+        aria-label="Clean filler words"
+        title="Clean filler words"
+      >
+        <Eraser size={16} />
+      </button>
+
+      {/* Verbatim toggle */}
+      <button
+        onClick={onToggleVerbatim}
+        className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+          verbatimMode
+            ? 'bg-amber-500/15 text-amber-600 hover:bg-amber-500/25'
+            : 'hover:bg-bg-tertiary text-text-secondary'
+        }`}
+        title={verbatimMode ? 'Verbatim ON — showing all words' : 'Verbatim OFF'}
+      >
+        {verbatimMode ? <Eye size={14} /> : <EyeOff size={14} />}
+        Verbatim
       </button>
 
       <div className="w-px h-5 bg-border-secondary mx-1" />

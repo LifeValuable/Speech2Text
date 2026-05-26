@@ -29,3 +29,9 @@ export const updateNotificationPreferences = (emailNotificationsEnabled) =>
 
 export const exportUserData = () =>
   apiClient.get('/user/export', { responseType: 'blob' });
+
+export const getGlossary = () =>
+  apiClient.get('/user/glossary');
+
+export const saveGlossary = (data) =>
+  apiClient.put('/user/glossary', data);

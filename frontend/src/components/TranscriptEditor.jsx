@@ -10,12 +10,19 @@ import ShortcutsModal from './ShortcutsModal';
 import EditorToolbar from './editor/EditorToolbar';
 import SpeakersSidebar from './editor/SpeakersSidebar';
 import ExportSidebar from './editor/ExportSidebar';
+import SearchPanel from './SearchPanel';
+import FillerWordsModal from './FillerWordsModal';
+import FloatingSelectionToolbar from './FloatingSelectionToolbar';
 
 const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) => {
   const playerRef = useRef(null);
   const editor = useTranscriptEditor(transcriptData, playerRef);
 
   const speakers = transcriptData.speakers || [];
+
+  const handleSeekToQuote = (time) => {
+    playerRef.current?.seek(time);
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-6 pt-4">
@@ -37,6 +44,32 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
         canSave={editor.canSave}
         cooldownSec={editor.cooldownSec}
         justSaved={editor.justSaved}
+        verbatimMode={editor.verbatimMode}
+        onToggleVerbatim={() => editor.setVerbatimMode(v => !v)}
+        onOpenSearch={editor.openSearch}
+        onOpenFillers={() => editor.setShowFillerModal(true)}
+      />
+
+      {/* Search / Replace panel */}
+      <SearchPanel
+        isOpen={editor.searchOpen}
+        showReplace={editor.showReplace}
+        query={editor.searchQuery}
+        onQueryChange={editor.setSearchQuery}
+        replaceQuery={editor.replaceQuery}
+        onReplaceQueryChange={editor.setReplaceQuery}
+        matchCase={editor.matchCase}
+        onMatchCaseChange={editor.setMatchCase}
+        wholeWord={editor.wholeWord}
+        onWholeWordChange={editor.setWholeWord}
+        matchCount={editor.searchMatches.length}
+        currentIndex={editor.currentMatchIndex}
+        onClose={editor.closeSearch}
+        onNext={editor.searchGoNext}
+        onPrev={editor.searchGoPrev}
+        onReplace={editor.searchReplaceCurrent}
+        onReplaceAll={editor.searchReplaceAll}
+        onToggleReplace={() => editor.setShowReplace(v => !v)}
       />
 
       <AudioPlayer
@@ -74,6 +107,12 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
             onTableMergeWords={editor.handleTableMergeWords}
             onUndo={editor.doUndo}
             onRedo={editor.doRedo}
+            verbatimMode={editor.verbatimMode}
+            searchMatches={editor.searchMatches}
+            currentMatchIndex={editor.currentMatchIndex}
+            quotes={editor.quotes}
+            onAnnotate={editor.setAnnotation}
+            onAnnotateRemove={(pi) => editor.setAnnotation(pi, null)}
           />
         </div>
 
@@ -83,19 +122,30 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
             speakerNames={editor.speakerNames}
             speakerColorMap={editor.speakerColorMap}
             onRename={editor.handleSpeakerRename}
+            onMerge={editor.handleMergeSpeakers}
           />
           <ExportSidebar
             onExport={editor.handleExport}
             onOpenEmailModal={() => editor.setShowEmailModal(true)}
             onCopyText={() => {
               const text = editor.resolvedParagraphs
-                .map((p) => p.words?.map((w) => w.word).join(' ') ?? '')
+                .map((p) => p.words?.filter(w => !w.deleted).map((w) => w.word).join(' ') ?? '')
                 .join('\n\n');
               return navigator.clipboard.writeText(text);
             }}
+            quotes={editor.quotes}
+            onRemoveQuote={editor.removeQuote}
+            onSeekToQuote={handleSeekToQuote}
           />
         </aside>
       </div>
+
+      {/* Floating selection toolbar */}
+      <FloatingSelectionToolbar
+        selectedCount={editor.selectedWords.length}
+        onMarkQuote={editor.handleAddQuote}
+        onClear={() => editor.setSelectedWords([])}
+      />
 
       {/* Word Popup */}
       <AnimatePresence>
@@ -116,6 +166,7 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
             onSplit={editor.handleWordPopupSplit}
             onDelete={editor.handleWordPopupDelete}
             onInsertAfter={editor.handleWordPopupInsertAfter}
+            onSplitParagraph={editor.handleSplitParagraph}
           />
         )}
       </AnimatePresence>
@@ -149,6 +200,14 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
           </button>
         </div>
       )}
+
+      {/* Filler words modal */}
+      <FillerWordsModal
+        isOpen={editor.showFillerModal}
+        onClose={() => editor.setShowFillerModal(false)}
+        onApply={editor.applyFillers}
+        findFillers={editor.findFillers}
+      />
 
       {/* Email modal */}
       <Modal isOpen={editor.showEmailModal} onClose={() => editor.setShowEmailModal(false)} title="Get Early Access">

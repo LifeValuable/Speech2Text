@@ -14,17 +14,20 @@ export const formatTime = (sec) => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
+// Filter out soft-deleted (filler) words
+const activeWords = (words) => (words || []).filter(w => !w.deleted);
+
 export const exportTxt = (paragraphs) =>
-  paragraphs.map(p => `[${p.speaker}] [${formatTime(p.start)}]: ${p.words.map(w => w.word).join(' ')}`).join('\n\n');
+  paragraphs.map(p => `[${p.speaker}] [${formatTime(p.start)}]: ${activeWords(p.words).map(w => w.word).join(' ')}`).join('\n\n');
 
 export const exportSrt = (paragraphs) =>
   paragraphs.map((p, i) =>
-    `${i + 1}\n${toSrtTime(p.start)} --> ${toSrtTime(p.end)}\n[${p.speaker}] ${p.words.map(w => w.word).join(' ')}`
+    `${i + 1}\n${toSrtTime(p.start)} --> ${toSrtTime(p.end)}\n[${p.speaker}] ${activeWords(p.words).map(w => w.word).join(' ')}`
   ).join('\n\n');
 
 export const exportVtt = (paragraphs) =>
   'WEBVTT\n\n' + paragraphs.map(p =>
-    `${toVttTime(p.start)} --> ${toVttTime(p.end)}\n<v ${p.speaker}>${p.words.map(w => w.word).join(' ')}</v>`
+    `${toVttTime(p.start)} --> ${toVttTime(p.end)}\n<v ${p.speaker}>${activeWords(p.words).map(w => w.word).join(' ')}</v>`
   ).join('\n\n');
 
 export const exportJson = (speakers, paragraphs) =>
@@ -36,7 +39,7 @@ export const exportPdf = (paragraphs, filename = 'transcript') => {
       <strong style="color:#7c3aed">[${p.speaker}]</strong>
       <span style="color:#71717a;font-size:12px;margin-left:8px">[${formatTime(p.start)}]</span>
       <br/>
-      <span>${p.words.map(w => w.word).join(' ')}</span>
+      <span>${activeWords(p.words).map(w => w.word).join(' ')}</span>
     </div>`
   ).join('');
 
@@ -62,4 +65,63 @@ export const exportPdf = (paragraphs, filename = 'transcript') => {
   w.document.close();
   w.focus();
   setTimeout(() => w.print(), 500);
+};
+
+export const exportDocx = async (paragraphs, quotes = []) => {
+  const { Document, Packer, Paragraph: DocxParagraph, TextRun, HeadingLevel, AlignmentType } = await import('docx');
+
+  const quoteRanges = quotes.map(q => ({ start: q.startTime, end: q.endTime }));
+  const isInQuote = (words) => {
+    if (!words.length) return false;
+    const wStart = words[0].start;
+    const wEnd = words[words.length - 1].end;
+    return quoteRanges.some(q => wStart >= q.start - 0.01 && wEnd <= q.end + 0.01);
+  };
+
+  const docParagraphs = [];
+
+  for (const para of paragraphs) {
+    const words = activeWords(para.words);
+    const text = words.map(w => w.word).join(' ');
+    const highlighted = isInQuote(words);
+
+    docParagraphs.push(
+      new DocxParagraph({
+        children: [
+          new TextRun({ text: `${para.speaker}`, bold: true, color: '7c3aed', size: 22 }),
+          new TextRun({ text: `  ${formatTime(para.start)}`, color: '71717a', italics: true, size: 18 }),
+        ],
+        spacing: { before: 240, after: 60 },
+      }),
+      new DocxParagraph({
+        children: [
+          new TextRun({
+            text,
+            size: 22,
+            highlight: highlighted ? 'yellow' : undefined,
+          }),
+        ],
+        spacing: { after: 120 },
+        ...(para.annotation?.text ? {} : {}),
+      }),
+    );
+
+    if (para.annotation?.text) {
+      docParagraphs.push(
+        new DocxParagraph({
+          children: [
+            new TextRun({ text: `[NOTE: ${para.annotation.text}]`, color: '888888', italics: true, size: 18 }),
+          ],
+          spacing: { after: 60 },
+        }),
+      );
+    }
+  }
+
+  const doc = new Document({
+    sections: [{ children: docParagraphs }],
+  });
+
+  const blob = await Packer.toBlob(doc);
+  return blob;
 };

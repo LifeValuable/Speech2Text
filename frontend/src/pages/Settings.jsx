@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
-import { User, Shield, CreditCard, AlertTriangle, Bell } from 'lucide-react';
+import { User, Shield, CreditCard, AlertTriangle, Bell, BookOpen } from 'lucide-react';
 import {
   updateProfile, changePassword,
   getSubscription, createCheckout, deleteAccount,
@@ -19,12 +19,14 @@ import SecurityTab from '../components/settings/SecurityTab';
 import SubscriptionTab from '../components/settings/SubscriptionTab';
 import DangerTab from '../components/settings/DangerTab';
 import NotificationsTab from '../components/settings/NotificationsTab';
+import GlossaryTab from '../components/settings/GlossaryTab';
 
 const TABS = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'security', label: 'Security', icon: Shield },
   { id: 'subscription', label: 'Subscription', icon: CreditCard },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'glossary', label: 'Glossary', icon: BookOpen },
   { id: 'danger', label: 'Danger Zone', icon: AlertTriangle },
 ];
 
@@ -244,6 +246,7 @@ const Settings = () => {
                 exporting={exportingData}
               />
             )}
+            {tab === 'glossary' && <GlossaryTab />}
             {tab === 'danger' && (
               <DangerTab confirmText={confirmText} setConfirmText={setConfirmText} onDelete={handleDeleteAccount} deleting={deleting} />
             )}

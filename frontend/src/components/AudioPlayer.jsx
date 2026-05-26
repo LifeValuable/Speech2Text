@@ -8,6 +8,9 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [volume, setVolume] = useState(1);
+  const [editingTime, setEditingTime] = useState(false);
+  const [timeInput, setTimeInput] = useState('');
+  const timeInputRef = useRef(null);
 
   useImperativeHandle(ref, () => ({
     play: () => audioRef.current?.play(),
@@ -36,6 +39,10 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
     };
   }, [onTogglePlay]);
 
+  useEffect(() => {
+    if (editingTime) timeInputRef.current?.focus();
+  }, [editingTime]);
+
   const handleSeek = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const fraction = (e.clientX - rect.left) / rect.width;
@@ -45,9 +52,39 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
   };
 
   const formatTime = (sec) => {
-    const m = Math.floor(sec / 60);
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
     const s = Math.floor(sec % 60);
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const parseTimeInput = (str) => {
+    const parts = str.trim().split(':').map(Number);
+    if (parts.some(isNaN)) return null;
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    const n = Number(str);
+    return isNaN(n) ? null : n;
+  };
+
+  const handleTimeClick = () => {
+    setTimeInput(formatTime(currentTime));
+    setEditingTime(true);
+  };
+
+  const handleTimeCommit = () => {
+    const parsed = parseTimeInput(timeInput);
+    if (parsed !== null && audioRef.current) {
+      const clamped = Math.max(0, Math.min(duration || 0, parsed));
+      audioRef.current.currentTime = clamped;
+    }
+    setEditingTime(false);
+  };
+
+  const handleTimeKeyDown = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); handleTimeCommit(); }
+    if (e.key === 'Escape') { setEditingTime(false); }
   };
 
   return (
@@ -85,7 +122,27 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
 
           {/* Time display */}
           <div className="flex justify-between text-xs text-text-tertiary mt-1.5 font-mono tabular-nums">
-            <span>{formatTime(currentTime)}</span>
+            {/* Editable current time */}
+            {editingTime ? (
+              <input
+                ref={timeInputRef}
+                type="text"
+                value={timeInput}
+                onChange={e => setTimeInput(e.target.value)}
+                onBlur={handleTimeCommit}
+                onKeyDown={handleTimeKeyDown}
+                className="w-20 bg-bg-tertiary border border-accent/50 rounded px-1.5 py-0.5 text-xs font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
+                placeholder="M:SS"
+              />
+            ) : (
+              <button
+                onClick={handleTimeClick}
+                className="hover:text-accent transition-colors rounded px-0.5"
+                title="Click to jump to time"
+              >
+                {formatTime(currentTime)}
+              </button>
+            )}
             <span>{formatTime(duration)}</span>
           </div>
         </div>

@@ -4,6 +4,7 @@ import SpeakerLabel from './SpeakerLabel';
 import ParagraphTextEditor from './ParagraphTextEditor';
 import InlineWordEdit from './InlineWordEdit';
 import TableView from '../TableView';
+import AnnotationSticker from './AnnotationSticker';
 
 const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60);
@@ -28,9 +29,20 @@ const ParagraphBlock = ({
   onWordSelect,
   onTableUpdateWord, onTableAddWord, onTableInsertWord, onTableDeleteWords, onTableMergeWords,
   onUndo, onRedo,
+  verbatimMode,
+  searchMatches, currentMatchIndex,
+  quotes,
+  onAnnotate, onAnnotateRemove,
 }) => {
   const [editingParagraph, setEditingParagraph] = useState(false);
   const c = colors || DEFAULT_COLORS;
+
+  // Compute quote time ranges for this paragraph
+  const quoteRanges = (quotes || []).map(q => ({ start: q.startTime, end: q.endTime, id: q.id }));
+
+  // Build a Set of search match keys for quick lookup: "pi_wi"
+  const searchMatchSet = new Set((searchMatches || []).map(m => `${m.pi}_${m.wi}`));
+  const currentMatch = searchMatches?.[currentMatchIndex];
 
   return (
     <motion.div
@@ -38,7 +50,7 @@ const ParagraphBlock = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       onContextMenu={(e) => onContextMenu?.(e, pi)}
-      className={`relative pl-4 border-l-4 ${c.border} rounded-r-xl p-4 mb-3 transition-colors duration-200 ${
+      className={`group relative pl-4 border-l-4 ${c.border} rounded-r-xl p-4 mb-3 transition-colors duration-200 ${
         isActiveParagraph ? c.bg : 'hover:bg-bg-tertiary'
       }`}
     >
@@ -48,6 +60,13 @@ const ParagraphBlock = ({
         </span>
         <SpeakerLabel speaker={para.speaker} colors={c} onRename={onSpeakerRename} />
         <div className="ml-auto flex items-center gap-2">
+          {/* Annotation sticker */}
+          <AnnotationSticker
+            annotation={para.annotation}
+            onSave={(a) => onAnnotate?.(pi, a)}
+            onRemove={() => onAnnotateRemove?.(pi)}
+          />
+
           {expandedParagraph !== pi && (
             <button
               onClick={() => setEditingParagraph(prev => !prev)}
@@ -88,8 +107,14 @@ const ParagraphBlock = ({
       ) : (
         <p className="text-text-primary">
           {para.words.map((word, wi) => {
+            // Verbatim mode: show deleted words as strikethrough
+            if (word.deleted && !verbatimMode) return null;
+
             const isActive = currentTime >= word.start && currentTime <= word.end;
             const isSelected = selectedWords?.some(s => s.pi === pi && s.wi === wi);
+            const isSearchMatch = searchMatchSet.has(`${pi}_${wi}`);
+            const isCurrentMatch = currentMatch && currentMatch.pi === pi && currentMatch.wi === wi;
+            const isInQuote = quoteRanges.some(q => word.start >= q.start - 0.01 && word.end <= q.end + 0.01);
 
             if (editingWord && editingWord.pi === pi && editingWord.wi === wi) {
               return (
@@ -102,10 +127,25 @@ const ParagraphBlock = ({
               );
             }
 
+            if (word.deleted) {
+              // Verbatim: show as strikethrough
+              return (
+                <span
+                  key={wi}
+                  className="inline-block mr-1 px-1 rounded line-through text-text-tertiary opacity-60"
+                  title="Removed filler word"
+                >
+                  {word.word}
+                </span>
+              );
+            }
+
             return (
               <span
                 key={wi}
                 data-active={isActive}
+                data-pi={pi}
+                data-wi={wi}
                 onClick={(e) => {
                   if (e.altKey) {
                     e.preventDefault();
@@ -119,13 +159,20 @@ const ParagraphBlock = ({
                 }}
                 onDoubleClick={() => onWordEditStart?.(pi, wi)}
                 className={`inline-block mr-1 px-1 rounded transition-all duration-150 cursor-pointer
+                  ${isInQuote ? 'border-l-2 border-amber-400 pl-0.5' : ''}
                   ${isSelected
                     ? 'bg-accent-soft ring-1 ring-accent/50'
-                    : isActive && selectedWords?.length === 0
-                      ? 'word-active'
-                      : isActive
-                        ? 'word-active-dim'
-                        : 'hover:bg-bg-tertiary'
+                    : isCurrentMatch
+                      ? 'bg-orange-300/70 ring-1 ring-orange-400'
+                      : isSearchMatch
+                        ? 'bg-yellow-200/70'
+                        : isActive && selectedWords?.length === 0
+                          ? 'word-active'
+                          : isActive
+                            ? 'word-active-dim'
+                            : isInQuote
+                              ? 'hover:bg-amber-100/60'
+                              : 'hover:bg-bg-tertiary'
                   }
                 `}
               >
@@ -134,6 +181,25 @@ const ParagraphBlock = ({
             );
           })}
         </p>
+      )}
+
+      {/* Quote background overlay for paragraph */}
+      {isInParagraphQuote(para.words, quoteRanges) && (
+        <div className="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 rounded-l-xl" aria-hidden />
+      )}
+
+      {/* Annotation display */}
+      {para.annotation && (para.annotation.text || para.annotation.tags?.length > 0) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {para.annotation.tags?.map(tag => (
+            <span key={tag} className="px-1.5 py-0.5 text-xs bg-amber-500/10 text-amber-600 rounded-full border border-amber-500/20">
+              {tag}
+            </span>
+          ))}
+          {para.annotation.text && (
+            <span className="text-xs text-text-tertiary italic">— {para.annotation.text}</span>
+          )}
+        </div>
       )}
 
       {pi > 0 && paragraphs[pi - 1]?.speaker === para.speaker && expandedParagraph !== pi && (
@@ -148,5 +214,10 @@ const ParagraphBlock = ({
     </motion.div>
   );
 };
+
+function isInParagraphQuote(words, quoteRanges) {
+  if (!words?.length || !quoteRanges?.length) return false;
+  return words.some(w => !w.deleted && quoteRanges.some(q => w.start >= q.start - 0.01 && w.end <= q.end + 0.01));
+}
 
 export default ParagraphBlock;
