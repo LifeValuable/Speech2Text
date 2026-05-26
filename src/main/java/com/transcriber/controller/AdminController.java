@@ -90,6 +90,26 @@ public class AdminController {
         return ResponseEntity.ok(adminService.getMetrics());
     }
 
+    @Operation(summary = "Daily stats (registrations, tasks, failed) for last N days")
+    @GetMapping("/metrics/daily")
+    public ResponseEntity<?> getDailyStats(@RequestParam(defaultValue = "30") int days) {
+        if (days < 1 || days > 365) days = 30;
+        return ResponseEntity.ok(adminService.getDailyStats(days));
+    }
+
+    @Operation(summary = "Top users by task count this month")
+    @GetMapping("/metrics/top-users")
+    public ResponseEntity<?> getTopUsers(@RequestParam(defaultValue = "10") int limit) {
+        if (limit < 1 || limit > 50) limit = 10;
+        return ResponseEntity.ok(adminService.getTopUsers(limit));
+    }
+
+    @Operation(summary = "FREE users who used 4+ transcriptions this month (near limit)")
+    @GetMapping("/metrics/near-limit")
+    public ResponseEntity<?> getNearLimitUsers() {
+        return ResponseEntity.ok(adminService.getNearLimitUsers());
+    }
+
     @Operation(summary = "List tasks")
     @GetMapping("/tasks")
     public ResponseEntity<?> listTasks(

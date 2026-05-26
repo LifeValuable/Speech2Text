@@ -39,3 +39,5 @@ uploads/
 collect_frontend.py
 collect.bat
 press_enter.py
+*.exe
+*.md

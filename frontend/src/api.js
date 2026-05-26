@@ -168,3 +168,12 @@ export const deleteAdminUser = (userId) =>
 
 export const getAdminTasks = (page = 0, size = 20, status = '') =>
   apiClient.get(`/admin/tasks?page=${page}&size=${size}&status=${encodeURIComponent(status)}`);
+
+export const getAdminDailyStats = (days = 30) =>
+  apiClient.get(`/admin/metrics/daily?days=${days}`);
+
+export const getAdminTopUsers = (limit = 10) =>
+  apiClient.get(`/admin/metrics/top-users?limit=${limit}`);
+
+export const getAdminNearLimit = () =>
+  apiClient.get('/admin/metrics/near-limit');

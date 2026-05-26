@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'motion/react';
 import { AlertCircle, Moon, Sun } from 'lucide-react';
 import { login } from '../api';
-import GoogleButton from '../components/GoogleButton';
+
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import Input from '../components/ui/Input';
@@ -130,14 +130,6 @@ const Login = () => {
                 Sign in
               </Button>
             </form>
-
-            <div className="flex items-center gap-3 my-5">
-              <div className="flex-1 h-px bg-border-secondary" />
-              <span className="text-xs text-text-tertiary">or</span>
-              <div className="flex-1 h-px bg-border-secondary" />
-            </div>
-
-            <GoogleButton />
 
             <p className="text-center text-sm text-text-tertiary mt-5">
               No account?{' '}

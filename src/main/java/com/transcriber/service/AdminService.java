@@ -16,10 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Service
 public class AdminService {
@@ -55,11 +53,41 @@ public class AdminService {
         Map<String, Object> detail = toUserSummary(user);
         detail.put("authProvider", user.getAuthProvider());
         detail.put("updatedAt", user.getUpdatedAt());
+
         Subscription sub = user.getSubscription();
         detail.put("subscriptionStatus", sub != null ? sub.getStatus() : "INACTIVE");
         detail.put("currentPeriodEnd", sub != null && sub.getCurrentPeriodEnd() != null
                 ? sub.getCurrentPeriodEnd().toString() : null);
-        detail.put("totalTasks", taskRepository.findByUserId(userId).size());
+
+        long totalTasks = taskRepository.countByUserIdAndCreatedAtAfter(userId, Instant.EPOCH);
+        long completedTasks = taskRepository.countByUserIdAndStatus(userId, "COMPLETED");
+        long failedTasks = taskRepository.countByUserIdAndStatus(userId, "FAILED");
+        long processingTasks = taskRepository.countByUserIdAndStatus(userId, "PROCESSING");
+        Double durationSec = taskRepository.sumDurationByUserId(userId);
+        long totalDurationMinutes = durationSec != null ? Math.round(durationSec / 60.0) : 0;
+
+        detail.put("totalTasks", totalTasks);
+        detail.put("completedTasks", completedTasks);
+        detail.put("failedTasks", failedTasks);
+        detail.put("processingTasks", processingTasks);
+        detail.put("totalDurationMinutes", totalDurationMinutes);
+
+        List<Map<String, Object>> recentTasks = taskRepository
+                .findTop20ByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(t -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", t.getId());
+                    m.put("originalFilename", t.getOriginalFilename());
+                    m.put("status", t.getStatus());
+                    m.put("progress", t.getProgress());
+                    m.put("duration", t.getDuration());
+                    m.put("createdAt", t.getCreatedAt());
+                    return m;
+                })
+                .toList();
+        detail.put("recentTasks", recentTasks);
+
         return detail;
     }
 
@@ -112,22 +140,135 @@ public class AdminService {
 
     public Map<String, Object> getMetrics() {
         Instant startOfToday = LocalDate.now(ZoneOffset.UTC).atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant thirtyDaysAgo = Instant.now().minusSeconds(30L * 24 * 3600);
+
+        long completed = taskRepository.countByStatus("COMPLETED");
+        long failed = taskRepository.countByStatus("FAILED");
+        long finished = completed + failed;
+        double errorRate = finished > 0 ? Math.round(failed * 1000.0 / finished) / 10.0 : 0.0;
+
+        long proUsers = subscriptionRepository.countByPlanAndStatus("PRO", "ACTIVE");
+        long totalUsers = userRepository.count();
+        long freeUsers = totalUsers - proUsers;
+        double conversionRate = totalUsers > 0 ? Math.round(proUsers * 1000.0 / totalUsers) / 10.0 : 0.0;
+
+        long activeUsersToday = taskRepository.countDistinctActiveUsersSince(startOfToday);
+        long activeUsersMonth = taskRepository.countDistinctActiveUsersSince(thirtyDaysAgo);
+
         List<Task> allTasks = taskRepository.findAll();
         double totalDurationSeconds = allTasks.stream()
                 .filter(t -> t.getDuration() != null)
                 .mapToDouble(Task::getDuration)
                 .sum();
 
+        List<Task> completedTasks = taskRepository.findAllCompleted();
+        List<Double> processingTimes = completedTasks.stream()
+                .filter(t -> t.getUpdatedAt() != null && t.getCreatedAt() != null)
+                .map(t -> (double) (t.getUpdatedAt().getEpochSecond() - t.getCreatedAt().getEpochSecond()))
+                .filter(s -> s > 0)
+                .sorted()
+                .toList();
+        double avgProcessing = processingTimes.isEmpty() ? 0
+                : processingTimes.stream().mapToDouble(d -> d).average().orElse(0);
+        double p50Processing = percentile(processingTimes, 0.5);
+        double p95Processing = percentile(processingTimes, 0.95);
+
         Map<String, Object> metrics = new LinkedHashMap<>();
-        metrics.put("totalUsers", userRepository.count());
+        metrics.put("totalUsers", totalUsers);
         metrics.put("totalTasks", taskRepository.count());
-        metrics.put("completedTasks", taskRepository.countByStatus("COMPLETED"));
-        metrics.put("failedTasks", taskRepository.countByStatus("FAILED"));
+        metrics.put("completedTasks", completed);
+        metrics.put("failedTasks", failed);
         metrics.put("processingTasks", taskRepository.countByStatus("PROCESSING"));
         metrics.put("tasksToday", taskRepository.countByCreatedAtAfter(startOfToday));
         metrics.put("newUsersToday", userRepository.countByCreatedAtAfter(startOfToday));
         metrics.put("totalDurationMinutes", Math.round(totalDurationSeconds / 60.0));
+        metrics.put("activeUsersToday", activeUsersToday);
+        metrics.put("activeUsersMonth", activeUsersMonth);
+        metrics.put("freeUsers", freeUsers);
+        metrics.put("proUsers", proUsers);
+        metrics.put("conversionRate", conversionRate);
+        metrics.put("errorRate", errorRate);
+        metrics.put("avgProcessingSeconds", (long) avgProcessing);
+        metrics.put("p50ProcessingSeconds", (long) p50Processing);
+        metrics.put("p95ProcessingSeconds", (long) p95Processing);
+        metrics.put("mrr", proUsers * 9);
         return metrics;
+    }
+
+    private double percentile(List<Double> sorted, double p) {
+        if (sorted.isEmpty()) return 0;
+        int idx = (int) Math.ceil(p * sorted.size()) - 1;
+        return sorted.get(Math.max(0, idx));
+    }
+
+    public Map<String, Object> getDailyStats(int days) {
+        Instant since = LocalDate.now(ZoneOffset.UTC).minusDays(days - 1L)
+                .atStartOfDay(ZoneOffset.UTC).toInstant();
+
+        List<String> labels = new ArrayList<>();
+        LocalDate cursor = LocalDate.now(ZoneOffset.UTC).minusDays(days - 1L);
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        while (!cursor.isAfter(today)) {
+            labels.add(cursor.format(DateTimeFormatter.ISO_LOCAL_DATE));
+            cursor = cursor.plusDays(1);
+        }
+
+        Map<String, Long> regMap = toDateMap(userRepository.countByDaySince(since));
+        Map<String, Long> taskMap = toDateMap(taskRepository.countByDaySince(since));
+        Map<String, Long> failMap = toDateMap(taskRepository.countByDayAndStatusSince(since, "FAILED"));
+
+        List<Long> registrations = labels.stream().map(d -> regMap.getOrDefault(d, 0L)).toList();
+        List<Long> tasks = labels.stream().map(d -> taskMap.getOrDefault(d, 0L)).toList();
+        List<Long> failed = labels.stream().map(d -> failMap.getOrDefault(d, 0L)).toList();
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("labels", labels);
+        result.put("registrations", registrations);
+        result.put("tasks", tasks);
+        result.put("failed", failed);
+        return result;
+    }
+
+    public List<Map<String, Object>> getTopUsers(int limit) {
+        Instant startOfMonth = LocalDate.now(ZoneOffset.UTC).withDayOfMonth(1)
+                .atStartOfDay(ZoneOffset.UTC).toInstant();
+        List<Object[]> rows = taskRepository.topUsersBySince(startOfMonth, limit);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Object[] row : rows) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("email", row[0]);
+            m.put("userId", row[1]);
+            m.put("taskCount", ((Number) row[2]).longValue());
+            double durationSec = ((Number) row[3]).doubleValue();
+            m.put("totalDurationMinutes", Math.round(durationSec / 60.0));
+            result.add(m);
+        }
+        return result;
+    }
+
+    public List<Map<String, Object>> getNearLimitUsers() {
+        Instant startOfMonth = LocalDate.now(ZoneOffset.UTC).withDayOfMonth(1)
+                .atStartOfDay(ZoneOffset.UTC).toInstant();
+        List<Object[]> rows = taskRepository.freeUsersNearLimit(startOfMonth);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Object[] row : rows) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("userId", row[0]);
+            m.put("email", row[1]);
+            m.put("monthlyCount", ((Number) row[2]).longValue());
+            result.add(m);
+        }
+        return result;
+    }
+
+    private Map<String, Long> toDateMap(List<Object[]> rows) {
+        Map<String, Long> map = new LinkedHashMap<>();
+        for (Object[] row : rows) {
+            String day = row[0].toString();
+            long cnt = ((Number) row[1]).longValue();
+            map.put(day, cnt);
+        }
+        return map;
     }
 
     public Page<Map<String, Object>> listTasks(int page, int size, String status) {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Loader2, Trash2, ShieldCheck, Shield, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Search, Loader2, Trash2, ShieldCheck, Shield, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import {
   getAdminUsers, updateUserRole, updateUserPlan, deleteAdminUser,
 } from '../../api';
@@ -143,6 +144,11 @@ const AdminUsers = () => {
                     <td className="px-4 py-3 text-text-secondary tabular-nums">{u.monthlyUsageCount}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        <Link to={`/admin/users/${u.id}`}>
+                          <Button size="sm" variant="ghost" icon={ExternalLink}>
+                            View
+                          </Button>
+                        </Link>
                         <Button
                           size="sm"
                           variant="ghost"
