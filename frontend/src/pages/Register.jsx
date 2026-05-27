@@ -31,7 +31,13 @@ const Register = () => {
       await register(email, password);
       setDone(true);
     } catch (err) {
-      setError(err.response?.data?.error || 'Registration failed. Please try again.');
+      const status = err.response?.status;
+      const serverMsg = err.response?.data?.error;
+      if (status === 403 || status === 409) {
+        setError(serverMsg || 'This email address is not available for registration. Contact support if you believe this is an error.');
+      } else {
+        setError(serverMsg || 'Registration failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

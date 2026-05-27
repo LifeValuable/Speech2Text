@@ -12,6 +12,7 @@ import useSearch from './useSearch';
 import useQuotes from './useQuotes';
 import useAnnotations from './useAnnotations';
 import { useToast } from '../components/Toast';
+import { apiClient } from '../api/client';
 
 export const SPEAKER_PALETTE = [
   { pill: 'bg-violet-500/15 text-violet-500', dot: 'bg-violet-500', active: 'ring-violet-400' },
@@ -40,17 +41,32 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   const [expandedParagraph, setExpandedParagraph] = useState(null);
   const [verbatimMode, setVerbatimMode] = useState(false);
   const [showFillerModal, setShowFillerModal] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [email, setEmail] = useState('');
+  const [showGlossary, setShowGlossary] = useState(false);
 
   // ─── Draft & initial state ─────────────────────────────
-  const { saveDraft, getDraft, clearDraft, initialParagraphs, initialSpeakers } = useDraft(taskId, transcriptData);
+  const { saveDraft, getDraft, clearDraft, initialParagraphs, initialSpeakers, fullHistory } = useDraft(taskId, transcriptData);
 
   // ─── Undo/Redo ─────────────────────────────────────────
-  const { currentState: editorState, canUndo, canRedo, historyList, pushState, undo, redo, jumpTo } = useUndoRedo(
-    { paragraphs: initialParagraphs, speakerNames: initialSpeakers }
+  const {
+    currentState: editorState, canUndo, canRedo, historyList,
+    pushState, undo, redo, jumpTo, currentIndex,
+  } = useUndoRedo(
+    { paragraphs: initialParagraphs, speakerNames: initialSpeakers },
+    fullHistory
   );
 
-  const editedParagraphs = editorState?.paragraphs || initialParagraphs;
-  const speakerNames = editorState?.speakerNames || initialSpeakers;
+  // Keep a ref so useSave can read the latest value inside async callbacks
+  const currentIndexRef = useRef(currentIndex);
+  currentIndexRef.current = currentIndex;
+
+  const editedParagraphs = editorState?.paragraphs
+    || (fullHistory && fullHistory.length > 0 && fullHistory[fullHistory.length - 1]?.state?.paragraphs)
+    || initialParagraphs;
+  const speakerNames = editorState?.speakerNames
+    || (fullHistory && fullHistory.length > 0 && fullHistory[fullHistory.length - 1]?.state?.speakerNames)
+    || initialSpeakers;
 
   // ─── Draft restored toast ──────────────────────────────
   const draftToastShown = useRef(false);
@@ -88,6 +104,9 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     return map;
   }, [transcriptData.speakers, speakerNames]);
 
+  // Derived from current speakerNames so merged speakers disappear immediately
+  const currentSpeakers = useMemo(() => Object.keys(speakerNames), [speakerNames]);
+
   const resolvedParagraphs = useMemo(() =>
     editedParagraphs.map(p => ({ ...p, speaker: speakerNames[p.speaker] ?? p.speaker })),
     [editedParagraphs, speakerNames]
@@ -102,16 +121,37 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   // ─── Sub-hooks ────────────────────────────────────────
   const { currentTime, isPlaying, setIsPlaying, handleTogglePlay } = useAudioSync(playerRef);
 
-  const { save, triggerAutoSave, saving, canSave, cooldownSec, justSaved } = useSave(taskId, resolvedDataRef);
+  const {
+    save: rawSave, triggerAutoSave, saving, cooldownSec, justSaved,
+    setLastActionName, savedHistoryIndex, markAsSaved,
+  } = useSave(taskId, resolvedDataRef, currentIndexRef);
 
-  const saveDraftAndAutoSave = useCallback((paragraphs, names) => {
+  // When server history loads, treat the latest version as already saved
+  useEffect(() => {
+    if (fullHistory && fullHistory.length > 0) {
+      markAsSaved(fullHistory.length - 1);
+    }
+  }, [fullHistory]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Save is allowed only when there are actual unsaved changes
+  const hasUnsavedChanges = currentIndex !== savedHistoryIndex;
+  const canSave = hasUnsavedChanges && !saving && cooldownSec <= 0;
+
+  const save = useCallback(() => {
+    if (!canSave) return;
+    rawSave();
+  }, [canSave, rawSave]);
+
+  const saveDraftAndAutoSave = useCallback((paragraphs, names, actionName) => {
     saveDraft(paragraphs, names);
+    if (actionName) setLastActionName(actionName);
+    // Only schedule auto-save if we just made a new change (which we did — this is called after pushState)
     triggerAutoSave();
-  }, [saveDraft, triggerAutoSave]);
+  }, [saveDraft, triggerAutoSave, setLastActionName]);
 
-  const doUndo = () => { const r = undo(); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames); };
-  const doRedo = () => { const r = redo(); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames); };
-  const handleJumpTo = (index) => { const r = jumpTo(index); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames); };
+  const doUndo = () => { const r = undo(); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames, 'Undo'); };
+  const doRedo = () => { const r = redo(); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames, 'Redo'); };
+  const handleJumpTo = (index) => { const r = jumpTo(index); if (r) saveDraftAndAutoSave(r.paragraphs, r.speakerNames, 'Jump to version'); };
 
   const wordOps = useWordOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave, playerRef);
   const tableOps = useTableOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
@@ -129,6 +169,12 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   }, [wordOps.handleWordClick, speakerOps.setSelectedWords]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExpandParagraph = (pi) => setExpandedParagraph(prev => prev === pi ? null : pi);
+
+  // Renames by display name (used by inline SpeakerLabel in transcript)
+  const handleSpeakerRename = useCallback((displayName, newName) => {
+    const originalKey = currentSpeakers.find(k => (speakerNames[k] ?? k) === displayName) ?? displayName;
+    speakerOps.handleSpeakerRenameCommit(originalKey, newName);
+  }, [currentSpeakers, speakerNames, speakerOps.handleSpeakerRenameCommit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAddQuote = useCallback(() => {
     addQuote(speakerOps.selectedWords, editedParagraphs);
@@ -164,6 +210,18 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     return () => document.removeEventListener('keydown', onKey);
   }, [doUndo, doRedo, handleTogglePlay, playerRef, searchOps.openSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleEmailSubmit = useCallback(async () => {
+    if (!email.trim()) return;
+    try {
+      await apiClient.post('/early-access', { email: email.trim() });
+      addToast('Thanks! We\'ll be in touch.', 'success');
+    } catch {
+      addToast('Thanks! We\'ll notify you at launch.', 'success');
+    }
+    setShowEmailModal(false);
+    setEmail('');
+  }, [email, addToast]);
+
   return {
     // playback
     currentTime, isPlaying, setIsPlaying, handleTogglePlay,
@@ -173,15 +231,22 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     expandedParagraph,
     verbatimMode, setVerbatimMode,
     showFillerModal, setShowFillerModal,
+    showEmailModal, setShowEmailModal,
+    email, setEmail, handleEmailSubmit,
+    showGlossary, setShowGlossary,
     // computed
     editedParagraphs, speakerNames,
     canUndo, canRedo, historyList,
     resolvedParagraphs,
     speakerColorMap, speakerColorClasses, speakerKeyMap,
+    // current speakers derived from state (not static transcriptData)
+    currentSpeakers,
     // history
     doUndo, doRedo, handleJumpTo,
     // paragraph
     handleExpandParagraph,
+    // inline speaker rename (display name → commit)
+    handleSpeakerRename,
     // word ops
     ...wordOps,
     handleWordClick,
@@ -200,7 +265,7 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     // export
     ...exportOps,
     // manual save
-    save, saving, canSave, cooldownSec, justSaved,
+    save, saving, canSave, hasUnsavedChanges, cooldownSec, justSaved,
     // misc
     taskId,
   };

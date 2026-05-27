@@ -8,6 +8,16 @@ const DangerTab = ({ confirmText, setConfirmText, onDelete, deleting }) => (
       This permanently deletes your account, all transcriptions and audio files.
       This action cannot be undone.
     </p>
+
+    <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 text-sm text-text-secondary space-y-1">
+      <p className="font-semibold text-text-primary">⚠ Re-registration note</p>
+      <p>
+        If you delete your account and sign up again with the same email, your free usage quota
+        will <span className="font-semibold">not</span> reset — the system tracks previously used
+        email addresses and applies the same lifetime limits. Your transcription history will not be recoverable.
+      </p>
+    </div>
+
     <div className="bg-error-soft border border-error/20 rounded-xl p-4 space-y-3">
       <p className="text-sm text-text-primary">
         Type <span className="font-mono font-bold">DELETE</span> to confirm.

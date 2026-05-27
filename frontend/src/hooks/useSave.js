@@ -1,22 +1,24 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { saveTranscript } from '../api/tasks';
+import { useToast } from '../components/Toast';
 
 const COOLDOWN_MS = 5000;
 const AUTO_DEBOUNCE_MS = 3000;
 
-const useSave = (taskId, resolvedDataRef) => {
+const useSave = (taskId, resolvedDataRef, currentHistoryIndexRef) => {
+  const addToast = useToast();
   const [saving, setSaving] = useState(false);
   const [cooldownSec, setCooldownSec] = useState(0);
   const [justSaved, setJustSaved] = useState(false);
+  const [savedHistoryIndex, setSavedHistoryIndex] = useState(-1);
 
-  // Refs for synchronous checks — avoid stale closures entirely
   const savingRef = useRef(false);
   const savedAtRef = useRef(0);
   const autoTimerRef = useRef(null);
   const tickTimerRef = useRef(null);
   const justSavedTimerRef = useRef(null);
+  const lastActionNameRef = useRef('Save');
 
-  // Cooldown countdown for UI
   const startCountdown = useCallback(() => {
     clearTimeout(tickTimerRef.current);
     const tick = () => {
@@ -34,43 +36,59 @@ const useSave = (taskId, resolvedDataRef) => {
   }, []);
 
   const doSave = useCallback(async () => {
-    // Shared lock: block if already saving or within cooldown
     if (savingRef.current) return;
     if (Date.now() - savedAtRef.current < COOLDOWN_MS) return;
+
+    // Capture which history index we're saving so we can mark it after success
+    const indexAtSaveTime = currentHistoryIndexRef?.current ?? -1;
 
     savingRef.current = true;
     setSaving(true);
     try {
       const { speakers, paragraphs } = resolvedDataRef.current;
-      await saveTranscript(taskId, { speakers, paragraphs });
+      await saveTranscript(taskId, {
+        speakers,
+        paragraphs,
+        _actionName: lastActionNameRef.current,
+      });
       savedAtRef.current = Date.now();
       setSaving(false);
       savingRef.current = false;
       setJustSaved(true);
+      setSavedHistoryIndex(indexAtSaveTime);
       startCountdown();
       clearTimeout(justSavedTimerRef.current);
       justSavedTimerRef.current = setTimeout(() => setJustSaved(false), 2000);
-    } catch {
+    } catch (err) {
+      console.error('[useSave] Save failed:', err);
       setSaving(false);
       savingRef.current = false;
+      if (err?.response?.status === 401) {
+        addToast?.('Session expired — please log in again', 'error');
+      }
     }
-  }, [taskId, resolvedDataRef, startCountdown]);
+  }, [taskId, resolvedDataRef, currentHistoryIndexRef, startCountdown]);
 
-  // Manual save — immediate, checks same refs
   const save = useCallback(() => {
     if (savingRef.current || Date.now() - savedAtRef.current < COOLDOWN_MS) return;
     doSave();
   }, [doSave]);
 
-  // Auto-save — debounced, checks same refs inside doSave
   const triggerAutoSave = useCallback(() => {
     clearTimeout(autoTimerRef.current);
     autoTimerRef.current = setTimeout(doSave, AUTO_DEBOUNCE_MS);
   }, [doSave]);
 
-  const canSave = !saving && cooldownSec <= 0;
+  const setLastActionName = useCallback((name) => {
+    lastActionNameRef.current = name;
+  }, []);
 
-  return { save, triggerAutoSave, saving, canSave, cooldownSec, justSaved };
+  // Called when server history is loaded so initial state is treated as "saved"
+  const markAsSaved = useCallback((index) => {
+    setSavedHistoryIndex(index);
+  }, []);
+
+  return { save, triggerAutoSave, saving, cooldownSec, justSaved, setLastActionName, savedHistoryIndex, markAsSaved };
 };
 
 export default useSave;

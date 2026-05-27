@@ -35,7 +35,7 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
       const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
       updated[pi] = { ...updated[pi], speaker };
       pushState({ paragraphs: updated, speakerNames }, 'Assign speaker');
-      saveDraft(updated, speakerNames);
+      saveDraft(updated, speakerNames, 'Assign speaker');
     } else {
       const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
       const indices = selectedWords.filter(s => s.pi === pi).map(s => s.wi).sort((a, b) => a - b);
@@ -53,23 +53,23 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
       if (after.length) result.push({ speaker: origSpeaker, start: after[0].start, end: after[after.length - 1].end, words: after });
       updated.splice(pi, 1, ...result);
       pushState({ paragraphs: updated, speakerNames }, 'Split paragraph');
-      saveDraft(updated, speakerNames);
+      saveDraft(updated, speakerNames, 'Split paragraph');
     }
     setShowSpeakerMenu(null);
     setSelectedWords([]);
   }, [showSpeakerMenu, selectedWords, editedParagraphs, speakerNames, saveDraft, pushState]);
 
-  const handleSpeakerRename = useCallback((originalKey, newName) => {
+  const handleSpeakerRenameCommit = useCallback((originalKey, newName) => {
     const updated = { ...speakerNames, [originalKey]: newName };
     pushState({ paragraphs: editedParagraphs, speakerNames: updated }, 'Rename speaker');
-    saveDraft(editedParagraphs, updated);
-  }, [editedParagraphs, speakerNames, saveDraft, pushState]);
+    saveDraft(editedParagraphs, updated, 'Rename speaker');
+  }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
   const handleParagraphEdit = useCallback((pi, newWords) => {
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi] = { ...updated[pi], words: newWords };
     pushState({ paragraphs: updated, speakerNames }, 'Edit paragraph');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Edit paragraph');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleMergeParagraphs = useCallback((pi1, pi2) => {
@@ -78,10 +78,9 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
     updated[pi1].end = updated[pi2].end;
     updated.splice(pi2, 1);
     pushState({ paragraphs: updated, speakerNames }, 'Merge paragraphs');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Merge paragraphs');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
-  // Reassign all paragraphs from `fromKey` to `toKey`, then remove fromKey from speakerNames
   const handleMergeSpeakers = useCallback((fromKey, toKey) => {
     const updated = editedParagraphs.map(p =>
       p.speaker === fromKey ? { ...p, speaker: toKey } : p
@@ -89,13 +88,13 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
     const newNames = { ...speakerNames };
     delete newNames[fromKey];
     pushState({ paragraphs: updated, speakerNames: newNames }, 'Merge speakers');
-    saveDraft(updated, newNames);
+    saveDraft(updated, newNames, 'Merge speakers');
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
   return {
     selectedWords, setSelectedWords, showSpeakerMenu, setShowSpeakerMenu,
     handleWordSelect, handleContextMenu, handleAssignSpeaker,
-    handleSpeakerRename, handleParagraphEdit, handleMergeParagraphs,
+    handleSpeakerRenameCommit, handleParagraphEdit, handleMergeParagraphs,
     handleMergeSpeakers,
   };
 };

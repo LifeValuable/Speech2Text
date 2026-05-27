@@ -6,7 +6,7 @@ const useAnnotations = (editedParagraphs, speakerNames, pushState, saveDraft) =>
       i === pi ? { ...p, annotation: annotation || null } : p
     );
     pushState({ paragraphs: updated, speakerNames }, 'Edit annotation');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Edit annotation');
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
   return { setAnnotation };

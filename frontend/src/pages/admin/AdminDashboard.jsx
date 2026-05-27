@@ -6,8 +6,9 @@ import TrendsSection from '../../components/admin/TrendsSection';
 import TopUsersTable from '../../components/admin/TopUsersTable';
 import NearLimitTable from '../../components/admin/NearLimitTable';
 
-const fmtSeconds = (s) => {
-  if (!s) return '—';
+const fmtMs = (ms) => {
+  if (!ms && ms !== 0) return '—';
+  const s = Math.round(ms / 1000);
   if (s < 60) return `${s}s`;
   return `${Math.floor(s / 60)}m ${s % 60}s`;
 };
@@ -80,9 +81,9 @@ const AdminDashboard = () => {
               <MetricCard delay={0.00} label="Completed"       value={metrics.completedTasks}                    icon={CheckCircle}  color="text-success" />
               <MetricCard delay={0.04} label="Failed"          value={metrics.failedTasks}                       icon={XCircle}      color="text-error" />
               <MetricCard delay={0.08} label="Error Rate"      value={`${metrics.errorRate}%`}                   icon={TrendingDown} color="text-error" sub="of all finished" />
-              <MetricCard delay={0.12} label="Avg Processing"  value={fmtSeconds(metrics.avgProcessingSeconds)}  icon={Gauge}        sub="per task" />
-              <MetricCard delay={0.16} label="P50 Processing"  value={fmtSeconds(metrics.p50ProcessingSeconds)}  icon={Gauge}        sub="median" />
-              <MetricCard delay={0.20} label="P95 Processing"  value={fmtSeconds(metrics.p95ProcessingSeconds)}  icon={Gauge}        sub="95th percentile" />
+              <MetricCard delay={0.12} label="Avg Processing"  value={fmtMs(metrics.avgProcessingSeconds)}  icon={Gauge}        sub="per task" />
+              <MetricCard delay={0.16} label="P50 Processing"  value={fmtMs(metrics.p50ProcessingSeconds)}  icon={Gauge}        sub="median" />
+              <MetricCard delay={0.20} label="P95 Processing"  value={fmtMs(metrics.p95ProcessingSeconds)}  icon={Gauge}        sub="95th percentile" />
             </div>
           </section>
 

@@ -47,3 +47,22 @@ export const getAdminConfig = () =>
 
 export const updateAdminConfig = (config) =>
   apiClient.put('/admin/config', config);
+
+export const getAdminPlans = () =>
+  apiClient.get('/admin/plans');
+
+export const updateAdminPlan = (planId, data) =>
+  apiClient.put(`/admin/plans/${planId}`, data);
+
+// Deleted / soft-deleted accounts
+export const getDeletedUsers = (page = 0, size = 20, search = '') =>
+  apiClient.get(`/admin/deleted-users?page=${page}&size=${size}&search=${encodeURIComponent(search)}`);
+
+export const restoreDeletedUser = (email) =>
+  apiClient.post('/admin/deleted-users/restore', { email });
+
+export const permanentlyBanEmail = (email, reason = '') =>
+  apiClient.post('/admin/deleted-users/ban', { email, reason });
+
+export const removeEmailBan = (email) =>
+  apiClient.delete(`/admin/deleted-users/ban/${encodeURIComponent(email)}`);

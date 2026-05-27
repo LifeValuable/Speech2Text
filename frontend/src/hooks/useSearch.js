@@ -65,7 +65,7 @@ const useSearch = (editedParagraphs, speakerNames, pushState, saveDraft) => {
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words[wi] = { ...updated[pi].words[wi], word: updated[pi].words[wi].word.replace(regex, replaceQuery) };
     pushState({ paragraphs: updated, speakerNames }, 'Replace');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Replace');
     setCurrentMatchIndex(i => Math.max(0, Math.min(i, matches.length - 2)));
   }, [matches, currentMatchIndex, replaceQuery, query, buildRegex, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -81,7 +81,7 @@ const useSearch = (editedParagraphs, speakerNames, pushState, saveDraft) => {
     }));
     const count = matches.length;
     pushState({ paragraphs: updated, speakerNames }, `Replace all (${count})`);
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, `Replace all (${count})`);
     setCurrentMatchIndex(0);
     addToast(`Replaced ${count} occurrence${count !== 1 ? 's' : ''}`, 'success');
   }, [matches, replaceQuery, query, buildRegex, editedParagraphs, speakerNames, pushState, saveDraft, addToast]);

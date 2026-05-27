@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { getTranscriptions, getProfile, deleteTask, renameTask } from '../api';
+import { getTranscriptions, getProfile, deleteTask, renameTask, getTaskStatusAuth } from '../api';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertCircle, Loader2, RefreshCw, Plus, Search, FileAudio, Trash2, CheckSquare,
 } from 'lucide-react';
 import { useToast } from '../components/Toast';
+
+const POLL_INTERVAL_MS = 4000;
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
 import UploadModal from '../components/UploadModal';
@@ -15,7 +17,6 @@ import Input from '../components/ui/Input';
 import TaskCard, { SkeletonCard } from '../components/TaskCard';
 
 const Dashboard = () => {
-  const navigate = useNavigate();
   const addToast = useToast();
   const [tasks, setTasks] = useState([]);
   const [profile, setProfile] = useState(null);
@@ -31,6 +32,7 @@ const Dashboard = () => {
   const [selected, setSelected] = useState(new Set());
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const sentinelRef = useRef(null);
+  const pollingRef = useRef(null);
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
@@ -78,6 +80,51 @@ const Dashboard = () => {
     };
     load();
   }, [fetchTasks, fetchProfile]);
+
+  // Poll status of PROCESSING tasks every POLL_INTERVAL_MS ms.
+  // Stops automatically when no PROCESSING tasks remain.
+  useEffect(() => {
+    const processingIds = tasks
+      .filter(t => {
+        const s = (t.status || '').toUpperCase();
+        return s === 'PROCESSING' || s === 'PENDING';
+      })
+      .map(t => t.id);
+
+    if (processingIds.length === 0) {
+      clearInterval(pollingRef.current);
+      pollingRef.current = null;
+      return;
+    }
+
+    if (pollingRef.current) return; // already polling
+
+    pollingRef.current = setInterval(async () => {
+      const updates = await Promise.allSettled(
+        processingIds.map(id => getTaskStatusAuth(id).then(r => ({ id, data: r.data })))
+      );
+      setTasks(prev => {
+        let changed = false;
+        const next = prev.map(task => {
+          const update = updates.find(u => u.status === 'fulfilled' && u.value.id === task.id);
+          if (!update) return task;
+          const newStatus = (update.value.data.status || '').toUpperCase();
+          if (newStatus === task.status?.toUpperCase()) return task;
+          changed = true;
+          if (newStatus === 'COMPLETED') {
+            addToast(`"${task.displayName || task.originalFilename || 'Transcription'}" is ready`, 'success');
+          }
+          return { ...task, status: newStatus, progress: update.value.data.progress ?? task.progress };
+        });
+        return changed ? next : prev;
+      });
+    }, POLL_INTERVAL_MS);
+
+    return () => {
+      clearInterval(pollingRef.current);
+      pollingRef.current = null;
+    };
+  }, [tasks, addToast]);
 
   useEffect(() => {
     if (!hasMore || loadingMore || loading) return;
@@ -345,7 +392,16 @@ const Dashboard = () => {
         onClose={() => setShowUploadModal(false)}
         onSuccess={(taskId) => {
           setShowUploadModal(false);
-          navigate(`/editor/${taskId}`);
+          addToast('Upload successful — transcription in progress', 'success');
+          // Prepend a placeholder task so the user sees it immediately with PROCESSING status
+          setTasks(prev => [{
+            id: taskId,
+            status: 'PROCESSING',
+            progress: 0,
+            displayName: null,
+            originalFilename: 'Processing…',
+            createdAt: new Date().toISOString(),
+          }, ...prev]);
         }}
       />
     </div>

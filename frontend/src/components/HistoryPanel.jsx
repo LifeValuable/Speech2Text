@@ -1,9 +1,9 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { History, X } from 'lucide-react';
 
-const HistoryPanel = ({ historyList, jumpTo, onClose }) => {
-  const panelRef = useRef(null);
+const HistoryPanel = ({ historyList, serverHistory, jumpTo, onClose }) => {
+    const panelRef = useRef(null);
 
   useEffect(() => {
     const handleMouseDown = (e) => {
@@ -20,6 +20,16 @@ const HistoryPanel = ({ historyList, jumpTo, onClose }) => {
     const d = new Date(timestamp);
     return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   };
+
+  const allHistory = useMemo(() => {
+    if (!serverHistory?.length) return historyList;
+    // Серверная история показывает сохранённые версии
+    // Можно показать индикатор "сохранено на сервере"
+    return historyList.map(item => ({
+      ...item,
+      savedOnServer: serverHistory.some(sh => sh.actionName === item.name),
+    }));
+  }, [historyList, serverHistory]);
 
   const reversed = [...historyList].reverse();
 

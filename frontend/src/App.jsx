@@ -22,6 +22,9 @@ import AdminUsers from './pages/admin/AdminUsers';
 import AdminUserDetail from './pages/admin/AdminUserDetail';
 import AdminTasks from './pages/admin/AdminTasks';
 import AdminConfig from './pages/admin/AdminConfig';
+import AdminPlans from './pages/admin/AdminPlans';
+import AdminDeletedUsers from './pages/admin/AdminDeletedUsers';
+import AccountDeleted from './pages/AccountDeleted';
 import ShareView from './pages/ShareView';
 import VerifyEmailChange from './pages/VerifyEmailChange';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -47,6 +50,7 @@ function App() {
                 <Route path="/auth/callback/google" element={<GoogleCallback />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
+                <Route path="/account-deleted" element={<AccountDeleted />} />
                 <Route path="/share/:shareToken" element={<ShareView />} />
                 <Route path="/verify-email-change" element={<VerifyEmailChange />} />
                 <Route
@@ -77,6 +81,8 @@ function App() {
                   <Route path="users" element={<AdminUsers />} />
                   <Route path="users/:userId" element={<AdminUserDetail />} />
                   <Route path="tasks" element={<AdminTasks />} />
+                  <Route path="plans" element={<AdminPlans />} />
+                  <Route path="deleted-users" element={<AdminDeletedUsers />} />
                   <Route path="config" element={<AdminConfig />} />
                 </Route>
                 <Route path="*" element={<NotFound />} />

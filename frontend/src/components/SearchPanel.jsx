@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -95,15 +95,15 @@ const SearchPanel = ({
               )}
 
               {/* Navigation */}
-              <button onClick={onPrev} disabled={matchCount === 0} className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
+              <button onClick={onPrev} disabled={matchCount === 0} title="Previous match" aria-label="Previous match" className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
                 <ChevronUp size={14} className="text-text-secondary" />
               </button>
-              <button onClick={onNext} disabled={matchCount === 0} className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
+              <button onClick={onNext} disabled={matchCount === 0} title="Next match" aria-label="Next match" className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
                 <ChevronDown size={14} className="text-text-secondary" />
               </button>
             </div>
 
-            <button onClick={onClose} className="p-1.5 rounded hover:bg-bg-tertiary text-text-tertiary transition-colors shrink-0">
+            <button onClick={onClose} title="Close" aria-label="Close search" className="p-1.5 rounded hover:bg-bg-tertiary text-text-tertiary transition-colors shrink-0">
               <X size={14} />
             </button>
           </div>

@@ -38,7 +38,7 @@ const useFillerWords = (editedParagraphs, speakerNames, pushState, saveDraft) =>
       }),
     }));
     pushState({ paragraphs: updated, speakerNames }, 'Remove filler words');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Remove filler words');
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
   return { findFillers, applyFillers };

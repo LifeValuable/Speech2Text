@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react';
-import { Undo2, Redo2, History, Keyboard, Share2, Save, Check, Loader2, Search, Eraser, Eye, EyeOff } from 'lucide-react';
+import { Undo2, Redo2, History, Keyboard, Share2, Save, Check, Loader2, Search, Eraser, Eye, EyeOff, BookOpen } from 'lucide-react';
 import HistoryPanel from '../HistoryPanel';
 
 const EditorToolbar = ({
@@ -9,7 +9,7 @@ const EditorToolbar = ({
   changesCount, onShare, taskCompleted,
   onSave, saving, canSave, cooldownSec, justSaved,
   verbatimMode, onToggleVerbatim,
-  onOpenSearch, onOpenFillers,
+  onOpenSearch, onOpenFillers, onOpenGlossary,
 }) => (
   <div className="flex items-center justify-between mb-4">
     <span className="text-xs text-text-tertiary font-mono">{changesCount} changes</span>
@@ -81,6 +81,15 @@ const EditorToolbar = ({
         title="History"
       >
         <History size={16} />
+      </button>
+
+      <button
+        onClick={onOpenGlossary}
+        className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
+        aria-label="Glossary"
+        title="Glossary"
+      >
+        <BookOpen size={16} />
       </button>
 
       <button

@@ -26,6 +26,7 @@ import com.transcriber.model.Task;
 import com.transcriber.model.User;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
+import com.transcriber.repository.TranscriptEditHistoryRepository;
 
 @ExtendWith(MockitoExtension.class)
 class TaskServiceTest {
@@ -39,6 +40,9 @@ class TaskServiceTest {
     @Mock
     private com.transcriber.service.EmailService emailService;
 
+    @Mock
+    private TranscriptEditHistoryRepository historyRepository;
+
     SubscriptionProperties subscriptionProps = new SubscriptionProperties(5);
 
     private TaskService taskService;
@@ -50,7 +54,7 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        taskService = new TaskService(taskRepository, userRepository, subscriptionProps, emailService);
+        taskService = new TaskService(taskRepository, userRepository, subscriptionProps, emailService, historyRepository);
         userId = UUID.randomUUID();
         user = new User();
         user.setId(userId);

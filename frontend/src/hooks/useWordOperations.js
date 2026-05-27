@@ -13,7 +13,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words[wi] = { ...updated[pi].words[wi], word: newText };
     pushState({ paragraphs: updated, speakerNames }, 'Edit word');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Edit word');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleWordEditFinish = useCallback((pi, wi, newText) => {
@@ -26,7 +26,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words.splice(wi, 1);
     pushState({ paragraphs: updated, speakerNames }, 'Delete word');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Delete word');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleWordEditStart = useCallback((pi, wi) => setEditingWord({ pi, wi }), []);
@@ -58,7 +58,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       updated.splice(paragraphIndex, 1, ...result);
     }
     pushState({ paragraphs: updated, speakerNames }, 'Edit word');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Edit word');
     setWordPopup(null);
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -73,7 +73,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       confidence: Math.round(((prev.confidence || 0.87) + (curr.confidence || 0.87)) / 2 * 100) / 100,
     });
     pushState({ paragraphs: updated, speakerNames }, 'Merge words');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Merge words');
     setWordPopup(p => p ? { ...p, wi: wi - 1 } : null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -88,7 +88,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       confidence: Math.round(((curr.confidence || 0.87) + (next.confidence || 0.87)) / 2 * 100) / 100,
     });
     pushState({ paragraphs: updated, speakerNames }, 'Merge words');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Merge words');
     setWordPopup(p => p ? { ...p, wi } : null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -117,7 +117,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       { ...word, word: right, start: splitTime },
     );
     pushState({ paragraphs: updated, speakerNames }, 'Split word');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Split word');
     setWordPopup(null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -128,7 +128,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words.splice(wi, 1);
     pushState({ paragraphs: updated, speakerNames }, 'Delete word');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Delete word');
     setWordPopup(prev => {
       if (!prev) return null;
       const newLength = updated[pi]?.words.length || 0;
@@ -143,11 +143,10 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     const cur = updated[pi].words[wi];
     updated[pi].words.splice(wi + 1, 0, { word: '[new]', start: cur.end, end: cur.end + 0.5, confidence: 1 });
     pushState({ paragraphs: updated, speakerNames }, 'Insert word');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Insert word');
     setWordPopup(p => p ? { ...p, wi: wi + 1 } : null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
-  // Split the paragraph at the given word index: words before wi stay, words from wi form a new paragraph
   const handleSplitParagraph = useCallback((pi, wi) => {
     const para = editedParagraphs[pi];
     if (!para || wi <= 0 || wi >= para.words.length) return;
@@ -159,7 +158,7 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       { ...para, words: after, start: after[0].start },
     );
     pushState({ paragraphs: updated, speakerNames }, 'Split paragraph');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Split paragraph');
     setWordPopup(null);
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 

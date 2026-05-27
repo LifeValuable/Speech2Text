@@ -4,8 +4,11 @@ import com.transcriber.config.SubscriptionProperties;
 import com.transcriber.model.Subscription;
 import com.transcriber.model.Task;
 import com.transcriber.model.User;
+import com.transcriber.model.TranscriptEditHistory;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
+import com.transcriber.repository.TranscriptEditHistoryRepository;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -20,7 +23,12 @@ import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class TaskService {
 
@@ -28,16 +36,19 @@ public class TaskService {
     private final UserRepository userRepository;
     private final SubscriptionProperties props;
     private final EmailService emailService;
+    private final TranscriptEditHistoryRepository historyRepository;
 
     public TaskService(TaskRepository taskRepository,
-                    UserRepository userRepository,
-                    SubscriptionProperties props,
-                    EmailService emailService) {
-        this.taskRepository = taskRepository;
-        this.userRepository = userRepository;
-        this.props = props;
-        this.emailService = emailService;
-    }
+                UserRepository userRepository,
+                SubscriptionProperties props,
+                EmailService emailService,
+                TranscriptEditHistoryRepository historyRepository) {
+    this.taskRepository = taskRepository;
+    this.userRepository = userRepository;
+    this.props = props;
+    this.emailService = emailService;
+    this.historyRepository = historyRepository;
+}
 
     @Transactional
     public Task createTask(UUID userId, String originalFilename, String audioPath) {
@@ -225,19 +236,86 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
-    public void saveTranscript(UUID taskId, UUID userId, String json) {
+    public void saveTranscript(UUID taskId, UUID userId, String json, String actionName) {
+        log.info("[TaskService.saveTranscript] taskId={} userId={} actionName={}", taskId, userId, actionName);
+        
         Task task = taskRepository.findByIdAndUserIdAndDeletedAtIsNull(taskId, userId)
                 .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        
+        log.info("[TaskService.saveTranscript] task found, status={} transcriptPath={}", 
+                task.getStatus(), task.getTranscriptPath());
+        
         if (!"COMPLETED".equals(task.getStatus())) {
             throw new IllegalStateException("Task is not completed");
         }
         if (task.getTranscriptPath() == null) {
             throw new IllegalStateException("Transcript path is not set");
         }
+        
+        // Сохраняем файл транскрипта
         try {
             Files.writeString(Path.of(task.getTranscriptPath()), json);
+            log.info("[TaskService.saveTranscript] transcript file written successfully");
         } catch (IOException e) {
+            log.error("[TaskService.saveTranscript] failed to write transcript file", e);
             throw new RuntimeException("Failed to save transcript", e);
         }
+        
+        // Сохраняем в историю редактирования
+        int nextVersion = historyRepository.findMaxVersionIndexByTaskId(taskId) + 1;
+        log.info("[TaskService.saveTranscript] nextVersion={}", nextVersion);
+        
+        // Ограничиваем историю 50 версиями
+        if (nextVersion >= 50) {
+            log.info("[TaskService.saveTranscript] history limit reached, clearing old versions");
+            historyRepository.deleteByTaskIdAndVersionIndexGreaterThan(taskId, -1);
+            nextVersion = 0;
+        }
+        
+        TranscriptEditHistory history = new TranscriptEditHistory(
+            taskId, 
+            nextVersion, 
+            actionName != null ? actionName : "Save",
+            json
+        );
+        historyRepository.save(history);
+        log.info("[TaskService.saveTranscript] history saved, version={}", nextVersion);
+        
+        // Обновляем updated_at у задачи
+        task.setUpdatedAt(Instant.now());
+        taskRepository.save(task);
+    }
+
+    // Перегруженный метод для обратной совместимости (если actionName не передан)
+    public void saveTranscript(UUID taskId, UUID userId, String json) {
+        saveTranscript(taskId, userId, json, "Save");
+    }
+
+    // Получить историю редактирования
+    public List<Map<String, Object>> getEditHistory(UUID taskId, UUID userId) {
+        Task task = taskRepository.findByIdAndUserIdAndDeletedAtIsNull(taskId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        
+        return historyRepository.findByTaskIdOrderByVersionIndexAsc(taskId).stream()
+                .map(h -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("versionIndex", h.getVersionIndex());
+                    m.put("actionName", h.getActionName());
+                    m.put("createdAt", h.getCreatedAt());
+                    return m;
+                })
+                .toList();
+    }
+
+    // Получить конкретную версию
+    public String getEditHistoryVersion(UUID taskId, UUID userId, int versionIndex) {
+        Task task = taskRepository.findByIdAndUserIdAndDeletedAtIsNull(taskId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        
+        TranscriptEditHistory history = historyRepository
+                .findByTaskIdAndVersionIndex(taskId, versionIndex)
+                .orElseThrow(() -> new IllegalArgumentException("Version not found"));
+        
+        return history.getStateJson();
     }
 }

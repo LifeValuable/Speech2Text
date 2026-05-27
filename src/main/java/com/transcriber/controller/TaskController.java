@@ -1,12 +1,14 @@
 package com.transcriber.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -354,11 +356,32 @@ public class TaskController {
             Authentication authentication) {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         try {
-            taskService.saveTranscript(taskId, principal.userId(), body);
+            // Извлекаем actionName из JSON
+            String actionName = "Save";
+            String transcriptJson = body;
+            try {
+                JsonNode root = new ObjectMapper().readTree(body);
+                if (root.has("actionName")) {
+                    actionName = root.get("actionName").asText();
+                    // Убираем actionName из JSON перед сохранением в файл
+                    var cleaned = new ObjectMapper().createObjectNode();
+                    cleaned.put("speakers", root.get("speakers"));
+                    cleaned.put("paragraphs", root.get("paragraphs"));
+                    transcriptJson = new ObjectMapper().writeValueAsString(cleaned);
+                }
+            } catch (Exception e) {
+                log.warn("Could not parse actionName from transcript save request", e);
+            }
+            
+            log.info("[SAVE] taskId={} userId={} actionName={} jsonLength={}", 
+                    taskId, principal.userId(), actionName, transcriptJson.length());
+            taskService.saveTranscript(taskId, principal.userId(), transcriptJson, actionName);
             return ResponseEntity.ok(Map.of("saved", true));
         } catch (IllegalArgumentException e) {
+            log.warn("[SAVE] not found taskId={} userId={}", taskId, principal.userId());
             return ResponseEntity.notFound().build();
         } catch (RuntimeException e) {
+            log.error("[SAVE] error taskId={} userId={}", taskId, principal.userId(), e);
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
@@ -368,5 +391,39 @@ public class TaskController {
             return filename.substring(filename.lastIndexOf("."));
         }
         return "";
+    }
+
+    @Operation(summary = "Get transcript edit history", description = "Returns the list of edit history entries (undo/redo versions) for a task.")
+    @GetMapping("/tasks/{taskId}/history")
+    public ResponseEntity<?> getEditHistory(
+            @PathVariable UUID taskId,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            List<Map<String, Object>> history = taskService.getEditHistory(taskId, principal.userId());
+            return ResponseEntity.ok(Map.of("history", history));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @Operation(summary = "Get transcript version", description = "Returns the transcript JSON at a specific version from edit history.")
+    @GetMapping("/tasks/{taskId}/history/{versionIndex}")
+    public ResponseEntity<?> getEditHistoryVersion(
+            @PathVariable UUID taskId,
+            @PathVariable int versionIndex,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        try {
+            String stateJson = taskService.getEditHistoryVersion(taskId, principal.userId(), versionIndex);
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new ObjectMapper().readValue(stateJson, Object.class));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            log.error("Error reading history version for task {}", taskId, e);
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }

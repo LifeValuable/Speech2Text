@@ -43,4 +43,14 @@ export const renameTask = (taskId, displayName) =>
   apiClient.patch(`/tasks/${taskId}/rename`, { displayName });
 
 export const saveTranscript = (taskId, data) =>
-  apiClient.put(`/tasks/${taskId}/transcript`, data);
+  apiClient.put(`/tasks/${taskId}/transcript`, {
+    speakers: data.speakers,
+    paragraphs: data.paragraphs,
+    actionName: data._actionName || 'Save',
+  });
+
+export const getTranscriptHistory = (taskId) =>
+  apiClient.get(`/tasks/${taskId}/history`);
+
+export const getTranscriptVersion = (taskId, versionIndex) =>
+  apiClient.get(`/tasks/${taskId}/history/${versionIndex}`);

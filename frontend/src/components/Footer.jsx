@@ -13,8 +13,8 @@ const Footer = () => (
 
       <div className="flex items-center gap-6 text-sm text-text-tertiary">
         <span>© 2026</span>
-        <a href="#" className="hover:text-text-secondary transition-colors">Privacy</a>
-        <a href="#" className="hover:text-text-secondary transition-colors">Terms</a>
+        <Link to="/privacy" className="hover:text-text-secondary transition-colors">Privacy</Link>
+        <Link to="/terms" className="hover:text-text-secondary transition-colors">Terms</Link>
       </div>
     </div>
   </footer>

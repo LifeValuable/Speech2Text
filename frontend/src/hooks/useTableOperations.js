@@ -5,7 +5,7 @@ const useTableOperations = (editedParagraphs, speakerNames, pushState, saveDraft
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words[wi] = updatedWord;
     pushState({ paragraphs: updated, speakerNames }, 'Edit word (table)');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Edit word (table)');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleTableInsertWord = useCallback((pi, atIndex) => {
@@ -18,7 +18,7 @@ const useTableOperations = (editedParagraphs, speakerNames, pushState, saveDraft
     if (start >= end) { const mid = (start + end) / 2; start = mid - 0.05; end = mid + 0.05; }
     words.splice(atIndex, 0, { word: '[new]', start, end, confidence: 1 });
     pushState({ paragraphs: updated, speakerNames }, 'Insert word (table)');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Insert word (table)');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleTableAddWord = useCallback((pi) => {
@@ -26,7 +26,7 @@ const useTableOperations = (editedParagraphs, speakerNames, pushState, saveDraft
     const last = updated[pi].words[updated[pi].words.length - 1];
     updated[pi].words.push({ word: '[new]', start: last ? last.end + 1 : 0, end: last ? last.end + 2 : 1, confidence: 1 });
     pushState({ paragraphs: updated, speakerNames }, 'Add word (table)');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Add word (table)');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleTableDeleteWords = useCallback((pi, indices) => {
@@ -35,7 +35,7 @@ const useTableOperations = (editedParagraphs, speakerNames, pushState, saveDraft
     const set = new Set(indices);
     updated[pi].words = updated[pi].words.filter((_, i) => !set.has(i));
     pushState({ paragraphs: updated, speakerNames }, 'Delete words (table)');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Delete words (table)');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleTableMergeWords = useCallback((pi, indices) => {
@@ -48,7 +48,7 @@ const useTableOperations = (editedParagraphs, speakerNames, pushState, saveDraft
     newWords.splice(sorted[0], 0, merged);
     updated[pi].words = newWords;
     pushState({ paragraphs: updated, speakerNames }, 'Merge words (table)');
-    saveDraft(updated, speakerNames);
+    saveDraft(updated, speakerNames, 'Merge words (table)');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   return {

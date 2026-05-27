@@ -157,9 +157,9 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
           />
           <span>
             I agree to the{' '}
-            <a href="#" className="text-violet-600 hover:underline">Terms</a>
+            <a href="/terms" className="text-violet-600 hover:underline">Terms</a>
             {' '}and{' '}
-            <a href="#" className="text-violet-600 hover:underline">Privacy Policy</a>
+            <a href="/privacy" className="text-violet-600 hover:underline">Privacy Policy</a>
           </span>
         </label>
 

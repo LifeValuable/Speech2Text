@@ -1,8 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Loader2, AlertCircle, FileAudio, Copy, Check, Mic } from 'lucide-react';
 import { getSharedTask } from '../api';
+
+const SPEAKER_COLORS = [
+  'text-violet-500',
+  'text-emerald-500',
+  'text-blue-500',
+  'text-amber-500',
+  'text-rose-500',
+  'text-cyan-500',
+];
 
 const mergeAdjacent = (paragraphs) => {
   if (!paragraphs || paragraphs.length <= 1) return paragraphs ?? [];
@@ -62,6 +71,24 @@ const ShareView = () => {
 
   const filename = data?.displayName || data?.originalFilename || 'Shared transcript';
 
+  // useMemo must be called unconditionally — before any early returns
+  const paragraphs = useMemo(
+    () => mergeAdjacent(data?.result?.paragraphs ?? []),
+    [data]
+  );
+
+  const speakerColorMap = useMemo(() => {
+    const map = {};
+    let idx = 0;
+    paragraphs.forEach(p => {
+      if (p.speaker != null && !(p.speaker in map)) {
+        map[p.speaker] = SPEAKER_COLORS[idx % SPEAKER_COLORS.length];
+        idx++;
+      }
+    });
+    return map;
+  }, [paragraphs]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-bg-primary flex items-center justify-center">
@@ -79,8 +106,6 @@ const ShareView = () => {
       </div>
     );
   }
-
-  const paragraphs = mergeAdjacent(data?.result?.paragraphs ?? []);
 
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
@@ -134,7 +159,7 @@ const ShareView = () => {
             paragraphs.map((p, i) => (
               <div key={i} className="space-y-1">
                 {p.speaker != null && (
-                  <p className="text-xs font-semibold text-accent uppercase tracking-wide">
+                  <p className={`text-xs font-semibold uppercase tracking-wide ${speakerColorMap[p.speaker] ?? 'text-accent'}`}>
                     {p.speaker}
                   </p>
                 )}

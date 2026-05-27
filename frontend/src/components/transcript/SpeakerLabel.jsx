@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const SpeakerLabel = ({ speaker, colors, onRename }) => {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(speaker);
   const inputRef = useRef(null);
+  const suppressBlurRef = useRef(false);
 
   useEffect(() => {
     if (editing && inputRef.current) {
@@ -21,17 +22,34 @@ const SpeakerLabel = ({ speaker, colors, onRename }) => {
     setEditing(false);
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      suppressBlurRef.current = true;
+      handleSave();
+    }
+    if (e.key === 'Escape') {
+      suppressBlurRef.current = true;
+      setValue(speaker);
+      setEditing(false);
+    }
+  };
+
+  const handleBlur = () => {
+    if (suppressBlurRef.current) {
+      suppressBlurRef.current = false;
+      return;
+    }
+    handleSave();
+  };
+
   if (editing) {
     return (
       <input
         ref={inputRef}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        onBlur={handleSave}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') handleSave();
-          if (e.key === 'Escape') { setValue(speaker); setEditing(false); }
-        }}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colors.pill} border border-current outline-none`}
         style={{ width: `${Math.max(value.length, speaker.length) * 8 + 30}px` }}
       />

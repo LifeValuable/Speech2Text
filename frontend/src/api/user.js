@@ -35,3 +35,12 @@ export const getGlossary = () =>
 
 export const saveGlossary = (data) =>
   apiClient.put('/user/glossary', data);
+
+export const getSessions = () =>
+  apiClient.get('/user/sessions');
+
+export const revokeSession = (sessionId) =>
+  apiClient.delete(`/user/sessions/${sessionId}`);
+
+export const revokeAllSessions = () =>
+  apiClient.delete('/user/sessions');

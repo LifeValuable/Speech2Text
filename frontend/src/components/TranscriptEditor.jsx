@@ -13,12 +13,13 @@ import ExportSidebar from './editor/ExportSidebar';
 import SearchPanel from './SearchPanel';
 import FillerWordsModal from './FillerWordsModal';
 import FloatingSelectionToolbar from './FloatingSelectionToolbar';
+import GlossaryTab from './settings/GlossaryTab';
 
 const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) => {
   const playerRef = useRef(null);
   const editor = useTranscriptEditor(transcriptData, playerRef);
 
-  const speakers = transcriptData.speakers || [];
+  const speakers = editor.currentSpeakers;
 
   const handleSeekToQuote = (time) => {
     playerRef.current?.seek(time);
@@ -48,6 +49,7 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
         onToggleVerbatim={() => editor.setVerbatimMode(v => !v)}
         onOpenSearch={editor.openSearch}
         onOpenFillers={() => editor.setShowFillerModal(true)}
+        onOpenGlossary={() => editor.setShowGlossary(true)}
       />
 
       {/* Search / Replace panel */}
@@ -121,7 +123,7 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
             speakers={speakers}
             speakerNames={editor.speakerNames}
             speakerColorMap={editor.speakerColorMap}
-            onRename={editor.handleSpeakerRename}
+            onRenameCommit={editor.handleSpeakerRenameCommit}
             onMerge={editor.handleMergeSpeakers}
           />
           <ExportSidebar
@@ -229,6 +231,10 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
             <Mail size={15} /> Send
           </button>
         </div>
+      </Modal>
+
+      <Modal isOpen={editor.showGlossary} onClose={() => editor.setShowGlossary(false)} title="Glossary">
+        <GlossaryTab />
       </Modal>
 
       <ShortcutsModal
