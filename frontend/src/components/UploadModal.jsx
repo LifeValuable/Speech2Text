@@ -18,7 +18,6 @@ const formatSize = (bytes) =>
 
 const UploadModal = ({ isOpen, onClose, onSuccess }) => {
   const [file, setFile] = useState(null);
-  const [agreed, setAgreed] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState(null);
@@ -26,7 +25,6 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
 
   const resetForm = useCallback(() => {
     setFile(null);
-    setAgreed(false);
     setUploading(false);
     setUploadProgress(0);
     setError(null);
@@ -62,7 +60,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
   );
 
   const handleUpload = async () => {
-    if (!file || !agreed) return;
+    if (!file) return;
     setUploading(true);
     setError(null);
     try {
@@ -148,27 +146,12 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
           </div>
         )}
 
-        <label className="flex items-start gap-2.5 text-sm text-zinc-500 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5 accent-violet-600"
-          />
-          <span>
-            I agree to the{' '}
-            <a href="/terms" className="text-violet-600 hover:underline">Terms</a>
-            {' '}and{' '}
-            <a href="/privacy" className="text-violet-600 hover:underline">Privacy Policy</a>
-          </span>
-        </label>
-
         <motion.button
-          whileTap={!file || !agreed || uploading ? {} : { scale: 0.98 }}
+          whileTap={!file || uploading ? {} : { scale: 0.98 }}
           onClick={handleUpload}
-          disabled={!file || !agreed || uploading}
+          disabled={!file || uploading}
           className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all ${
-            !file || !agreed || uploading
+            !file || uploading
               ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
               : 'bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-200'
           }`}

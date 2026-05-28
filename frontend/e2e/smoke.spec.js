@@ -36,9 +36,14 @@ test.describe('Production smoke tests', () => {
   });
 
   test('backend API is reachable (returns 401 not 502)', async ({ page, baseURL }) => {
-    const res = await page.request.get(`${baseURL}/api/user/profile`);
-    // 401 = backend is up but requires auth; 502 = nginx can't reach backend
-    expect(res.status()).toBe(401);
+    // Retry up to 30 s — Spring Boot can take ~18 s to start after "docker compose up -d"
+    await expect(async () => {
+      const res = await page.request.get(`${baseURL}/api/user/profile`);
+      expect(
+        res.status(),
+        `Got ${res.status()} — backend not ready yet (or "docker compose up -d" not running)`
+      ).toBe(401);
+    }).toPass({ timeout: 30_000 });
   });
 
   test('register → shows validation error on weak password', async ({ page }) => {

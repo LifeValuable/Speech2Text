@@ -5,7 +5,7 @@ import { formatTime } from '../../utils/export';
 
 const FORMATS = ['txt', 'srt', 'vtt', 'json', 'pdf', 'docx'];
 
-const ExportSidebar = ({ onExport, onOpenEmailModal, onCopyText, quotes = [], onRemoveQuote, onSeekToQuote }) => {
+const ExportSidebar = ({ onExport, onCopyText, quotes = [], onRemoveQuote, onSeekToQuote }) => {
   const [copied, setCopied] = useState(false);
   const [quotesCopied, setQuotesCopied] = useState(false);
 
@@ -109,16 +109,6 @@ const ExportSidebar = ({ onExport, onOpenEmailModal, onCopyText, quotes = [], on
         </div>
       )}
 
-      <div className="bg-accent-soft rounded-2xl p-5 border border-accent/10">
-        <h3 className="font-semibold text-accent mb-1 text-sm">Get Early Access</h3>
-        <p className="text-xs text-text-secondary mb-3">Unlimited transcriptions + launch notifications.</p>
-        <button
-          onClick={onOpenEmailModal}
-          className="w-full py-2.5 bg-accent text-white rounded-xl hover:bg-accent-hover transition-colors text-sm font-semibold"
-        >
-          Subscribe
-        </button>
-      </div>
     </>
   );
 };

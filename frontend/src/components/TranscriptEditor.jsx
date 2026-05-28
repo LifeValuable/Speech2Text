@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react';
-import { Mail, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import useTranscriptEditor from '../hooks/useTranscriptEditor';
 import useTour from '../hooks/useTour';
@@ -160,7 +160,6 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
           />
           <ExportSidebar
             onExport={editor.handleExport}
-            onOpenEmailModal={() => editor.setShowEmailModal(true)}
             onCopyText={() => {
               const text = editor.resolvedParagraphs
                 .map((p) => p.words?.filter(w => !w.deleted).map((w) => w.word).join(' ') ?? '')
@@ -242,28 +241,6 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
         onApply={editor.applyFillers}
         findFillers={editor.findFillers}
       />
-
-      {/* Email modal */}
-      <Modal isOpen={editor.showEmailModal} onClose={() => editor.setShowEmailModal(false)} title="Get Early Access">
-        <p className="text-text-secondary mb-4 text-sm">Leave your email — get unlimited access and a launch notification.</p>
-        <input
-          type="email"
-          value={editor.email}
-          onChange={(e) => editor.setEmail(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && editor.handleEmailSubmit()}
-          placeholder="your@email.com"
-          autoFocus
-          className="w-full border border-border-primary bg-bg-secondary text-text-primary rounded-xl px-4 py-2.5 mb-4 focus:outline-none focus:ring-2 focus:ring-accent text-sm transition"
-        />
-        <div className="flex gap-2 justify-end">
-          <button onClick={() => editor.setShowEmailModal(false)} className="px-4 py-2 text-text-secondary hover:bg-bg-tertiary rounded-xl text-sm transition-colors">
-            Cancel
-          </button>
-          <button onClick={editor.handleEmailSubmit} className="px-4 py-2 bg-accent text-white rounded-xl hover:bg-accent-hover transition-colors text-sm font-semibold flex items-center gap-1.5">
-            <Mail size={15} /> Send
-          </button>
-        </div>
-      </Modal>
 
       <Modal isOpen={editor.showGlossary} onClose={() => editor.setShowGlossary(false)} title="Glossary">
         <GlossaryTab />

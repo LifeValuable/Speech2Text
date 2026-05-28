@@ -41,8 +41,6 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   const [expandedParagraph, setExpandedParagraph] = useState(null);
   const [verbatimMode, setVerbatimMode] = useState(false);
   const [showFillerModal, setShowFillerModal] = useState(false);
-  const [showEmailModal, setShowEmailModal] = useState(false);
-  const [email, setEmail] = useState('');
   const [showGlossary, setShowGlossary] = useState(false);
 
   // ─── Draft & initial state ─────────────────────────────
@@ -229,18 +227,6 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     return () => document.removeEventListener('keydown', onKey);
   }, [doUndo, doRedo, handleTogglePlay, searchOps.openSearch, searchOps.hideSearch, searchOps.searchGoNext, searchOps.searchGoPrev]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleEmailSubmit = useCallback(async () => {
-    if (!email.trim()) return;
-    try {
-      await apiClient.post('/early-access', { email: email.trim() });
-      addToast('Thanks! We\'ll be in touch.', 'success');
-    } catch {
-      addToast('Thanks! We\'ll notify you at launch.', 'success');
-    }
-    setShowEmailModal(false);
-    setEmail('');
-  }, [email, addToast]);
-
   return {
     // playback
     currentTime, isPlaying, setIsPlaying, handleTogglePlay,
@@ -250,8 +236,6 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     expandedParagraph,
     verbatimMode, setVerbatimMode,
     showFillerModal, setShowFillerModal,
-    showEmailModal, setShowEmailModal,
-    email, setEmail, handleEmailSubmit,
     showGlossary, setShowGlossary,
     // computed
     editedParagraphs, speakerNames,
