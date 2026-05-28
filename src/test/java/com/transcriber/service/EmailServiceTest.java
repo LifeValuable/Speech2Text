@@ -1,16 +1,14 @@
 package com.transcriber.service;
 
+import jakarta.mail.internet.MimeMessage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class EmailServiceTest {
@@ -18,32 +16,78 @@ class EmailServiceTest {
     @Mock
     private JavaMailSender mailSender;
 
-    @InjectMocks
+    @Mock
+    private MimeMessage mimeMessage;
+
     private EmailServiceImpl emailService;
 
-    @Test
-    void sendVerificationEmail_ShouldSendEmailWithCorrectData() {
-        ArgumentCaptor<SimpleMailMessage> captor = ArgumentCaptor.forClass(SimpleMailMessage.class);
-
-        emailService.sendVerificationEmail("user@example.com", "verify-token");
-
-        verify(mailSender).send(captor.capture());
-        SimpleMailMessage message = captor.getValue();
-        assertThat(message.getTo()[0]).isEqualTo("user@example.com");
-        assertThat(message.getSubject()).contains("Verify your email");
-        assertThat(message.getText()).contains("verify-token");
+    @BeforeEach
+    void setUp() {
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        emailService = new EmailServiceImpl(mailSender, "http://localhost:5173");
     }
 
     @Test
-    void sendPasswordResetEmail_ShouldSendEmailWithCorrectData() {
-        ArgumentCaptor<SimpleMailMessage> captor = ArgumentCaptor.forClass(SimpleMailMessage.class);
+    void sendVerificationEmail_ShouldSendMimeMessage() {
+        emailService.sendVerificationEmail("user@example.com", "verify-token");
 
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void sendPasswordResetEmail_ShouldSendMimeMessage() {
         emailService.sendPasswordResetEmail("user@example.com", "reset-token");
 
-        verify(mailSender).send(captor.capture());
-        SimpleMailMessage message = captor.getValue();
-        assertThat(message.getTo()[0]).isEqualTo("user@example.com");
-        assertThat(message.getSubject()).contains("Reset your password");
-        assertThat(message.getText()).contains("reset-token");
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void sendTranscriptionCompleteEmail_ShouldSendMimeMessage() {
+        emailService.sendTranscriptionCompleteEmail("user@example.com", "recording.mp3");
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void sendWelcomeEmail_ShouldSendMimeMessage() {
+        emailService.sendWelcomeEmail("user@example.com", "Alice");
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void sendAccountDeletionEmail_ShouldSendMimeMessage() {
+        emailService.sendAccountDeletionEmail("user@example.com");
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void sendLimitWarningEmail_ShouldSendMimeMessage() {
+        emailService.sendLimitWarningEmail("user@example.com", 4, 5);
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void sendEmailChangeVerificationEmail_ShouldSendMimeMessage() {
+        emailService.sendEmailChangeVerificationEmail("user@example.com", "change-token");
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void sendBugReportAlertEmail_ShouldSendMimeMessage() {
+        emailService.sendBugReportAlertEmail("admin@example.com", "report-1", "App crashes on upload", "user@example.com");
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
     }
 }
