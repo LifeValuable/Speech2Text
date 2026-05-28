@@ -166,7 +166,7 @@ const AdminUserDetail = () => {
             </Button>
           </div>
           {user.monthlyLimitOverride != null && (
-            <p className="text-xs text-warning">Current override: {user.monthlyLimitOverride} tasks/month</p>
+            <p className="text-xs text-warning">Current override: {user.monthlyLimitOverride} min/month</p>
           )}
         </div>
       </div>

@@ -40,6 +40,10 @@ const useSearch = (editedParagraphs, speakerNames, pushState, saveDraft) => {
     setShowReplace(withReplace);
   }, []);
 
+  const hideSearch = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
   const closeSearch = useCallback(() => {
     setIsOpen(false);
     setQuery('');
@@ -95,7 +99,7 @@ const useSearch = (editedParagraphs, speakerNames, pushState, saveDraft) => {
     wholeWord, setWholeWord,
     searchMatches: matches,
     currentMatchIndex,
-    openSearch, closeSearch,
+    openSearch, hideSearch, closeSearch,
     searchGoNext: goNext,
     searchGoPrev: goPrev,
     searchReplaceCurrent: replaceCurrent,

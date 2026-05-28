@@ -143,6 +143,26 @@ body {
   background-color: color-mix(in srgb, var(--color-warning) 15%, transparent);
 }
 
+/* Split paragraph handle — visible only while Alt is held, only on hovered paragraph */
+.split-handle {
+  padding: 4px 3px;
+  margin-left: -3px;
+  margin-right: -3px;
+  box-sizing: content-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+
+[data-alt-pressed="true"] .group:hover .split-handle {
+  opacity: 0.3;
+  pointer-events: auto;
+}
+
+[data-alt-pressed="true"] .group:hover .split-handle:hover {
+  opacity: 1;
+}
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {

@@ -8,6 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test-setup.js',
+    exclude: ['**/node_modules/**', '**/e2e/**'],
   },
   server: {
     host: '0.0.0.0',
@@ -16,6 +17,12 @@ export default defineConfig({
       '/api': {
         target: process.env.API_TARGET ?? 'http://localhost:8080',
         changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq) => {
+            proxyReq.removeHeader('origin');
+            proxyReq.removeHeader('referer');
+          });
+        },
       },
     },
   },

@@ -31,4 +31,16 @@ public class RefreshToken {
 
     @Column(name = "created_at")
     private Instant createdAt = Instant.now();
+
+    @Column(name = "session_id", nullable = false, updatable = false)
+    private UUID sessionId = UUID.randomUUID();
+
+    @Column(name = "user_agent", length = 512)
+    private String userAgent;
+
+    @Column(name = "ip_address", length = 64)
+    private String ipAddress;
+
+    @Column(name = "last_active_at")
+    private Instant lastActiveAt = Instant.now();
 }

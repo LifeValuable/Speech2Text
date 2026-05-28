@@ -32,9 +32,22 @@ const TranscriptView = ({
   quotes,
   onAnnotate,
   onAnnotateRemove,
+  onSplitParagraph,
 }) => {
   const containerRef = useRef(null);
   const lastActiveElRef = useRef(null);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onDown = (e) => { if (e.key === 'Alt') el.setAttribute('data-alt-pressed', 'true'); };
+    const onUp = (e) => { if (e.key === 'Alt') el.removeAttribute('data-alt-pressed'); };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, []);
 
   useEffect(() => {
     const active = containerRef.current?.querySelector('[data-active="true"]');
@@ -63,6 +76,7 @@ const TranscriptView = ({
   return (
     <div
       ref={containerRef}
+      data-tour="transcript"
       className="bg-bg-secondary rounded-2xl p-6 border border-border-secondary shadow-sm max-h-[65vh] overflow-y-auto font-sans leading-7 text-base select-none"
     >
       {paragraphs.map((para, pi) => (
@@ -100,6 +114,7 @@ const TranscriptView = ({
           quotes={quotes}
           onAnnotate={onAnnotate}
           onAnnotateRemove={onAnnotateRemove}
+          onSplitParagraph={onSplitParagraph}
         />
       ))}
     </div>

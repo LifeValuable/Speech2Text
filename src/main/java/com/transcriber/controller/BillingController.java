@@ -2,7 +2,6 @@ package com.transcriber.controller;
 
 import com.transcriber.security.UserPrincipal;
 import com.transcriber.service.PaymentGateway;
-import org.springframework.security.core.Authentication;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -51,8 +50,11 @@ public class BillingController {
     @PostMapping("/webhook")
     public ResponseEntity<?> webhook(
             @RequestBody String payload,
-            @Parameter(description = "Signature header for verifying the webhook request") @RequestHeader(value = "X-Signature", required = false) String signature) {
-        paymentGateway.handleWebhook(payload, signature != null ? signature : "");
+            @Parameter(description = "Signature header for verifying the webhook request") @RequestHeader(value = "X-Signature", required = true) String signature) {
+        if (signature == null || signature.isBlank()) {
+            return ResponseEntity.status(400).body(Map.of("error", "Missing X-Signature header"));
+        }
+        paymentGateway.handleWebhook(payload, signature);
         return ResponseEntity.ok().build();
     }
 

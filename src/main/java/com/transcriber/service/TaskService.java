@@ -4,6 +4,7 @@ import com.transcriber.config.SubscriptionProperties;
 import com.transcriber.model.Subscription;
 import com.transcriber.model.Task;
 import com.transcriber.model.User;
+import com.transcriber.service.PlanConfigService;
 import com.transcriber.model.TranscriptEditHistory;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
@@ -37,45 +38,34 @@ public class TaskService {
     private final SubscriptionProperties props;
     private final EmailService emailService;
     private final TranscriptEditHistoryRepository historyRepository;
+    private final PlanConfigService planConfigService;
 
     public TaskService(TaskRepository taskRepository,
                 UserRepository userRepository,
                 SubscriptionProperties props,
                 EmailService emailService,
-                TranscriptEditHistoryRepository historyRepository) {
-    this.taskRepository = taskRepository;
-    this.userRepository = userRepository;
-    this.props = props;
-    this.emailService = emailService;
-    this.historyRepository = historyRepository;
-}
+                TranscriptEditHistoryRepository historyRepository,
+                PlanConfigService planConfigService) {
+        this.taskRepository = taskRepository;
+        this.userRepository = userRepository;
+        this.props = props;
+        this.emailService = emailService;
+        this.historyRepository = historyRepository;
+        this.planConfigService = planConfigService;
+    }
 
     @Transactional
     public Task createTask(UUID userId, String originalFilename, String audioPath) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        Subscription sub = user.getSubscription();
-        String plan = (sub != null) ? sub.getPlan() : "FREE";
-        if ("FREE".equals(plan)) {
+        int minuteLimit = planConfigService.getEffectiveMinutesLimit(user);
+        if (minuteLimit > 0) {
             Instant startOfMonth = YearMonth.now().atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
-            long count = taskRepository.countByUserIdAndCreatedAtAfter(userId, startOfMonth);
-            int limit = user.getMonthlyLimitOverride() != null
-                    ? user.getMonthlyLimitOverride()
-                    : props.freeMonthlyLimit();
-            if (count >= limit) {
-                throw new IllegalStateException("Monthly limit exceeded. Upgrade your plan.");
-            }
-            // near-limit notification: at 80% and exactly at limit
-            long newCount = count + 1;
-            if (user.isEmailNotificationsEnabled()) {
-                try {
-                    if (newCount == limit) {
-                        emailService.sendLimitWarningEmail(user.getEmail(), newCount, limit);
-                    } else if (limit >= 5 && newCount == Math.round(limit * 0.8)) {
-                        emailService.sendLimitWarningEmail(user.getEmail(), newCount, limit);
-                    }
-                } catch (Exception ignored) {}
+            Double minutesUsedRaw = taskRepository.sumCompletedDurationMinutesByUserIdSince(userId, startOfMonth);
+            double minutesUsed = minutesUsedRaw != null ? minutesUsedRaw : 0.0;
+            if (minutesUsed >= minuteLimit) {
+                throw new IllegalStateException("Monthly minutes limit reached. Upgrade your plan to continue transcribing.");
             }
         }
 
@@ -135,11 +125,19 @@ public class TaskService {
 
     @Transactional
     public void updateTaskStatus(UUID taskId, String status, String transcriptPath) {
+        updateTaskStatus(taskId, status, transcriptPath, null);
+    }
+
+    @Transactional
+    public void updateTaskStatus(UUID taskId, String status, String transcriptPath, Double duration) {
         taskRepository.findById(taskId).ifPresent(task -> {
             boolean wasCompleted = "COMPLETED".equals(task.getStatus());
             task.setStatus(status);
             if (transcriptPath != null) {
                 task.setTranscriptPath(transcriptPath);
+            }
+            if (duration != null) {
+                task.setDuration(duration);
             }
             task.setUpdatedAt(Instant.now());
             taskRepository.save(task);
@@ -196,6 +194,12 @@ public class TaskService {
     public long countMonthlyTasksForUser(UUID userId) {
         Instant startOfMonth = YearMonth.now().atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
         return taskRepository.countByUserIdAndCreatedAtAfter(userId, startOfMonth);
+    }
+
+    public int getMonthlyMinutesUsed(UUID userId) {
+        Instant startOfMonth = YearMonth.now().atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+        Double raw = taskRepository.sumCompletedDurationMinutesByUserIdSince(userId, startOfMonth);
+        return raw != null ? (int) Math.ceil(raw) : 0;
     }
 
     @Transactional

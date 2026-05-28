@@ -30,6 +30,9 @@ export const updateNotificationPreferences = (emailNotificationsEnabled) =>
 export const exportUserData = () =>
   apiClient.get('/user/export', { responseType: 'blob' });
 
+export const getUserQuota = () =>
+  apiClient.get('/user/quota');
+
 export const getGlossary = () =>
   apiClient.get('/user/glossary');
 

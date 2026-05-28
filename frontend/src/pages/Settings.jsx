@@ -134,6 +134,10 @@ const Settings = () => {
     }
   };
 
+  const handleSubscriptionCancelled = () => {
+    getSubscription().then((res) => setSubscription(res.data)).catch(() => {});
+  };
+
   const handleDeleteAccount = async () => {
     if (confirmText !== 'DELETE') return;
     setDeleting(true);
@@ -237,7 +241,7 @@ const Settings = () => {
               />
             )}
             {tab === 'subscription' && (
-              <SubscriptionTab subscription={subscription} plan={plan} isPro={isPro} onUpgrade={handleUpgrade} upgrading={upgrading} />
+              <SubscriptionTab subscription={subscription} plan={plan} isPro={isPro} onUpgrade={handleUpgrade} upgrading={upgrading} onCancelled={handleSubscriptionCancelled} />
             )}
             {tab === 'notifications' && (
               <NotificationsTab

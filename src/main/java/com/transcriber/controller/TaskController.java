@@ -36,11 +36,23 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Set;
+
 @Slf4j
 @RestController
 @RequestMapping("/api")
 @Tag(name = "Transcription API", description = "Endpoints for uploading audio and retrieving transcription results")
 public class TaskController {
+
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
+        ".mp3", ".wav", ".ogg", ".webm", ".m4a", ".mp4", ".flac", ".aac", ".wma", ".mkv", ".avi", ".mov", ".wmv"
+    );
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
+        "audio/mpeg", "audio/wav", "audio/wave", "audio/x-wav", "audio/ogg", "audio/webm",
+        "audio/mp4", "audio/m4a", "audio/x-m4a", "audio/flac", "audio/aac", "audio/x-aac",
+        "audio/x-ms-wma", "video/mp4", "video/webm", "video/mpeg", "video/ogg",
+        "video/x-msvideo", "video/quicktime", "video/x-matroska", "application/octet-stream"
+    );
 
     private final TaskService taskService;
     private final DeepgramService deepgramService;
@@ -72,6 +84,16 @@ public class TaskController {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         UUID userId = principal.userId();
 
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "File is empty"));
+        }
+        String originalFilename = file.getOriginalFilename();
+        String ext = getExtension(originalFilename).toLowerCase();
+        String contentType = file.getContentType();
+        if (!ALLOWED_EXTENSIONS.contains(ext) || (contentType != null && !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase()))) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Unsupported file format"));
+        }
+
         String taskId = UUID.randomUUID().toString();
         Path taskDir = uploadDir.resolve(taskId);
         try {
@@ -80,8 +102,7 @@ public class TaskController {
             return ResponseEntity.internalServerError().body(Map.of("error", "Could not create task directory"));
         }
 
-        String originalFilename = file.getOriginalFilename();
-        Path audioPath = taskDir.resolve("audio" + getExtension(originalFilename));
+        Path audioPath = taskDir.resolve("audio" + ext);
         try {
             Files.copy(file.getInputStream(), audioPath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
@@ -106,6 +127,16 @@ public class TaskController {
     @PostMapping("/tasks/public")
     public ResponseEntity<?> uploadFilePublic(
             @Parameter(description = "Audio file to transcribe") @RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "File is empty"));
+        }
+        String originalFilename = file.getOriginalFilename();
+        String ext = getExtension(originalFilename).toLowerCase();
+        String contentType = file.getContentType();
+        if (!ALLOWED_EXTENSIONS.contains(ext) || (contentType != null && !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase()))) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Unsupported file format"));
+        }
+
         String taskId = UUID.randomUUID().toString();
         Path taskDir = uploadDir.resolve(taskId);
         try {
@@ -114,8 +145,7 @@ public class TaskController {
             return ResponseEntity.internalServerError().body(Map.of("error", "Could not create task directory"));
         }
 
-        String originalFilename = file.getOriginalFilename();
-        Path audioPath = taskDir.resolve("audio" + getExtension(originalFilename));
+        Path audioPath = taskDir.resolve("audio" + ext);
         try {
             Files.copy(file.getInputStream(), audioPath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
@@ -362,7 +392,7 @@ public class TaskController {
             try {
                 JsonNode root = new ObjectMapper().readTree(body);
                 if (root.has("actionName")) {
-                    actionName = root.get("actionName").asText();
+                    actionName = root.get("actionName").asText().replaceAll("[\r\n\t]", "_");
                     // Убираем actionName из JSON перед сохранением в файл
                     var cleaned = new ObjectMapper().createObjectNode();
                     cleaned.put("speakers", root.get("speakers"));

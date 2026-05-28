@@ -1,7 +1,9 @@
 package com.transcriber.service;
 
+import com.transcriber.model.DeletedAccount;
 import com.transcriber.model.Task;
 import com.transcriber.model.User;
+import com.transcriber.repository.DeletedAccountRepository;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
 import com.transcriber.security.JwtTokenProvider;
@@ -23,17 +25,20 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
+    private final DeletedAccountRepository deletedAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final JwtTokenProvider jwtTokenProvider;
 
     public UserService(UserRepository userRepository,
                        TaskRepository taskRepository,
+                       DeletedAccountRepository deletedAccountRepository,
                        PasswordEncoder passwordEncoder,
                        EmailService emailService,
                        JwtTokenProvider jwtTokenProvider) {
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
+        this.deletedAccountRepository = deletedAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.jwtTokenProvider = jwtTokenProvider;
@@ -138,7 +143,7 @@ public class UserService {
             data.put("subscription", subMap);
         }
 
-        List<Map<String, Object>> tasks = taskRepository.findByUserId(userId).stream()
+        List<Map<String, Object>> tasks = taskRepository.findTop200ByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(t -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("id", t.getId());
@@ -160,6 +165,26 @@ public class UserService {
         String email = user.getEmail();
 
         List<Task> tasks = taskRepository.findByUserId(userId);
+        long lifetimeTaskCount = tasks.size();
+        String previousPlan = user.getSubscription() != null ? user.getSubscription().getPlan() : "FREE";
+
+        // Record the deletion so the email cannot be used to re-register and reset quota
+        deletedAccountRepository.findByEmail(email).ifPresentOrElse(
+            existing -> {
+                existing.setDeletedAt(Instant.now());
+                existing.setLifetimeTaskCount(lifetimeTaskCount);
+                existing.setPreviousPlan(previousPlan);
+                deletedAccountRepository.save(existing);
+            },
+            () -> {
+                DeletedAccount da = new DeletedAccount();
+                da.setEmail(email);
+                da.setPreviousPlan(previousPlan);
+                da.setLifetimeTaskCount(lifetimeTaskCount);
+                deletedAccountRepository.save(da);
+            }
+        );
+
         for (Task task : tasks) {
             deleteTaskFiles(task);
         }

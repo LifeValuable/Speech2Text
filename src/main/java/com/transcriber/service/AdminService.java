@@ -1,9 +1,14 @@
 package com.transcriber.service;
 
 import com.transcriber.config.SubscriptionProperties;
+import com.transcriber.model.DeletedAccount;
+import com.transcriber.model.PlanConfig;
 import com.transcriber.model.Subscription;
 import com.transcriber.model.Task;
 import com.transcriber.model.User;
+import com.transcriber.repository.DeletedAccountRepository;
+import com.transcriber.repository.PlanConfigRepository;
+import com.transcriber.repository.RefreshTokenRepository;
 import com.transcriber.repository.SubscriptionRepository;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
@@ -29,23 +34,30 @@ public class AdminService {
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
     private final SubscriptionRepository subscriptionRepository;
+    private final DeletedAccountRepository deletedAccountRepository;
+    private final PlanConfigRepository planConfigRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final UserService userService;
     private final DeepgramService deepgramService;
     private final SubscriptionProperties subscriptionProperties;
 
-    // Runtime-configurable flags (survive app restart only if persisted to DB; here in-memory for simplicity)
     private final AtomicBoolean registrationEnabled = new AtomicBoolean(true);
-    private final AtomicInteger configFreeMonthlyLimit = new AtomicInteger(-1); // -1 = use application.properties value
 
     public AdminService(UserRepository userRepository,
                         TaskRepository taskRepository,
                         SubscriptionRepository subscriptionRepository,
+                        DeletedAccountRepository deletedAccountRepository,
+                        PlanConfigRepository planConfigRepository,
+                        RefreshTokenRepository refreshTokenRepository,
                         UserService userService,
                         DeepgramService deepgramService,
                         SubscriptionProperties subscriptionProperties) {
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
         this.subscriptionRepository = subscriptionRepository;
+        this.deletedAccountRepository = deletedAccountRepository;
+        this.planConfigRepository = planConfigRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.userService = userService;
         this.deepgramService = deepgramService;
         this.subscriptionProperties = subscriptionProperties;
@@ -56,7 +68,7 @@ public class AdminService {
     }
 
     public Page<Map<String, Object>> listUsers(int page, int size, String search) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<User> users;
         if (search != null && !search.isBlank()) {
             users = userRepository.findByEmailContainingIgnoreCaseOrNameContainingIgnoreCase(search, search, pageable);
@@ -136,6 +148,7 @@ public class AdminService {
         User user = userService.getUserById(userId);
         user.setRole(role);
         userRepository.save(user);
+        refreshTokenRepository.deleteByUser(user);
     }
 
     @Transactional
@@ -175,23 +188,19 @@ public class AdminService {
         long activeUsersToday = taskRepository.countDistinctActiveUsersSince(startOfToday);
         long activeUsersMonth = taskRepository.countDistinctActiveUsersSince(thirtyDaysAgo);
 
-        List<Task> allTasks = taskRepository.findAll();
-        double totalDurationSeconds = allTasks.stream()
-                .filter(t -> t.getDuration() != null)
-                .mapToDouble(Task::getDuration)
-                .sum();
+        Double totalDurationRaw = taskRepository.sumAllDuration();
+        double totalDurationSeconds = totalDurationRaw != null ? totalDurationRaw : 0.0;
 
-        List<Task> completedTasks = taskRepository.findAllCompleted();
-        List<Double> processingTimes = completedTasks.stream()
-                .filter(t -> t.getUpdatedAt() != null && t.getCreatedAt() != null)
-                .map(t -> (double) (t.getUpdatedAt().getEpochSecond() - t.getCreatedAt().getEpochSecond()))
-                .filter(s -> s > 0)
-                .sorted()
-                .toList();
-        double avgProcessing = processingTimes.isEmpty() ? 0
-                : processingTimes.stream().mapToDouble(d -> d).average().orElse(0);
-        double p50Processing = percentile(processingTimes, 0.5);
-        double p95Processing = percentile(processingTimes, 0.95);
+        List<Object[]> ptStatsList = taskRepository.getProcessingTimeStats();
+        double avgProcessing = 0, p50Processing = 0, p95Processing = 0;
+        if (!ptStatsList.isEmpty()) {
+            Object[] ptStats = ptStatsList.get(0);
+            if (ptStats != null && ptStats[0] != null) {
+                avgProcessing = ((Number) ptStats[0]).doubleValue();
+                p50Processing = ptStats[1] != null ? ((Number) ptStats[1]).doubleValue() : 0;
+                p95Processing = ptStats[2] != null ? ((Number) ptStats[2]).doubleValue() : 0;
+            }
+        }
 
         Map<String, Object> metrics = new LinkedHashMap<>();
         metrics.put("totalUsers", totalUsers);
@@ -211,14 +220,8 @@ public class AdminService {
         metrics.put("avgProcessingSeconds", (long) avgProcessing);
         metrics.put("p50ProcessingSeconds", (long) p50Processing);
         metrics.put("p95ProcessingSeconds", (long) p95Processing);
-        metrics.put("mrr", proUsers * 9);
+        metrics.put("mrr", proUsers * 19);
         return metrics;
-    }
-
-    private double percentile(List<Double> sorted, double p) {
-        if (sorted.isEmpty()) return 0;
-        int idx = (int) Math.ceil(p * sorted.size()) - 1;
-        return sorted.get(Math.max(0, idx));
     }
 
     public Map<String, Object> getDailyStats(int days) {
@@ -292,7 +295,7 @@ public class AdminService {
     }
 
     public Page<Map<String, Object>> listTasks(int page, int size, String status) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, Math.min(size, 100));
         Page<Task> tasks;
         if (status != null && !status.isBlank()) {
             tasks = taskRepository.findByStatusOrderByCreatedAtDesc(status, pageable);
@@ -356,24 +359,112 @@ public class AdminService {
 
     public Map<String, Object> getConfig() {
         Map<String, Object> config = new LinkedHashMap<>();
-        int limit = configFreeMonthlyLimit.get();
-        config.put("freeMonthlyLimit", limit > 0 ? limit : subscriptionProperties.freeMonthlyLimit());
         config.put("registrationEnabled", registrationEnabled.get());
         return config;
     }
 
     public void updateConfig(Map<String, Object> body) {
-        if (body.containsKey("freeMonthlyLimit")) {
-            Object val = body.get("freeMonthlyLimit");
-            if (val instanceof Number num && num.intValue() > 0) {
-                configFreeMonthlyLimit.set(num.intValue());
-            }
-        }
         if (body.containsKey("registrationEnabled")) {
             Object val = body.get("registrationEnabled");
             if (val instanceof Boolean b) {
                 registrationEnabled.set(b);
             }
         }
+    }
+
+    // ─── Plan config ──────────────────────────────────────────────────────────
+
+    public List<Map<String, Object>> listPlanConfigs() {
+        return planConfigRepository.findAllByOrderBySortOrderAsc().stream()
+                .map(this::toPlanSummary)
+                .toList();
+    }
+
+    public Map<String, Object> getPlanConfig(String planName) {
+        PlanConfig config = planConfigRepository.findById(planName)
+                .orElseThrow(() -> new IllegalArgumentException("Plan not found: " + planName));
+        return toPlanSummary(config);
+    }
+
+    @Transactional
+    public Map<String, Object> updatePlanConfig(String planName, Map<String, Object> body) {
+        PlanConfig config = planConfigRepository.findById(planName)
+                .orElseThrow(() -> new IllegalArgumentException("Plan not found: " + planName));
+        if (body.containsKey("monthlyMinutes")) {
+            config.setMonthlyMinutes(((Number) body.get("monthlyMinutes")).intValue());
+        }
+        if (body.containsKey("price")) {
+            config.setPriceUsd(new java.math.BigDecimal(body.get("price").toString()));
+        }
+        if (body.containsKey("maxFileSizeMb")) {
+            config.setMaxFileSizeMb(((Number) body.get("maxFileSizeMb")).intValue());
+        }
+        if (body.containsKey("prodamusPaymentLink")) {
+            Object link = body.get("prodamusPaymentLink");
+            config.setProdamusPaymentLink(link != null ? link.toString() : null);
+        }
+        planConfigRepository.save(config);
+        return toPlanSummary(config);
+    }
+
+    private Map<String, Object> toPlanSummary(PlanConfig config) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", config.getPlanName());
+        m.put("name", config.getDisplayName());
+        m.put("price", config.getPriceUsd());
+        m.put("monthlyMinutes", config.getMonthlyMinutes());
+        m.put("maxFileSizeMb", config.getMaxFileSizeMb());
+        m.put("prodamusPaymentLink", config.getProdamusPaymentLink());
+        m.put("sortOrder", config.getSortOrder());
+        return m;
+    }
+
+    // ─── Deleted accounts ─────────────────────────────────────────────────────
+
+    public Page<Map<String, Object>> listDeletedUsers(int page, int size, String search) {
+        Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "deletedAt"));
+        Page<DeletedAccount> records = (search != null && !search.isBlank())
+                ? deletedAccountRepository.findByEmailContainingIgnoreCase(search, pageable)
+                : deletedAccountRepository.findAll(pageable);
+        return records.map(this::toDeletedAccountSummary);
+    }
+
+    private Map<String, Object> toDeletedAccountSummary(DeletedAccount da) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("email", da.getEmail());
+        m.put("deletedAt", da.getDeletedAt());
+        m.put("permanentlyBanned", da.isPermanentlyBanned());
+        m.put("banReason", da.getBanReason());
+        m.put("previousPlan", da.getPreviousPlan());
+        m.put("lifetimeTaskCount", da.getLifetimeTaskCount());
+        return m;
+    }
+
+    @Transactional
+    public void restoreDeletedUser(String email) {
+        DeletedAccount da = deletedAccountRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("No deleted account found for: " + email));
+        deletedAccountRepository.delete(da);
+    }
+
+    @Transactional
+    public void banEmail(String email, String reason) {
+        DeletedAccount da = deletedAccountRepository.findByEmail(email).orElseGet(() -> {
+            DeletedAccount newDa = new DeletedAccount();
+            newDa.setEmail(email);
+            return newDa;
+        });
+        da.setPermanentlyBanned(true);
+        da.setBanReason(reason != null ? reason : "Banned by admin");
+        deletedAccountRepository.save(da);
+    }
+
+    @Transactional
+    public void removeEmailBan(String email) {
+        DeletedAccount da = deletedAccountRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("No deleted account found for: " + email));
+        da.setPermanentlyBanned(false);
+        da.setBanReason(null);
+        deletedAccountRepository.save(da);
     }
 }

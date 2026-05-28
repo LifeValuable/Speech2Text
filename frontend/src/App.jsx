@@ -21,12 +21,14 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminUserDetail from './pages/admin/AdminUserDetail';
 import AdminTasks from './pages/admin/AdminTasks';
-import AdminConfig from './pages/admin/AdminConfig';
 import AdminPlans from './pages/admin/AdminPlans';
 import AdminDeletedUsers from './pages/admin/AdminDeletedUsers';
 import AccountDeleted from './pages/AccountDeleted';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentCancel from './pages/PaymentCancel';
 import ShareView from './pages/ShareView';
 import VerifyEmailChange from './pages/VerifyEmailChange';
+import Help from './pages/Help';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import { ThemeProvider } from './context/ThemeContext';
@@ -51,8 +53,11 @@ function App() {
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/account-deleted" element={<AccountDeleted />} />
+                <Route path="/payment/success" element={<PaymentSuccess />} />
+                <Route path="/payment/cancel" element={<PaymentCancel />} />
                 <Route path="/share/:shareToken" element={<ShareView />} />
                 <Route path="/verify-email-change" element={<VerifyEmailChange />} />
+                <Route path="/help" element={<Help />} />
                 <Route
                   path="/dashboard"
                   element={
@@ -83,7 +88,6 @@ function App() {
                   <Route path="tasks" element={<AdminTasks />} />
                   <Route path="plans" element={<AdminPlans />} />
                   <Route path="deleted-users" element={<AdminDeletedUsers />} />
-                  <Route path="config" element={<AdminConfig />} />
                 </Route>
                 <Route path="*" element={<NotFound />} />
               </Routes>

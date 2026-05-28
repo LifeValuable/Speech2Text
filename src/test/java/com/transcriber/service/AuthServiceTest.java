@@ -2,6 +2,7 @@ package com.transcriber.service;
 
 import com.transcriber.model.RefreshToken;
 import com.transcriber.model.User;
+import com.transcriber.repository.DeletedAccountRepository;
 import com.transcriber.repository.RefreshTokenRepository;
 import com.transcriber.repository.UserRepository;
 import com.transcriber.security.JwtTokenProvider;
@@ -21,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,6 +43,12 @@ class AuthServiceTest {
     @Mock
     private EmailService emailService;
 
+    @Mock
+    private DeletedAccountRepository deletedAccountRepository;
+
+    @Mock
+    private AdminService adminService;
+
     @InjectMocks
     private AuthService authService;
 
@@ -58,6 +66,8 @@ class AuthServiceTest {
         user.setPasswordHash(hashedPassword);
         user.setEmailVerified(false);
         user.setAuthProvider("local");
+
+        lenient().when(adminService.isRegistrationEnabled()).thenReturn(true);
     }
 
     // ---------- register ----------
@@ -91,10 +101,10 @@ class AuthServiceTest {
         user.setEmailVerified(true);
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(rawPassword, hashedPassword)).thenReturn(true);
-        when(jwtTokenProvider.generateAccessToken(userId, email, "USER")).thenReturn("access-token");
+        when(jwtTokenProvider.generateAccessToken(eq(userId), eq(email), eq("USER"), any(UUID.class))).thenReturn("access-token");
         when(jwtTokenProvider.generateRefreshToken(userId)).thenReturn("refresh-token");
 
-        AuthService.AuthTokens tokens = authService.login(email, rawPassword);
+        AuthService.AuthTokens tokens = authService.login(email, rawPassword, null, null);
 
         assertThat(tokens.accessToken()).isEqualTo("access-token");
         assertThat(tokens.refreshToken()).isEqualTo("refresh-token");
@@ -106,7 +116,7 @@ class AuthServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(rawPassword, hashedPassword)).thenReturn(true);
 
-        assertThatThrownBy(() -> authService.login(email, rawPassword))
+        assertThatThrownBy(() -> authService.login(email, rawPassword, null, null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Email not verified");
     }
@@ -116,7 +126,7 @@ class AuthServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(rawPassword, hashedPassword)).thenReturn(false);
 
-        assertThatThrownBy(() -> authService.login(email, rawPassword))
+        assertThatThrownBy(() -> authService.login(email, rawPassword, null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Invalid password");
     }
@@ -132,10 +142,10 @@ class AuthServiceTest {
         storedToken.setExpiresAt(Instant.now().plusSeconds(3600));
 
         when(refreshTokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(storedToken));
-        when(jwtTokenProvider.generateAccessToken(userId, email, "USER")).thenReturn("new-access");
+        when(jwtTokenProvider.generateAccessToken(eq(userId), eq(email), eq("USER"), any(UUID.class))).thenReturn("new-access");
         when(jwtTokenProvider.generateRefreshToken(userId)).thenReturn("new-refresh");
 
-        AuthService.AuthTokens tokens = authService.refresh(rawRefreshToken);
+        AuthService.AuthTokens tokens = authService.refresh(rawRefreshToken, null, null);
 
         assertThat(tokens.accessToken()).isEqualTo("new-access");
         assertThat(tokens.refreshToken()).isEqualTo("new-refresh");
@@ -147,7 +157,7 @@ class AuthServiceTest {
     void refresh_ShouldThrow_WhenTokenNotFound() {
         when(refreshTokenRepository.findByTokenHash(anyString())).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> authService.refresh("invalid"))
+        assertThatThrownBy(() -> authService.refresh("invalid", null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Invalid refresh token");
     }
@@ -161,7 +171,7 @@ class AuthServiceTest {
 
         when(refreshTokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(storedToken));
 
-        assertThatThrownBy(() -> authService.refresh("some-token"))
+        assertThatThrownBy(() -> authService.refresh("some-token", null, null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Refresh token expired");
     }

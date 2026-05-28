@@ -29,7 +29,7 @@ const ExportSidebar = ({ onExport, onOpenEmailModal, onCopyText, quotes = [], on
 
   return (
     <>
-      <div className="bg-bg-secondary rounded-2xl p-5 border border-border-secondary shadow-sm">
+      <div data-tour="export" className="bg-bg-secondary rounded-2xl p-5 border border-border-secondary shadow-sm">
         <h3 className="font-semibold text-text-primary mb-3 text-sm">Export</h3>
         <div className="grid grid-cols-2 gap-2">
           {FORMATS.map(fmt => (

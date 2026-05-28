@@ -1,7 +1,8 @@
-import { useRef } from 'react';
-import { Mail } from 'lucide-react';
+import { useRef, useEffect } from 'react';
+import { Mail, MapPin } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import useTranscriptEditor from '../hooks/useTranscriptEditor';
+import useTour from '../hooks/useTour';
 import AudioPlayer from './AudioPlayer';
 import TranscriptView from './TranscriptView';
 import Modal from './Modal';
@@ -14,10 +15,12 @@ import SearchPanel from './SearchPanel';
 import FillerWordsModal from './FillerWordsModal';
 import FloatingSelectionToolbar from './FloatingSelectionToolbar';
 import GlossaryTab from './settings/GlossaryTab';
+import GuidedTour from './GuidedTour';
 
 const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) => {
   const playerRef = useRef(null);
   const editor = useTranscriptEditor(transcriptData, playerRef);
+  const tour = useTour();
 
   const speakers = editor.currentSpeakers;
 
@@ -25,32 +28,60 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
     playerRef.current?.seek(time);
   };
 
+  // Auto-start tour on first visit
+  useEffect(() => {
+    if (!tour.isCompleted()) {
+      const t = setTimeout(() => tour.start(), 800);
+      return () => clearTimeout(t);
+    }
+  }, []);
+
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-6 pt-4">
-      <EditorToolbar
-        canUndo={editor.canUndo}
-        canRedo={editor.canRedo}
-        historyList={editor.historyList}
-        showHistory={editor.showHistory}
-        changesCount={editor.historyList.length}
-        onUndo={editor.doUndo}
-        onRedo={editor.doRedo}
-        onJumpTo={editor.handleJumpTo}
-        onToggleHistory={() => editor.setShowHistory(v => !v)}
-        onShowShortcuts={() => editor.setShowShortcuts(true)}
-        onShare={onShare}
-        taskCompleted={taskCompleted}
-        onSave={editor.save}
-        saving={editor.saving}
-        canSave={editor.canSave}
-        cooldownSec={editor.cooldownSec}
-        justSaved={editor.justSaved}
-        verbatimMode={editor.verbatimMode}
-        onToggleVerbatim={() => editor.setVerbatimMode(v => !v)}
-        onOpenSearch={editor.openSearch}
-        onOpenFillers={() => editor.setShowFillerModal(true)}
-        onOpenGlossary={() => editor.setShowGlossary(true)}
+      <GuidedTour
+        isActive={tour.isActive}
+        currentStep={tour.currentStep}
+        onNext={tour.next}
+        onPrev={tour.prev}
+        onStop={tour.stop}
       />
+
+      <div className="flex items-start gap-2 mb-1">
+        <div className="flex-1">
+          <EditorToolbar
+            canUndo={editor.canUndo}
+            canRedo={editor.canRedo}
+            historyList={editor.historyList}
+            showHistory={editor.showHistory}
+            changesCount={editor.historyList.length}
+            onUndo={editor.doUndo}
+            onRedo={editor.doRedo}
+            onJumpTo={editor.handleJumpTo}
+            onToggleHistory={() => editor.setShowHistory(v => !v)}
+            onShowShortcuts={() => editor.setShowShortcuts(true)}
+            onShare={onShare}
+            taskCompleted={taskCompleted}
+            onSave={editor.save}
+            saving={editor.saving}
+            canSave={editor.canSave}
+            cooldownSec={editor.cooldownSec}
+            justSaved={editor.justSaved}
+            verbatimMode={editor.verbatimMode}
+            onToggleVerbatim={() => editor.setVerbatimMode(v => !v)}
+            onOpenSearch={editor.openSearch}
+            onOpenFillers={() => editor.setShowFillerModal(true)}
+            onOpenGlossary={() => editor.setShowGlossary(true)}
+          />
+        </div>
+        <button
+          onClick={tour.start}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-text-tertiary hover:text-text-secondary hover:bg-bg-tertiary transition-colors shrink-0 mt-1"
+          title="Take a guided tour"
+        >
+          <MapPin size={13} />
+          Tour
+        </button>
+      </div>
 
       {/* Search / Replace panel */}
       <SearchPanel
@@ -115,6 +146,7 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
             quotes={editor.quotes}
             onAnnotate={editor.setAnnotation}
             onAnnotateRemove={(pi) => editor.setAnnotation(pi, null)}
+            onSplitParagraph={editor.handleSplitParagraph}
           />
         </div>
 
@@ -146,7 +178,7 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
       <FloatingSelectionToolbar
         selectedCount={editor.selectedWords.length}
         onMarkQuote={editor.handleAddQuote}
-        onClear={() => editor.setSelectedWords([])}
+        onClear={() => editor.clearSelectedWords()}
       />
 
       {/* Word Popup */}

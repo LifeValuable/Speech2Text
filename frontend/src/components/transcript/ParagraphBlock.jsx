@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { motion } from 'motion/react';
 import SpeakerLabel from './SpeakerLabel';
 import ParagraphTextEditor from './ParagraphTextEditor';
@@ -33,6 +33,7 @@ const ParagraphBlock = ({
   searchMatches, currentMatchIndex,
   quotes,
   onAnnotate, onAnnotateRemove,
+  onSplitParagraph,
 }) => {
   const [editingParagraph, setEditingParagraph] = useState(false);
   const c = colors || DEFAULT_COLORS;
@@ -116,68 +117,81 @@ const ParagraphBlock = ({
             const isCurrentMatch = currentMatch && currentMatch.pi === pi && currentMatch.wi === wi;
             const isInQuote = quoteRanges.some(q => word.start >= q.start - 0.01 && word.end <= q.end + 0.01);
 
+            const splitHandle = wi > 0 && !editingParagraph && expandedParagraph !== pi ? (
+              <span
+                onClick={(e) => { e.stopPropagation(); onSplitParagraph?.(pi, wi); }}
+                title="Split paragraph here"
+                className="split-handle inline-block align-middle w-0.5 h-3.5 -mx-px rounded-full bg-accent cursor-col-resize select-none"
+              />
+            ) : null;
+
             if (editingWord && editingWord.pi === pi && editingWord.wi === wi) {
               return (
-                <InlineWordEdit
-                  key={wi}
-                  initial={word.word}
-                  onSave={(newText) => onWordEditFinish?.(pi, wi, newText)}
-                  onCancel={() => onWordEditFinish?.(pi, wi, word.word)}
-                />
+                <Fragment key={wi}>
+                  {splitHandle}
+                  <InlineWordEdit
+                    initial={word.word}
+                    onSave={(newText) => onWordEditFinish?.(pi, wi, newText)}
+                    onCancel={() => onWordEditFinish?.(pi, wi, word.word)}
+                  />
+                </Fragment>
               );
             }
 
             if (word.deleted) {
-              // Verbatim: show as strikethrough
               return (
-                <span
-                  key={wi}
-                  className="inline-block mr-1 px-1 rounded line-through text-text-tertiary opacity-60"
-                  title="Removed filler word"
-                >
-                  {word.word}
-                </span>
+                <Fragment key={wi}>
+                  {splitHandle}
+                  <span
+                    className="inline-block mr-1 px-1 rounded line-through text-text-tertiary opacity-60"
+                    title="Removed filler word"
+                  >
+                    {word.word}
+                  </span>
+                </Fragment>
               );
             }
 
             return (
-              <span
-                key={wi}
-                data-active={isActive}
-                data-pi={pi}
-                data-wi={wi}
-                onClick={(e) => {
-                  if (e.altKey) {
-                    e.preventDefault();
-                    onWordAltClick?.(pi, wi, e);
-                  } else if (e.shiftKey || e.ctrlKey || e.metaKey) {
-                    e.preventDefault();
-                    onWordSelect?.(pi, wi, e);
-                  } else {
-                    onWordClick?.(word.start);
-                  }
-                }}
-                onDoubleClick={() => onWordEditStart?.(pi, wi)}
-                className={`inline-block mr-1 px-1 rounded transition-all duration-150 cursor-pointer
-                  ${isInQuote ? 'border-l-2 border-amber-400 pl-0.5' : ''}
-                  ${isSelected
-                    ? 'bg-accent-soft ring-1 ring-accent/50'
-                    : isCurrentMatch
-                      ? 'bg-orange-300/70 ring-1 ring-orange-400'
-                      : isSearchMatch
-                        ? 'bg-yellow-200/70'
-                        : isActive && selectedWords?.length === 0
-                          ? 'word-active'
-                          : isActive
-                            ? 'word-active-dim'
-                            : isInQuote
-                              ? 'hover:bg-amber-100/60'
-                              : 'hover:bg-bg-tertiary'
-                  }
-                `}
-              >
-                {word.word}
-              </span>
+              <Fragment key={wi}>
+                {splitHandle}
+                <span
+                  data-active={isActive}
+                  data-pi={pi}
+                  data-wi={wi}
+                  onClick={(e) => {
+                    if (e.altKey) {
+                      e.preventDefault();
+                      onWordAltClick?.(pi, wi, e);
+                    } else if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                      e.preventDefault();
+                      onWordSelect?.(pi, wi, e);
+                    } else {
+                      onWordClick?.(word.start);
+                    }
+                  }}
+                  onDoubleClick={() => onWordEditStart?.(pi, wi)}
+                  className={`inline-block mr-1 px-1 rounded transition-all duration-150 cursor-pointer select-none
+                    ${isInQuote ? 'border-l-2 border-amber-400 pl-0.5' : ''}
+                    ${isSelected
+                      ? 'bg-accent/20 ring-1 ring-accent/70'
+                      : isCurrentMatch
+                        ? 'bg-orange-300/70 ring-1 ring-orange-400'
+                        : isSearchMatch
+                          ? 'bg-yellow-200/70'
+                          : isActive && selectedWords?.length === 0
+                            ? 'word-active'
+                            : isActive
+                              ? 'word-active-dim'
+                              : isInQuote
+                                ? 'hover:bg-amber-100/60'
+                                : 'hover:bg-bg-tertiary'
+                    }
+                  `}
+                >
+                  {word.word}
+                </span>
+              </Fragment>
             );
           })}
         </p>

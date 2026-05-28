@@ -16,6 +16,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Map;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -72,8 +76,8 @@ class AuthControllerTest {
     @Test
     void login_ShouldReturnTokens_WhenValidCredentials() throws Exception {
         Map<String, String> body = Map.of("email", "test@example.com", "password", "password123");
-        AuthService.AuthTokens tokens = new AuthService.AuthTokens("access-token", "refresh-token");
-        when(authService.login("test@example.com", "password123")).thenReturn(tokens);
+        AuthService.AuthTokens tokens = new AuthService.AuthTokens("access-token", "refresh-token", UUID.randomUUID());
+        when(authService.login(eq("test@example.com"), eq("password123"), any(), any())).thenReturn(tokens);
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -86,8 +90,8 @@ class AuthControllerTest {
     @Test
     void refresh_ShouldReturnNewTokens() throws Exception {
         Map<String, String> body = Map.of("refreshToken", "old-refresh");
-        AuthService.AuthTokens tokens = new AuthService.AuthTokens("new-access", "new-refresh");
-        when(authService.refresh("old-refresh")).thenReturn(tokens);
+        AuthService.AuthTokens tokens = new AuthService.AuthTokens("new-access", "new-refresh", UUID.randomUUID());
+        when(authService.refresh(eq("old-refresh"), any(), any())).thenReturn(tokens);
 
         mockMvc.perform(post("/api/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -66,7 +66,7 @@ class TaskControllerTest {
         testTask.setOriginalFilename("audio.mp3");
         testTask.setStatus("PROCESSING");
 
-        UserPrincipal principal = new UserPrincipal(testUserId, TEST_EMAIL, "USER");
+        UserPrincipal principal = new UserPrincipal(testUserId, TEST_EMAIL, "USER", null);
         UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(principal, null, Collections.emptyList());
         SecurityContextHolder.getContext().setAuthentication(auth);

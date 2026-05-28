@@ -16,6 +16,7 @@ const EditorToolbar = ({
 
     <div className="flex items-center gap-1.5 relative flex-wrap justify-end">
       <button
+        data-tour="undo-button"
         onClick={onUndo}
         disabled={!canUndo}
         className="p-2 rounded-lg hover:bg-bg-tertiary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
@@ -39,6 +40,7 @@ const EditorToolbar = ({
 
       {/* Search */}
       <button
+        data-tour="search-button"
         onClick={() => onOpenSearch(false)}
         className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
         aria-label="Search"

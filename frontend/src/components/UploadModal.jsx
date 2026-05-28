@@ -73,7 +73,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
           setUploadProgress(Math.round((e.loaded * 100) / e.total)),
       });
       resetForm();
-      onSuccess?.(response.data.taskId);
+      onSuccess?.(response.data.taskId, file?.name);
     } catch (err) {
       const s = err.response?.status;
       if (s === 413) setError('File is too large. Maximum size is 500 MB.');

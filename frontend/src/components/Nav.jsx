@@ -54,6 +54,13 @@ const Nav = ({ onUpload }) => {
             Pricing
           </Link>
 
+          <Link
+            to="/help"
+            className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors"
+          >
+            Help
+          </Link>
+
           {isAuthenticated ? (
             <>
               {onUpload ? (

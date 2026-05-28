@@ -88,7 +88,7 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
   };
 
   return (
-    <div className={`bg-bg-secondary rounded-2xl p-5 shadow-sm border border-border-secondary ${className}`}>
+    <div data-tour="audio-player" className={`bg-bg-secondary rounded-2xl p-5 shadow-sm border border-border-secondary ${className}`}>
       <audio ref={audioRef} src={src} className="hidden" />
 
       {/* Main controls */}

@@ -1,0 +1,63 @@
+/**
+ * Smoke tests against the running Docker deployment (http://localhost).
+ * Run with: npx playwright test e2e/smoke.spec.js --base-url http://localhost
+ */
+import { test, expect } from '@playwright/test';
+
+test.describe('Production smoke tests', () => {
+  test('home page loads', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle(/transcriber/i);
+    await expect(page.getByRole('heading').first()).toBeVisible();
+  });
+
+  test('login page renders form', async ({ page }) => {
+    await page.goto('/login');
+    await expect(page.locator('input[type="email"]')).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  });
+
+  test('register page renders form', async ({ page }) => {
+    await page.goto('/register');
+    await expect(page.getByRole('heading', { name: /create account/i })).toBeVisible();
+    await expect(page.locator('input[type="email"]')).toBeVisible();
+  });
+
+  test('help page renders', async ({ page }) => {
+    await page.goto('/help');
+    await expect(page.getByRole('heading', { name: /how to use/i })).toBeVisible();
+    await expect(page.getByText('Upload & Processing').first()).toBeVisible();
+  });
+
+  test('unauthenticated /dashboard redirects to /login', async ({ page }) => {
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test('backend API is reachable (returns 401 not 502)', async ({ page, baseURL }) => {
+    const res = await page.request.get(`${baseURL}/api/user/profile`);
+    // 401 = backend is up but requires auth; 502 = nginx can't reach backend
+    expect(res.status()).toBe(401);
+  });
+
+  test('register → shows validation error on weak password', async ({ page }) => {
+    await page.goto('/register');
+    await page.locator('input[type="email"]').fill('test@example.com');
+    await page.locator('input[type="password"]').first().fill('123');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    // Either a client-side error or a server-side error message
+    await expect(page.getByText(/password|error|invalid|at least/i).first()).toBeVisible({ timeout: 5000 });
+  });
+
+  test('forgot password page renders', async ({ page }) => {
+    await page.goto('/forgot-password');
+    await expect(page.locator('input[type="email"]')).toBeVisible();
+  });
+
+  test('404 page renders for unknown routes', async ({ page }) => {
+    await page.goto('/this-page-does-not-exist-xyz');
+    // Should show a 404 / not found page (not a blank screen)
+    await expect(page.getByText(/not found|404|page.*exist/i).first()).toBeVisible({ timeout: 5000 });
+  });
+});

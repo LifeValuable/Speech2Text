@@ -6,7 +6,10 @@ import com.transcriber.config.SubscriptionProperties;
 import com.transcriber.model.Subscription;
 import com.transcriber.model.Task;
 import com.transcriber.model.User;
+import com.transcriber.repository.RefreshTokenRepository;
 import com.transcriber.security.JwtTokenProvider;
+import com.transcriber.service.AuthService;
+import com.transcriber.service.PlanConfigService;
 import com.transcriber.service.TaskService;
 import com.transcriber.service.UserService;
 import com.transcriber.security.UserPrincipal;
@@ -56,6 +59,15 @@ class UserControllerTest {
     @MockBean
     private ClientRegistrationRepository clientRegistrationRepository;
 
+    @MockBean
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @MockBean
+    private AuthService authService;
+
+    @MockBean
+    private PlanConfigService planConfigService;
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -76,7 +88,7 @@ class UserControllerTest {
         testUser.setEmailVerified(true);
         testUser.setSubscription(testSubscription);
 
-        UserPrincipal principal = new UserPrincipal(testUserId, TEST_EMAIL, "USER");
+        UserPrincipal principal = new UserPrincipal(testUserId, TEST_EMAIL, "USER", null);
         UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(principal, null, Collections.emptyList());
         SecurityContextHolder.getContext().setAuthentication(auth);
@@ -85,7 +97,8 @@ class UserControllerTest {
     @Test
     void getProfile_ShouldReturnUserProfile() throws Exception {
         when(userService.getUserById(testUserId)).thenReturn(testUser);
-        when(taskService.countMonthlyTasksForUser(testUserId)).thenReturn(3L);
+        when(planConfigService.getEffectiveMinutesLimit(testUser)).thenReturn(300);
+        when(taskService.getMonthlyMinutesUsed(testUserId)).thenReturn(45);
 
         mockMvc.perform(get("/api/user/profile"))
                 .andExpect(status().isOk())
@@ -93,8 +106,8 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.name").value("Test User"))
                 .andExpect(jsonPath("$.plan").value("FREE"))
                 .andExpect(jsonPath("$.subscriptionStatus").value("ACTIVE"))
-                .andExpect(jsonPath("$.monthlyUsageCount").value(3))
-                .andExpect(jsonPath("$.monthlyLimit").value(5));
+                .andExpect(jsonPath("$.monthlyMinutesUsed").value(45))
+                .andExpect(jsonPath("$.monthlyMinutesLimit").value(300));
     }
 
     @Test

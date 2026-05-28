@@ -190,4 +190,71 @@ public class AdminController {
         adminService.updateConfig(body);
         return ResponseEntity.ok(adminService.getConfig());
     }
+
+    // ─── Plan config ──────────────────────────────────────────────────────────
+
+    @Operation(summary = "List plan configurations")
+    @GetMapping("/plans")
+    public ResponseEntity<?> getPlans() {
+        return ResponseEntity.ok(adminService.listPlanConfigs());
+    }
+
+    @Operation(summary = "Update plan configuration")
+    @PutMapping("/plans/{planId}")
+    public ResponseEntity<?> updatePlan(@PathVariable String planId, @RequestBody Map<String, Object> body) {
+        try {
+            return ResponseEntity.ok(adminService.updatePlanConfig(planId, body));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // ─── Deleted / banned accounts ────────────────────────────────────────────
+
+    @Operation(summary = "List soft-deleted and banned accounts")
+    @GetMapping("/deleted-users")
+    public ResponseEntity<?> listDeletedUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(adminService.listDeletedUsers(page, size, search));
+    }
+
+    @Operation(summary = "Restore a deleted account — removes the email restriction so the user can re-register")
+    @PostMapping("/deleted-users/restore")
+    public ResponseEntity<?> restoreDeletedUser(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null || email.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "email is required"));
+        }
+        try {
+            adminService.restoreDeletedUser(email.trim());
+            return ResponseEntity.ok(Map.of("message", "Account restored — " + email + " can now re-register"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @Operation(summary = "Permanently ban an email address — blocks all future registrations")
+    @PostMapping("/deleted-users/ban")
+    public ResponseEntity<?> banEmail(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null || email.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "email is required"));
+        }
+        String reason = body.get("reason");
+        adminService.banEmail(email.trim(), reason);
+        return ResponseEntity.ok(Map.of("message", email + " has been permanently banned"));
+    }
+
+    @Operation(summary = "Remove permanent ban from an email (account stays in deleted list)")
+    @DeleteMapping("/deleted-users/ban/{email}")
+    public ResponseEntity<?> removeEmailBan(@PathVariable String email) {
+        try {
+            adminService.removeEmailBan(email);
+            return ResponseEntity.ok(Map.of("message", "Ban removed for " + email));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

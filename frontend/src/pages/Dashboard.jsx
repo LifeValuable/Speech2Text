@@ -108,13 +108,15 @@ const Dashboard = () => {
         const next = prev.map(task => {
           const update = updates.find(u => u.status === 'fulfilled' && u.value.id === task.id);
           if (!update) return task;
-          const newStatus = (update.value.data.status || '').toUpperCase();
+          const serverData = update.value.data;
+          const newStatus = (serverData.status || '').toUpperCase();
           if (newStatus === task.status?.toUpperCase()) return task;
           changed = true;
           if (newStatus === 'COMPLETED') {
-            addToast(`"${task.displayName || task.originalFilename || 'Transcription'}" is ready`, 'success');
+            const name = task.displayName || serverData.originalFilename || task.originalFilename || 'Transcription';
+            addToast(`"${name}" is ready`, 'success');
           }
-          return { ...task, status: newStatus, progress: update.value.data.progress ?? task.progress };
+          return { ...task, ...serverData, status: newStatus };
         });
         return changed ? next : prev;
       });
@@ -208,10 +210,10 @@ const Dashboard = () => {
     else addToast(`Deleted ${ids.length} transcription(s)`, 'success');
   };
 
-  const monthlyUsed = profile?.monthlyUsageCount ?? 0;
-  const monthlyLimit = profile?.monthlyLimit ?? 5;
-  const isFree = (profile?.plan || 'FREE') === 'FREE';
-  const usagePct = Math.min((monthlyUsed / monthlyLimit) * 100, 100);
+  const monthlyUsed = profile?.monthlyMinutesUsed ?? 0;
+  const monthlyLimit = profile?.monthlyMinutesLimit ?? 0;
+  const hasLimit = monthlyLimit > 0;
+  const usagePct = hasLimit ? Math.min((monthlyUsed / monthlyLimit) * 100, 100) : 0;
   const usageColor = usagePct >= 100 ? 'bg-error' : usagePct >= 80 ? 'bg-warning' : 'bg-accent';
 
   return (
@@ -228,16 +230,16 @@ const Dashboard = () => {
           <h1 className="text-2xl font-bold text-text-primary">My transcriptions</h1>
         </div>
 
-        {isFree && (
+        {hasLimit && (
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             className="bg-bg-secondary rounded-xl border border-border-secondary p-4 mb-6"
           >
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-text-primary">Used this month</p>
+              <p className="text-sm font-medium text-text-primary">Minutes used this month</p>
               <span className={`text-sm font-bold tabular-nums ${usagePct >= 100 ? 'text-error' : usagePct >= 80 ? 'text-warning' : 'text-text-primary'}`}>
-                {monthlyUsed} / {monthlyLimit}
+                {monthlyUsed} / {monthlyLimit} min
               </span>
             </div>
             <div className="h-1.5 bg-bg-tertiary rounded-full overflow-hidden">
@@ -252,7 +254,7 @@ const Dashboard = () => {
               {usagePct >= 100 ? (
                 <>Limit reached. <Link to="/pricing" className="text-accent font-medium hover:underline">Upgrade →</Link></>
               ) : (
-                <>{monthlyLimit - monthlyUsed} remaining. <Link to="/pricing" className="text-accent font-medium hover:underline">Upgrade →</Link></>
+                <>{monthlyLimit - monthlyUsed} min remaining. <Link to="/pricing" className="text-accent font-medium hover:underline">Upgrade →</Link></>
               )}
             </p>
           </motion.div>
@@ -390,16 +392,15 @@ const Dashboard = () => {
       <UploadModal
         isOpen={showUploadModal}
         onClose={() => setShowUploadModal(false)}
-        onSuccess={(taskId) => {
+        onSuccess={(taskId, filename) => {
           setShowUploadModal(false);
           addToast('Upload successful — transcription in progress', 'success');
-          // Prepend a placeholder task so the user sees it immediately with PROCESSING status
           setTasks(prev => [{
             id: taskId,
             status: 'PROCESSING',
             progress: 0,
             displayName: null,
-            originalFilename: 'Processing…',
+            originalFilename: filename || 'Processing…',
             createdAt: new Date().toISOString(),
           }, ...prev]);
         }}

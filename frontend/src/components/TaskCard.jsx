@@ -106,27 +106,40 @@ const TaskCard = ({ task, deletingId, onDelete, onRename, selected, onSelect }) 
                   value={editValue}
                   onChange={(e) => setEditValue(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') cancelEdit(); }}
+                  onBlur={confirmEdit}
                   className="flex-1 bg-bg-tertiary border border-accent rounded px-2 py-0.5 text-sm text-text-primary focus:outline-none min-w-0"
                   onClick={(e) => e.stopPropagation()}
                 />
-                <button onClick={confirmEdit} className="p-1 text-success hover:bg-success-soft rounded">
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={confirmEdit}
+                  className="p-1 text-success hover:bg-success-soft rounded"
+                >
                   <Check size={13} />
                 </button>
-                <button onClick={cancelEdit} className="p-1 text-text-tertiary hover:bg-bg-tertiary rounded">
+                <button
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={cancelEdit}
+                  className="p-1 text-text-tertiary hover:bg-bg-tertiary rounded"
+                >
                   <X size={13} />
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-1 group">
-                <p className="font-medium text-text-primary text-sm truncate" title={displayName}>
+                <p
+                  className="font-medium text-text-primary text-sm truncate cursor-text"
+                  title={displayName}
+                  onDoubleClick={startEdit}
+                >
                   {truncate(displayName)}
                 </p>
                 <button
                   onClick={startEdit}
-                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-text-tertiary hover:text-text-secondary transition-opacity"
+                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-text-tertiary hover:text-accent transition-all"
                   title="Rename"
                 >
-                  <Pencil size={11} />
+                  <Pencil size={12} />
                 </button>
               </div>
             )}

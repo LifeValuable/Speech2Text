@@ -69,7 +69,7 @@ class DeepgramServiceTest {
         // Ждём завершения асинхронного метода (в тесте он выполняется синхронно)
         Thread.sleep(100);
 
-        verify(taskService).updateTaskStatus(taskId, "COMPLETED", audioFile.getParent().resolve("transcript.json").toString());
+        verify(taskService).updateTaskStatus(eq(taskId), eq("COMPLETED"), eq(audioFile.getParent().resolve("transcript.json").toString()), any());
         verify(transcriptMapper).map(mockResponse);
     }
 

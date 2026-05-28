@@ -49,6 +49,35 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    public String generateAccessToken(UUID userId, String email, String role, UUID sessionId) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + accessExpiration);
+
+        return Jwts.builder()
+                .subject(userId.toString())
+                .claim("email", email)
+                .claim("role", role)
+                .claim("sid", sessionId.toString())
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(key)
+                .compact();
+    }
+
+    public UUID getSessionIdFromToken(String token) {
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+            String sid = claims.get("sid", String.class);
+            return sid != null ? UUID.fromString(sid) : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public String generateRefreshToken(UUID userId) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + refreshExpiration);

@@ -22,11 +22,15 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     List<Task> findByUserIsNullAndCreatedAtBefore(Instant cutoff);
     List<Task> findByUserIsNotNullAndCreatedAtBeforeAndAudioDeletedAtIsNull(Instant cutoff);
     List<Task> findByUserId(UUID userId);
+    List<Task> findTop200ByUserIdOrderByCreatedAtDesc(UUID userId);
     long countByUserIdAndStatus(UUID userId, String status);
     List<Task> findTop20ByUserIdOrderByCreatedAtDesc(UUID userId);
 
     @Query("SELECT COALESCE(SUM(t.duration), 0) FROM Task t WHERE t.user.id = :userId AND t.duration IS NOT NULL")
     Double sumDurationByUserId(@Param("userId") UUID userId);
+
+    @Query("SELECT COALESCE(SUM(t.duration), 0) / 60.0 FROM Task t WHERE t.user.id = :userId AND t.createdAt >= :since AND t.status = 'COMPLETED' AND t.duration IS NOT NULL")
+    Double sumCompletedDurationMinutesByUserIdSince(@Param("userId") UUID userId, @Param("since") Instant since);
 
     // --- Admin / metrics ---
     Page<Task> findAllByOrderByCreatedAtDesc(Pageable pageable);
@@ -56,8 +60,16 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
                    "GROUP BY u.id, u.email ORDER BY task_count DESC LIMIT :lim")
     List<Object[]> topUsersBySince(@Param("since") Instant since, @Param("lim") int lim);
 
-    @Query("SELECT t FROM Task t WHERE t.status = 'COMPLETED'")
-    List<Task> findAllCompleted();
+    @Query("SELECT COALESCE(SUM(t.duration), 0) FROM Task t WHERE t.duration IS NOT NULL")
+    Double sumAllDuration();
+
+    @Query(nativeQuery = true,
+           value = "SELECT AVG(EXTRACT(EPOCH FROM (updated_at - created_at))), " +
+                   "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (updated_at - created_at))), " +
+                   "PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (updated_at - created_at))) " +
+                   "FROM tasks WHERE status = 'COMPLETED' AND updated_at IS NOT NULL AND created_at IS NOT NULL " +
+                   "AND EXTRACT(EPOCH FROM (updated_at - created_at)) > 0")
+    List<Object[]> getProcessingTimeStats();
 
     Optional<Task> findByShareToken(String shareToken);
 

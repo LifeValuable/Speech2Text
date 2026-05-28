@@ -158,6 +158,8 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
   const speakerOps = useSpeakerOperations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
   const fillerOps = useFillerWords(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
   const searchOps = useSearch(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
+  const searchStateRef = useRef({ open: false, replace: false });
+  searchStateRef.current = { open: searchOps.searchOpen, replace: searchOps.showReplace };
   const { quotes, addQuote, removeQuote } = useQuotes(taskId);
   const { setAnnotation } = useAnnotations(editedParagraphs, speakerNames, pushState, saveDraftAndAutoSave);
 
@@ -165,8 +167,8 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
 
   const handleWordClick = useCallback((time) => {
     wordOps.handleWordClick(time);
-    speakerOps.setSelectedWords([]);
-  }, [wordOps.handleWordClick, speakerOps.setSelectedWords]); // eslint-disable-line react-hooks/exhaustive-deps
+    speakerOps.clearSelectedWords();
+  }, [wordOps.handleWordClick, speakerOps.clearSelectedWords]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExpandParagraph = (pi) => setExpandedParagraph(prev => prev === pi ? null : pi);
 
@@ -178,9 +180,9 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
 
   const handleAddQuote = useCallback(() => {
     addQuote(speakerOps.selectedWords, editedParagraphs);
-    speakerOps.setSelectedWords([]);
+    speakerOps.clearSelectedWords();
     addToast('Quote marked', 'success');
-  }, [speakerOps.selectedWords, editedParagraphs, addQuote, speakerOps.setSelectedWords, addToast]);
+  }, [speakerOps.selectedWords, editedParagraphs, addQuote, speakerOps.clearSelectedWords, addToast]);
 
   // ─── Keyboard shortcuts ────────────────────────────────
   useEffect(() => {
@@ -194,10 +196,27 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
         e.preventDefault(); doRedo(); return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
-        e.preventDefault(); searchOps.openSearch(false); return;
+        e.preventDefault();
+        const { open, replace } = searchStateRef.current;
+        if (open && !replace) searchOps.hideSearch();
+        else searchOps.openSearch(false);
+        return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
-        e.preventDefault(); searchOps.openSearch(true); return;
+        e.preventDefault();
+        const { open, replace } = searchStateRef.current;
+        if (open && replace) searchOps.hideSearch();
+        else searchOps.openSearch(true);
+        return;
+      }
+      if (e.key === 'F3') {
+        e.preventDefault();
+        if (searchStateRef.current.open) {
+          if (e.shiftKey) searchOps.searchGoPrev(); else searchOps.searchGoNext();
+        } else {
+          searchOps.openSearch(false);
+        }
+        return;
       }
       if (e.key === '?' && !editable) {
         e.preventDefault(); setShowShortcuts(prev => !prev); return;
@@ -208,7 +227,7 @@ const useTranscriptEditor = (transcriptData, playerRef) => {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, handleTogglePlay, playerRef, searchOps.openSearch]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [doUndo, doRedo, handleTogglePlay, searchOps.openSearch, searchOps.hideSearch, searchOps.searchGoNext, searchOps.searchGoPrev]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleEmailSubmit = useCallback(async () => {
     if (!email.trim()) return;

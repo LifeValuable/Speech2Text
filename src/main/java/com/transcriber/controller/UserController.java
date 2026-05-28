@@ -1,7 +1,10 @@
 package com.transcriber.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.transcriber.model.RefreshToken;
+import com.transcriber.repository.RefreshTokenRepository;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -11,10 +14,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import com.transcriber.config.SubscriptionProperties;
 import com.transcriber.model.Subscription;
 import com.transcriber.model.User;
 import com.transcriber.security.UserPrincipal;
+import com.transcriber.service.AuthService;
+import com.transcriber.service.PlanConfigService;
 import com.transcriber.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,12 +35,19 @@ public class UserController {
 
     private final UserService userService;
     private final TaskService taskService;
-    private final SubscriptionProperties subscriptionProperties;
+    private final PlanConfigService planConfigService;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final AuthService authService;
 
-    public UserController(UserService userService, TaskService taskService, SubscriptionProperties subscriptionProperties) {
+    public UserController(UserService userService, TaskService taskService,
+                          PlanConfigService planConfigService,
+                          RefreshTokenRepository refreshTokenRepository,
+                          AuthService authService) {
         this.userService = userService;
         this.taskService = taskService;
-        this.subscriptionProperties = subscriptionProperties;
+        this.planConfigService = planConfigService;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.authService = authService;
     }
 
     @Operation(summary = "Get user profile", description = "Returns the authenticated user's profile information.")
@@ -51,8 +62,8 @@ public class UserController {
         User user = userService.getUserById(userId);
         Subscription sub = user.getSubscription();
         String plan = sub != null ? sub.getPlan() : "FREE";
-        long monthlyUsageCount = taskService.countMonthlyTasksForUser(userId);
-        Integer monthlyLimit = "FREE".equals(plan) ? subscriptionProperties.freeMonthlyLimit() : null;
+        int monthlyMinutesLimit = planConfigService.getEffectiveMinutesLimit(user);
+        int monthlyMinutesUsed = taskService.getMonthlyMinutesUsed(userId);
 
         Map<String, Object> profile = new HashMap<>();
         profile.put("id", user.getId());
@@ -63,9 +74,25 @@ public class UserController {
         profile.put("isAdmin", "ADMIN".equals(user.getRole()));
         profile.put("plan", plan);
         profile.put("subscriptionStatus", sub != null ? sub.getStatus() : "INACTIVE");
-        profile.put("monthlyUsageCount", monthlyUsageCount);
-        profile.put("monthlyLimit", monthlyLimit);
+        profile.put("monthlyMinutesLimit", monthlyMinutesLimit);
+        profile.put("monthlyMinutesUsed", monthlyMinutesUsed);
         return ResponseEntity.ok(profile);
+    }
+
+    @Operation(summary = "Get quota", description = "Returns the current month's minutes used and the plan limit.")
+    @GetMapping("/quota")
+    public ResponseEntity<?> getQuota(Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        User user = userService.getUserById(principal.userId());
+        int limit = planConfigService.getEffectiveMinutesLimit(user);
+        int used = taskService.getMonthlyMinutesUsed(principal.userId());
+        int remaining = limit > 0 ? Math.max(0, limit - used) : Integer.MAX_VALUE;
+        return ResponseEntity.ok(Map.of(
+                "plan", user.getSubscription() != null ? user.getSubscription().getPlan() : "FREE",
+                "monthlyMinutesLimit", limit,
+                "monthlyMinutesUsed", used,
+                "monthlyMinutesRemaining", remaining
+        ));
     }
 
     @Operation(summary = "Update profile", description = "Updates the authenticated user's profile name.")
@@ -207,6 +234,45 @@ public class UserController {
                 .header("Content-Disposition", "attachment; filename=\"my-data.json\"")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .body(data);
+    }
+
+    @Operation(summary = "List active sessions")
+    @GetMapping("/sessions")
+    public ResponseEntity<?> getSessions(Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        User user = userService.getUserById(principal.userId());
+        UUID currentSessionId = principal.sessionId();
+        List<RefreshToken> tokens = refreshTokenRepository.findAllByUser(user);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (RefreshToken rt : tokens) {
+            Map<String, Object> s = new HashMap<>();
+            s.put("id", rt.getSessionId());
+            s.put("userAgent", rt.getUserAgent());
+            s.put("ipAddress", rt.getIpAddress());
+            s.put("createdAt", rt.getCreatedAt());
+            s.put("lastActiveAt", rt.getLastActiveAt());
+            s.put("current", rt.getSessionId().equals(currentSessionId));
+            result.add(s);
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    @Operation(summary = "Revoke a specific session")
+    @DeleteMapping("/sessions/{sessionId}")
+    public ResponseEntity<?> revokeSession(
+            @PathVariable UUID sessionId,
+            Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        authService.revokeSession(principal.userId(), sessionId);
+        return ResponseEntity.ok(Map.of("message", "Session revoked"));
+    }
+
+    @Operation(summary = "Revoke all other sessions")
+    @DeleteMapping("/sessions")
+    public ResponseEntity<?> revokeAllSessions(Authentication authentication) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        authService.revokeAllOtherSessions(principal.userId(), principal.sessionId());
+        return ResponseEntity.ok(Map.of("message", "All other sessions revoked"));
     }
 
     @Operation(summary = "Get notification preferences")

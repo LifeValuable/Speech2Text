@@ -27,6 +27,7 @@ import com.transcriber.model.User;
 import com.transcriber.repository.TaskRepository;
 import com.transcriber.repository.UserRepository;
 import com.transcriber.repository.TranscriptEditHistoryRepository;
+import com.transcriber.service.PlanConfigService;
 
 @ExtendWith(MockitoExtension.class)
 class TaskServiceTest {
@@ -43,6 +44,9 @@ class TaskServiceTest {
     @Mock
     private TranscriptEditHistoryRepository historyRepository;
 
+    @Mock
+    private PlanConfigService planConfigService;
+
     SubscriptionProperties subscriptionProps = new SubscriptionProperties(5);
 
     private TaskService taskService;
@@ -54,7 +58,7 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        taskService = new TaskService(taskRepository, userRepository, subscriptionProps, emailService, historyRepository);
+        taskService = new TaskService(taskRepository, userRepository, subscriptionProps, emailService, historyRepository, planConfigService);
         userId = UUID.randomUUID();
         user = new User();
         user.setId(userId);
@@ -71,7 +75,8 @@ class TaskServiceTest {
     @Test
     void createTask_ShouldSaveTask_WhenUnderLimit() {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(taskRepository.countByUserIdAndCreatedAtAfter(any(), any())).thenReturn(3L);
+        when(planConfigService.getEffectiveMinutesLimit(user)).thenReturn(30);
+        when(taskRepository.sumCompletedDurationMinutesByUserIdSince(any(), any())).thenReturn(10.0);
         when(taskRepository.save(any(Task.class))).thenReturn(task);
 
         Task result = taskService.createTask(userId, "audio.mp3", "/path/audio.mp3");
@@ -83,11 +88,12 @@ class TaskServiceTest {
     @Test
     void createTask_ShouldThrow_WhenLimitExceeded() {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(taskRepository.countByUserIdAndCreatedAtAfter(any(), any())).thenReturn(5L);
+        when(planConfigService.getEffectiveMinutesLimit(user)).thenReturn(30);
+        when(taskRepository.sumCompletedDurationMinutesByUserIdSince(any(), any())).thenReturn(30.0);
 
         assertThatThrownBy(() -> taskService.createTask(userId, "audio.mp3", "/path/audio.mp3"))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Monthly limit exceeded");
+                .hasMessageContaining("Monthly minutes limit reached");
     }
 
     @Test

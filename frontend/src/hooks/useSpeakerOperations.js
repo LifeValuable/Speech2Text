@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDraft) => {
   const [selectedWords, setSelectedWords] = useState([]);
   const [showSpeakerMenu, setShowSpeakerMenu] = useState(null);
+  const anchorRef = useRef(null);
 
   useEffect(() => {
     if (!showSpeakerMenu) return;
@@ -11,16 +12,46 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
     return () => document.removeEventListener('click', handleClick);
   }, [showSpeakerMenu]);
 
+  const clearSelectedWords = useCallback(() => {
+    anchorRef.current = null;
+    setSelectedWords([]);
+  }, []);
+
   const handleWordSelect = useCallback((pi, wi, e) => {
     if (e.shiftKey) {
+      // Range selection: from anchor to clicked word
+      const anchor = anchorRef.current;
+      if (!anchor) {
+        anchorRef.current = { pi, wi };
+        setSelectedWords([{ pi, wi }]);
+        return;
+      }
+      let [aPi, aWi, bPi, bWi] = [anchor.pi, anchor.wi, pi, wi];
+      if (aPi > bPi || (aPi === bPi && aWi > bWi)) {
+        [aPi, aWi, bPi, bWi] = [bPi, bWi, aPi, aWi];
+      }
+      const range = [];
+      for (let p = aPi; p <= bPi; p++) {
+        const para = editedParagraphs[p];
+        if (!para) continue;
+        const wStart = p === aPi ? aWi : 0;
+        const wEnd = p === bPi ? bWi : para.words.length - 1;
+        for (let w = wStart; w <= wEnd; w++) {
+          if (!para.words[w]?.deleted) range.push({ pi: p, wi: w });
+        }
+      }
+      setSelectedWords(range);
+    } else {
+      // Ctrl/Meta: toggle individual word, set as new anchor
+      anchorRef.current = { pi, wi };
       setSelectedWords(prev => {
         const exists = prev.find(s => s.pi === pi && s.wi === wi);
-        return exists ? prev.filter(s => !(s.pi === pi && s.wi === wi)) : [...prev, { pi, wi }];
+        return exists
+          ? prev.filter(s => !(s.pi === pi && s.wi === wi))
+          : [...prev, { pi, wi }];
       });
-    } else {
-      setSelectedWords([{ pi, wi }]);
     }
-  }, []);
+  }, [editedParagraphs]);
 
   const handleContextMenu = useCallback((e, pi) => {
     e.preventDefault();
@@ -56,8 +87,8 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
       saveDraft(updated, speakerNames, 'Split paragraph');
     }
     setShowSpeakerMenu(null);
-    setSelectedWords([]);
-  }, [showSpeakerMenu, selectedWords, editedParagraphs, speakerNames, saveDraft, pushState]);
+    clearSelectedWords();
+  }, [showSpeakerMenu, selectedWords, editedParagraphs, speakerNames, saveDraft, pushState, clearSelectedWords]);
 
   const handleSpeakerRenameCommit = useCallback((originalKey, newName) => {
     const updated = { ...speakerNames, [originalKey]: newName };
@@ -92,7 +123,7 @@ const useSpeakerOperations = (editedParagraphs, speakerNames, pushState, saveDra
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
   return {
-    selectedWords, setSelectedWords, showSpeakerMenu, setShowSpeakerMenu,
+    selectedWords, setSelectedWords, clearSelectedWords, showSpeakerMenu, setShowSpeakerMenu,
     handleWordSelect, handleContextMenu, handleAssignSpeaker,
     handleSpeakerRenameCommit, handleParagraphEdit, handleMergeParagraphs,
     handleMergeSpeakers,

@@ -1,5 +1,6 @@
 package com.transcriber.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.transcriber.model.Task;
 import com.transcriber.model.TranscriptResult;
@@ -92,22 +93,36 @@ public class DeepgramService {
                 throw new RuntimeException("Empty response from Deepgram");
             }
 
+            ObjectMapper objectMapper = new ObjectMapper();
+            Double audioDuration = extractDuration(objectMapper, responseJson);
+            log.info("[Task {}] Audio duration from Deepgram: {} sec", taskId, audioDuration);
+
             TranscriptResult transcript = transcriptMapper.map(responseJson);
             if (transcript == null) {
                 throw new RuntimeException("Failed to map transcript");
             }
 
             Path transcriptPath = audioPath.getParent().resolve("transcript.json");
-            String transcriptJson = new ObjectMapper().writeValueAsString(transcript);
+            String transcriptJson = objectMapper.writeValueAsString(transcript);
             Files.writeString(transcriptPath, transcriptJson);
             log.info("[Task {}] Transcript saved to {}", taskId, transcriptPath);
 
-            taskService.updateTaskStatus(taskId, "COMPLETED", transcriptPath.toString());
+            taskService.updateTaskStatus(taskId, "COMPLETED", transcriptPath.toString(), audioDuration);
             log.info("[Task {}] Status updated to COMPLETED", taskId);
 
         } catch (Exception e) {
             log.error("[Task {}] Transcription failed", taskId, e);
             taskService.updateTaskStatus(taskId, "FAILED", null);
+        }
+    }
+
+    private Double extractDuration(ObjectMapper objectMapper, String responseJson) {
+        try {
+            JsonNode dur = objectMapper.readTree(responseJson).path("metadata").path("duration");
+            return dur.isMissingNode() || dur.isNull() ? null : dur.asDouble();
+        } catch (Exception e) {
+            log.warn("Could not extract duration from Deepgram response", e);
+            return null;
         }
     }
 

@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -56,6 +57,8 @@ public class AuthController {
             return ResponseEntity.ok(Map.of("message", "User registered. Please check your email."));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
         }
     }
 
@@ -68,11 +71,12 @@ public class AuthController {
     })
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @RequestBody @Schema(example = "{\"email\":\"user@example.com\",\"password\":\"secret123\"}") Map<String, String> body) {
+            @RequestBody @Schema(example = "{\"email\":\"user@example.com\",\"password\":\"secret123\"}") Map<String, String> body,
+            HttpServletRequest request) {
         String email = body.get("email");
         String password = body.get("password");
         try {
-            AuthService.AuthTokens tokens = authService.login(email, password);
+            AuthService.AuthTokens tokens = authService.login(email, password, extractUserAgent(request), extractIpAddress(request));
             return ResponseEntity.ok(Map.of(
                     "accessToken", tokens.accessToken(),
                     "refreshToken", tokens.refreshToken()
@@ -91,10 +95,11 @@ public class AuthController {
     })
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(
-            @RequestBody @Schema(example = "{\"refreshToken\":\"eyJ...\"}") Map<String, String> body) {
+            @RequestBody @Schema(example = "{\"refreshToken\":\"eyJ...\"}") Map<String, String> body,
+            HttpServletRequest request) {
         String refreshToken = body.get("refreshToken");
         try {
-            AuthService.AuthTokens tokens = authService.refresh(refreshToken);
+            AuthService.AuthTokens tokens = authService.refresh(refreshToken, extractUserAgent(request), extractIpAddress(request));
             return ResponseEntity.ok(Map.of(
                     "accessToken", tokens.accessToken(),
                     "refreshToken", tokens.refreshToken()
@@ -102,6 +107,19 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+
+    private String extractUserAgent(HttpServletRequest request) {
+        String ua = request.getHeader("User-Agent");
+        return ua != null && ua.length() > 512 ? ua.substring(0, 512) : ua;
+    }
+
+    private String extractIpAddress(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 
     @Operation(summary = "Request password reset", description = "Sends a password reset link to the specified email if it exists in the system.")

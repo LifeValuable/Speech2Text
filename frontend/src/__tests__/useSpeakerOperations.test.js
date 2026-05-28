@@ -153,18 +153,21 @@ describe('useSpeakerOperations', () => {
       expect(result.current.selectedWords).toEqual([{ pi: 0, wi: 1 }]);
     });
 
-    it('shift-click adds or removes from selection', () => {
+    it('shift-click extends range from anchor; shift-click back to anchor collapses it', () => {
       const { result } = renderHook(() =>
         useSpeakerOperations(paragraphs, speakerNames, pushState, saveDraft)
       );
 
+      // Plain click sets anchor at (0,0)
       act(() => result.current.handleWordSelect(0, 0, { shiftKey: false }));
-      act(() => result.current.handleWordSelect(0, 1, { shiftKey: true }));
+      expect(result.current.selectedWords).toHaveLength(1);
 
+      // Shift-click (0,1) → range [(0,0), (0,1)]
+      act(() => result.current.handleWordSelect(0, 1, { shiftKey: true }));
       expect(result.current.selectedWords).toHaveLength(2);
 
-      // Shift-clicking the same word removes it
-      act(() => result.current.handleWordSelect(0, 1, { shiftKey: true }));
+      // Shift-click back to anchor (0,0) → range collapses to [(0,0)]
+      act(() => result.current.handleWordSelect(0, 0, { shiftKey: true }));
       expect(result.current.selectedWords).toHaveLength(1);
     });
   });

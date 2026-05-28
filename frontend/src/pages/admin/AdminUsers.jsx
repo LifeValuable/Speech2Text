@@ -2,23 +2,30 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Loader2, Trash2, ShieldCheck, Shield, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import {
-  getAdminUsers, updateUserRole, updateUserPlan, deleteAdminUser,
+  getAdminUsers, updateUserRole, updateUserPlan, deleteAdminUser, getAdminPlans,
 } from '../../api';
 import { useToast } from '../../components/Toast';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 
-const PLANS = ['FREE', 'PRO', 'TEAM'];
+const DEFAULT_PLANS = ['FREE', 'BASIC', 'REPORTER', 'EDITORIAL', 'BUREAU'];
 
 const AdminUsers = () => {
   const addToast = useToast();
   const [users, setUsers] = useState([]);
+  const [plans, setPlans] = useState(DEFAULT_PLANS);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
+
+  useEffect(() => {
+    getAdminPlans()
+      .then((res) => setPlans((res.data ?? []).map((p) => p.id)))
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = useCallback(async (p, q) => {
     setLoading(true);
@@ -130,7 +137,7 @@ const AdminUsers = () => {
                         onChange={(e) => handlePlan(u, e.target.value)}
                         className="bg-bg-tertiary border border-border-primary rounded-lg px-2 py-1 text-xs text-text-primary"
                       >
-                        {PLANS.map((p) => <option key={p} value={p}>{p}</option>)}
+                        {plans.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </td>
                     <td className="px-4 py-3">

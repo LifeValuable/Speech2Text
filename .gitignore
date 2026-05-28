@@ -1,5 +1,8 @@
 HELP.md
 target/
+.env
+.env.local
+.env.production
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -40,3 +43,5 @@ collect.bat
 *.py
 *.exe
 *.md
+*.mp3
+*.wav
