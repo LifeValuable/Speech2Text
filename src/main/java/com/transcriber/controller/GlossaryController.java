@@ -50,7 +50,9 @@ public class GlossaryController {
         UUID userId = ((UserPrincipal) authentication.getPrincipal()).userId();
 
         glossaryRepo.deleteByUserId(userId);
+        glossaryRepo.flush();
         fillerRepo.deleteByUserId(userId);
+        fillerRepo.flush();
 
         List<Map<String, String>> entries = (List<Map<String, String>>) body.getOrDefault("entries", List.of());
         for (Map<String, String> e : entries) {

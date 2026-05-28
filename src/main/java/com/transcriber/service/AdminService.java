@@ -145,7 +145,13 @@ public class AdminService {
 
     @Transactional
     public void updateRole(UUID userId, String role) {
+        if ("ADMIN".equals(role)) {
+            throw new IllegalArgumentException("Cannot promote users to admin role");
+        }
         User user = userService.getUserById(userId);
+        if ("ADMIN".equals(user.getRole())) {
+            throw new IllegalArgumentException("Cannot change the role of an admin user");
+        }
         user.setRole(role);
         userRepository.save(user);
         refreshTokenRepository.deleteByUser(user);
@@ -168,6 +174,10 @@ public class AdminService {
 
     @Transactional
     public void deleteUser(UUID userId) {
+        User user = userService.getUserById(userId);
+        if ("ADMIN".equals(user.getRole())) {
+            throw new IllegalArgumentException("Cannot delete an admin user");
+        }
         userService.deleteAccount(userId);
     }
 

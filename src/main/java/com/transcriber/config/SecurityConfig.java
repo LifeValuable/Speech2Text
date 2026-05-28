@@ -48,7 +48,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/api/tasks/public", "/api/tasks/public/**",
                         "/api/tasks/shared/**", "/api/billing/webhook", "/actuator/health",
-                        "/api/user/confirm-email-change").permitAll()
+                        "/api/user/confirm-email-change",
+                        "/api/reviews/approved", "/api/reviews/random",
+                        "/api/reports").permitAll()
                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()

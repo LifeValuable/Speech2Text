@@ -44,6 +44,7 @@ services:
       - PRODAMUS_SECRET_KEY=${PRODAMUS_SECRET_KEY}
       - PRODAMUS_PAYMENT_URL=${PRODAMUS_PAYMENT_URL}
       - PRODAMUS_WEBHOOK_SECRET=${PRODAMUS_WEBHOOK_SECRET}
+      - APP_ADMIN_EMAIL=${APP_ADMIN_EMAIL:-}
     volumes:
       - ./uploads:/app/uploads
     depends_on:

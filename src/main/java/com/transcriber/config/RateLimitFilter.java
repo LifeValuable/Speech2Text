@@ -24,6 +24,14 @@ public class RateLimitFilter implements Filter {
     private final ConcurrentMap<String, Bucket> loginBuckets = new ConcurrentHashMap<>();
     // transcript save: 10 per minute per IP
     private final ConcurrentMap<String, Bucket> saveBuckets = new ConcurrentHashMap<>();
+    // register: 5 per hour per IP
+    private final ConcurrentMap<String, Bucket> registerBuckets = new ConcurrentHashMap<>();
+    // forgot-password: 5 per 15 minutes per IP
+    private final ConcurrentMap<String, Bucket> forgotPasswordBuckets = new ConcurrentHashMap<>();
+    // bug reports: 3 per hour per IP
+    private final ConcurrentMap<String, Bucket> reportBuckets = new ConcurrentHashMap<>();
+    // reviews: 2 per day per IP
+    private final ConcurrentMap<String, Bucket> reviewBuckets = new ConcurrentHashMap<>();
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -33,7 +41,47 @@ public class RateLimitFilter implements Filter {
         String uri = httpRequest.getRequestURI();
         String method = httpRequest.getMethod();
 
-        if ("/api/auth/login".equals(uri) && "POST".equalsIgnoreCase(method)) {
+        if ("/api/auth/register".equals(uri) && "POST".equalsIgnoreCase(method)) {
+            String clientIp = getClientIp(httpRequest);
+            Bucket bucket = registerBuckets.computeIfAbsent(clientIp, k -> createRegisterBucket());
+            if (!bucket.tryConsume(1)) {
+                log.warn("Register rate limit exceeded for IP {}", clientIp);
+                httpResponse.setContentType("application/json");
+                httpResponse.setStatus(429);
+                httpResponse.getWriter().write("{\"error\":\"Too many registration attempts. Please try again later.\"}");
+                return;
+            }
+        } else if ("/api/auth/forgot-password".equals(uri) && "POST".equalsIgnoreCase(method)) {
+            String clientIp = getClientIp(httpRequest);
+            Bucket bucket = forgotPasswordBuckets.computeIfAbsent(clientIp, k -> createForgotPasswordBucket());
+            if (!bucket.tryConsume(1)) {
+                log.warn("Forgot-password rate limit exceeded for IP {}", clientIp);
+                httpResponse.setContentType("application/json");
+                httpResponse.setStatus(429);
+                httpResponse.getWriter().write("{\"error\":\"Too many password reset requests. Please try again later.\"}");
+                return;
+            }
+        } else if ("/api/reports".equals(uri) && "POST".equalsIgnoreCase(method)) {
+            String clientIp = getClientIp(httpRequest);
+            Bucket bucket = reportBuckets.computeIfAbsent(clientIp, k -> createReportBucket());
+            if (!bucket.tryConsume(1)) {
+                log.warn("Bug report rate limit exceeded for IP {}", clientIp);
+                httpResponse.setContentType("application/json");
+                httpResponse.setStatus(429);
+                httpResponse.getWriter().write("{\"error\":\"Too many bug reports. Please try again later.\"}");
+                return;
+            }
+        } else if ("/api/reviews".equals(uri) && "POST".equalsIgnoreCase(method)) {
+            String clientIp = getClientIp(httpRequest);
+            Bucket bucket = reviewBuckets.computeIfAbsent(clientIp, k -> createReviewBucket());
+            if (!bucket.tryConsume(1)) {
+                log.warn("Review rate limit exceeded for IP {}", clientIp);
+                httpResponse.setContentType("application/json");
+                httpResponse.setStatus(429);
+                httpResponse.getWriter().write("{\"error\":\"You can only submit one review per day.\"}");
+                return;
+            }
+        } else if ("/api/auth/login".equals(uri) && "POST".equalsIgnoreCase(method)) {
             String clientIp = getClientIp(httpRequest);
             Bucket bucket = loginBuckets.computeIfAbsent(clientIp, k -> createLoginBucket());
             if (!bucket.tryConsume(1)) {
@@ -88,6 +136,26 @@ public class RateLimitFilter implements Filter {
 
     private Bucket createSaveBucket() {
         Bandwidth limit = Bandwidth.classic(10, Refill.intervally(10, Duration.ofMinutes(1)));
+        return Bucket.builder().addLimit(limit).build();
+    }
+
+    private Bucket createRegisterBucket() {
+        Bandwidth limit = Bandwidth.classic(5, Refill.intervally(5, Duration.ofHours(1)));
+        return Bucket.builder().addLimit(limit).build();
+    }
+
+    private Bucket createForgotPasswordBucket() {
+        Bandwidth limit = Bandwidth.classic(5, Refill.intervally(5, Duration.ofMinutes(15)));
+        return Bucket.builder().addLimit(limit).build();
+    }
+
+    private Bucket createReportBucket() {
+        Bandwidth limit = Bandwidth.classic(3, Refill.intervally(3, Duration.ofHours(1)));
+        return Bucket.builder().addLimit(limit).build();
+    }
+
+    private Bucket createReviewBucket() {
+        Bandwidth limit = Bandwidth.classic(2, Refill.intervally(2, Duration.ofDays(1)));
         return Bucket.builder().addLimit(limit).build();
     }
 }

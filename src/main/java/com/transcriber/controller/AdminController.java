@@ -54,6 +54,9 @@ public class AdminController {
             adminService.updateRole(userId, role);
             return ResponseEntity.ok(Map.of("message", "Role updated", "role", role));
         } catch (IllegalArgumentException e) {
+            if (e.getMessage().startsWith("Cannot")) {
+                return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            }
             return ResponseEntity.notFound().build();
         }
     }
@@ -80,6 +83,9 @@ public class AdminController {
             adminService.deleteUser(userId);
             return ResponseEntity.ok(Map.of("message", "User deleted"));
         } catch (IllegalArgumentException e) {
+            if (e.getMessage().startsWith("Cannot")) {
+                return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            }
             return ResponseEntity.notFound().build();
         }
     }

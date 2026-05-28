@@ -8,4 +8,5 @@ public interface EmailService {
     void sendWelcomeEmail(String to, String name);
     void sendLimitWarningEmail(String to, long used, int limit);
     void sendEmailChangeVerificationEmail(String to, String token);
+    void sendBugReportAlertEmail(String to, String reportId, String subject, String contactEmail);
 }

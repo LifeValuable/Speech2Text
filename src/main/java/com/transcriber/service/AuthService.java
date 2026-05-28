@@ -69,9 +69,6 @@ public class AuthService {
 
         String verificationToken = jwtTokenProvider.generateAccessToken(user.getId(), email);
         emailService.sendVerificationEmail(email, verificationToken);
-        try {
-            emailService.sendWelcomeEmail(email, null);
-        } catch (Exception ignored) {}
     }
 
     @Transactional
@@ -87,6 +84,7 @@ public class AuthService {
         if (user.isBlocked()) {
             throw new IllegalStateException("Account is suspended. Please contact support.");
         }
+        refreshTokenRepository.deleteByUser(user);
         return issueTokens(user, UUID.randomUUID(), userAgent, ipAddress);
     }
 
@@ -151,8 +149,15 @@ public class AuthService {
         UUID userId = jwtTokenProvider.getUserIdFromToken(token);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        user.setEmailVerified(true);
-        userRepository.save(user);
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            userRepository.save(user);
+            try {
+                emailService.sendWelcomeEmail(user.getEmail(), user.getName());
+            } catch (Exception ignored) {}
+        } else {
+            userRepository.save(user);
+        }
     }
 
     @Transactional
