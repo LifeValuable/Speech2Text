@@ -3,9 +3,9 @@ import { Users, Clock, Shield } from 'lucide-react';
 import Card from '../ui/Card';
 
 const FEATURES = [
-  { icon: Users, title: 'Speaker diarization', desc: 'Automatically detect and label different speakers in your audio.' },
-  { icon: Clock, title: 'Word-level timestamps', desc: 'Click any word to jump to that exact moment in the audio.' },
-  { icon: Shield, title: 'Private & secure', desc: 'Files are encrypted and deleted after 24 hours. Your data stays yours.' },
+  { icon: Users, title: 'Определение спикеров', desc: 'Автоматическое обнаружение и маркировка разных голосов в аудио.' },
+  { icon: Clock, title: 'Временные метки', desc: 'Кликните на любое слово, чтобы перейти к нужному моменту аудио.' },
+  { icon: Shield, title: 'Приватность и безопасность', desc: 'Файлы удаляются через 24 часа. Ваши данные — ваши.' },
 ];
 
 const FeaturesSection = () => (
@@ -17,8 +17,8 @@ const FeaturesSection = () => (
         viewport={{ once: true }}
         className="text-center mb-14"
       >
-        <h2 className="text-3xl font-bold text-text-primary mb-3">Built for creators</h2>
-        <p className="text-text-secondary">Everything you need to work with transcripts efficiently.</p>
+        <h2 className="text-3xl font-bold text-text-primary mb-3">Для создателей контента</h2>
+        <p className="text-text-secondary">Всё необходимое для эффективной работы с транскрипциями.</p>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

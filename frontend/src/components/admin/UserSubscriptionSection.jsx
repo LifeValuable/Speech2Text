@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 
-const PLANS = ['FREE', 'PRO', 'TEAM'];
+const PLANS = ['FREE', 'BASIC', 'REPORTER', 'EDITORIAL', 'BUREAU'];
 
 const Field = ({ label, value }) => (
   <div>
@@ -11,7 +11,7 @@ const Field = ({ label, value }) => (
 
 const fmtDate = (iso) => {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString('en-US', {
+  return new Date(iso).toLocaleString('ru-RU', {
     year: 'numeric', month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -25,7 +25,7 @@ const UserSubscriptionSection = ({ user, busy, onPlanChange }) => (
     className="bg-bg-secondary rounded-xl border border-border-secondary p-6"
   >
     <div className="flex items-center justify-between mb-4">
-      <h2 className="text-sm font-semibold text-text-primary">Subscription</h2>
+      <h2 className="text-sm font-semibold text-text-primary">Подписка</h2>
       <select
         value={user.plan}
         disabled={busy}
@@ -36,10 +36,9 @@ const UserSubscriptionSection = ({ user, busy, onPlanChange }) => (
       </select>
     </div>
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-      <Field label="Plan"       value={user.plan} />
-      <Field label="Status"     value={user.subscriptionStatus} />
-      <Field label="Period End" value={user.currentPeriodEnd ? fmtDate(user.currentPeriodEnd) : 'N/A'} />
-      <Field label="MRR (stub)" value={user.plan === 'PRO' ? '$9/mo' : '$0'} />
+      <Field label="Тариф"          value={user.plan} />
+      <Field label="Статус"         value={user.subscriptionStatus} />
+      <Field label="Конец периода"  value={user.currentPeriodEnd ? fmtDate(user.currentPeriodEnd) : 'Н/Д'} />
     </div>
   </motion.div>
 );

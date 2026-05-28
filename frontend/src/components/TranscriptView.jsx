@@ -77,6 +77,8 @@ const TranscriptView = ({
     <div
       ref={containerRef}
       data-tour="transcript"
+      translate="no"
+      spellCheck={false}
       className="bg-bg-secondary rounded-2xl p-6 border border-border-secondary shadow-sm max-h-[65vh] overflow-y-auto font-sans leading-7 text-base select-none"
     >
       {paragraphs.map((para, pi) => (

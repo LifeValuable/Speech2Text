@@ -23,13 +23,13 @@ import GlossaryTab from '../components/settings/GlossaryTab';
 import SessionsTab from '../components/settings/SessionsTab';
 
 const TABS = [
-  { id: 'profile', label: 'Profile', icon: User },
-  { id: 'security', label: 'Security', icon: Shield },
-  { id: 'sessions', label: 'Sessions', icon: Laptop },
-  { id: 'subscription', label: 'Subscription', icon: CreditCard },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'glossary', label: 'Glossary', icon: BookOpen },
-  { id: 'danger', label: 'Danger Zone', icon: AlertTriangle },
+  { id: 'profile', label: 'Профиль', icon: User },
+  { id: 'security', label: 'Безопасность', icon: Shield },
+  { id: 'sessions', label: 'Сессии', icon: Laptop },
+  { id: 'subscription', label: 'Подписка', icon: CreditCard },
+  { id: 'notifications', label: 'Уведомления', icon: Bell },
+  { id: 'glossary', label: 'Глоссарий', icon: BookOpen },
+  { id: 'danger', label: 'Опасная зона', icon: AlertTriangle },
 ];
 
 const Settings = () => {
@@ -74,9 +74,9 @@ const Settings = () => {
     try {
       await updateProfile(name);
       await refreshProfile();
-      addToast('Profile updated', 'success');
+      addToast('Профиль обновлён', 'success');
     } catch {
-      addToast('Failed to update profile', 'error');
+      addToast('Не удалось обновить профиль', 'error');
     } finally {
       setSavingProfile(false);
     }
@@ -85,24 +85,24 @@ const Settings = () => {
   const handleRequestEmailChange = async (newEmail) => {
     try {
       await requestEmailChange(newEmail);
-      addToast('Verification link sent to ' + newEmail, 'success');
+      addToast('Ссылка подтверждения отправлена на ' + newEmail, 'success');
     } catch (err) {
-      addToast(err.response?.data?.error || 'Failed to send verification', 'error');
+      addToast(err.response?.data?.error || 'Не удалось отправить ссылку', 'error');
       throw err;
     }
   };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    if (newPassword.length < 8) { addToast('New password must be at least 8 characters', 'error'); return; }
-    if (newPassword !== confirmPassword) { addToast('Passwords do not match', 'error'); return; }
+    if (newPassword.length < 8) { addToast('Новый пароль должен содержать не менее 8 символов', 'error'); return; }
+    if (newPassword !== confirmPassword) { addToast('Пароли не совпадают', 'error'); return; }
     setChangingPassword(true);
     try {
       await changePassword(currentPassword, newPassword);
-      addToast('Password changed', 'success');
+      addToast('Пароль изменён', 'success');
       setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
     } catch (err) {
-      addToast(err.response?.data?.error || 'Failed to change password', 'error');
+      addToast(err.response?.data?.error || 'Не удалось изменить пароль', 'error');
     } finally {
       setChangingPassword(false);
     }
@@ -112,11 +112,11 @@ const Settings = () => {
     setSigningOutAll(true);
     try {
       await logoutAll();
-      addToast('Signed out from all devices', 'success');
+      addToast('Выход выполнен на всех устройствах', 'success');
       logout();
       navigate('/login');
     } catch {
-      addToast('Failed to sign out all devices', 'error');
+      addToast('Не удалось завершить сессии', 'error');
       setSigningOutAll(false);
     }
   };
@@ -126,9 +126,9 @@ const Settings = () => {
     try {
       const res = await createCheckout('PRO');
       if (res.data.redirectUrl) window.location.href = res.data.redirectUrl;
-      else addToast('Checkout started', 'success');
+      else addToast('Оплата начата', 'success');
     } catch {
-      addToast('Failed to start checkout', 'error');
+      addToast('Не удалось начать оплату', 'error');
     } finally {
       setUpgrading(false);
     }
@@ -139,14 +139,14 @@ const Settings = () => {
   };
 
   const handleDeleteAccount = async () => {
-    if (confirmText !== 'DELETE') return;
+    if (confirmText !== profile?.email) return;
     setDeleting(true);
     try {
       await deleteAccount();
       logout();
       navigate('/account-deleted');
     } catch {
-      addToast('Failed to delete account', 'error');
+      addToast('Не удалось удалить аккаунт', 'error');
       setDeleting(false);
     }
   };
@@ -157,9 +157,9 @@ const Settings = () => {
     try {
       await updateNotificationPreferences(newVal);
       setEmailNotifications(newVal);
-      addToast(newVal ? 'Email notifications enabled' : 'Email notifications disabled', 'success');
+      addToast(newVal ? 'Email-уведомления включены' : 'Email-уведомления отключены', 'success');
     } catch {
-      addToast('Failed to update preferences', 'error');
+      addToast('Не удалось обновить настройки', 'error');
     } finally {
       setTogglingNotifications(false);
     }
@@ -175,9 +175,9 @@ const Settings = () => {
       a.download = 'my-transcriberpro-data.json';
       a.click();
       URL.revokeObjectURL(url);
-      addToast('Data exported', 'success');
+      addToast('Данные экспортированы', 'success');
     } catch {
-      addToast('Failed to export data', 'error');
+      addToast('Не удалось экспортировать данные', 'error');
     } finally {
       setExportingData(false);
     }
@@ -189,13 +189,13 @@ const Settings = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>Settings — Transcriber Pro</title>
-        <meta name="description" content="Manage your Transcriber Pro account, security and subscription." />
+        <title>Настройки — Transcriber Pro</title>
+        <meta name="description" content="Управляйте аккаунтом, безопасностью и подпиской Transcriber Pro." />
       </Helmet>
       <Nav />
 
       <div className="flex-1 max-w-4xl mx-auto w-full px-4 py-8">
-        <h1 className="text-2xl font-bold text-text-primary mb-6">Settings</h1>
+        <h1 className="text-2xl font-bold text-text-primary mb-6">Настройки</h1>
 
         <div className="flex flex-col md:flex-row gap-6">
           <nav className="md:w-52 shrink-0 flex md:flex-col gap-1 overflow-x-auto">
@@ -255,7 +255,7 @@ const Settings = () => {
             {tab === 'sessions' && <SessionsTab />}
             {tab === 'glossary' && <GlossaryTab />}
             {tab === 'danger' && (
-              <DangerTab confirmText={confirmText} setConfirmText={setConfirmText} onDelete={handleDeleteAccount} deleting={deleting} />
+              <DangerTab confirmText={confirmText} setConfirmText={setConfirmText} onDelete={handleDeleteAccount} deleting={deleting} email={profile?.email ?? ''} />
             )}
           </motion.div>
         </div>

@@ -30,7 +30,6 @@ const Nav = ({ onUpload }) => {
       }`}
     >
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        {/* Logo */}
         <Link
           to="/"
           className="flex items-center gap-2.5 font-bold text-lg text-text-primary hover:opacity-80 transition-opacity"
@@ -45,27 +44,26 @@ const Nav = ({ onUpload }) => {
           Transcriber Pro
         </Link>
 
-        {/* Right side */}
         <div className="flex items-center gap-1">
           <Link
             to="/pricing"
             className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors"
           >
-            Pricing
+            Тарифы
           </Link>
 
           <Link
             to="/help"
             className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors"
           >
-            Help
+            Помощь
           </Link>
 
           {isAuthenticated ? (
             <>
               {onUpload ? (
                 <Button size="sm" icon={Plus} onClick={onUpload} className="ml-2">
-                  Upload
+                  Загрузить
                 </Button>
               ) : (
                 <Link
@@ -73,7 +71,7 @@ const Nav = ({ onUpload }) => {
                   className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors flex items-center gap-1.5"
                 >
                   <LayoutDashboard size={15} />
-                  My files
+                  Мои файлы
                 </Link>
               )}
               {isAdmin && (
@@ -82,7 +80,7 @@ const Nav = ({ onUpload }) => {
                   className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors flex items-center gap-1.5"
                 >
                   <ShieldCheck size={15} />
-                  Admin
+                  Админ
                 </Link>
               )}
               <Link
@@ -90,15 +88,15 @@ const Nav = ({ onUpload }) => {
                 className="px-3 py-2 text-sm text-text-secondary hover:text-text-primary font-medium rounded-lg hover:bg-bg-tertiary transition-colors flex items-center gap-1.5"
               >
                 <Settings size={15} />
-                Settings
+                Настройки
               </Link>
               <button
                 onClick={handleLogout}
                 className="px-3 py-2 text-sm text-text-tertiary hover:text-text-secondary rounded-lg hover:bg-bg-tertiary transition-colors flex items-center gap-1.5"
-                aria-label="Sign out"
+                aria-label="Выйти"
               >
                 <LogOut size={15} />
-                Sign out
+                Выйти
               </button>
             </>
           ) : (
@@ -106,13 +104,13 @@ const Nav = ({ onUpload }) => {
               to="/login"
               className="px-3 py-2 text-sm font-semibold text-accent hover:text-accent-hover transition-colors rounded-lg hover:bg-accent-soft"
             >
-              Sign in
+              Войти
             </Link>
           )}
 
           <button
             onClick={toggleTheme}
-            aria-label="Toggle theme"
+            aria-label="Переключить тему"
             className="ml-1 w-9 h-9 flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}

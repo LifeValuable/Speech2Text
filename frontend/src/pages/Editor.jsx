@@ -31,13 +31,13 @@ const ShareModal = ({ shareToken, onClose }) => {
         className="bg-bg-secondary rounded-2xl border border-border-secondary p-6 w-full max-w-md shadow-xl"
       >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-semibold text-text-primary">Share transcript</h3>
+          <h3 className="text-base font-semibold text-text-primary">Поделиться транскрипцией</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-bg-tertiary text-text-tertiary">
             <X size={16} />
           </button>
         </div>
         <p className="text-sm text-text-secondary mb-4">
-          Anyone with this link can view the transcript (read-only, no login required).
+          По этой ссылке любой может просмотреть транскрипцию (только чтение, без авторизации).
         </p>
         <div className="flex items-center gap-2">
           <input
@@ -50,7 +50,7 @@ const ShareModal = ({ shareToken, onClose }) => {
             className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-accent text-white hover:bg-accent-hover transition-colors shrink-0"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
-            {copied ? 'Copied!' : 'Copy'}
+            {copied ? 'Скопировано!' : 'Копировать'}
           </button>
         </div>
       </motion.div>
@@ -95,11 +95,11 @@ const Editor = () => {
           clearInterval(interval);
           setNeedsAuth(true);
         } else if (s === 'failed') {
-          setError('Transcription failed. Please try again.');
+          setError('Транскрипция не удалась. Попробуйте ещё раз.');
           clearInterval(interval);
         }
       } catch {
-        setError('Network error. Please refresh the page.');
+        setError('Ошибка сети. Пожалуйста, обновите страницу.');
         clearInterval(interval);
       }
     }, 2000);
@@ -111,7 +111,7 @@ const Editor = () => {
       setNeedsAuth(false);
       getTranscript(taskId)
         .then((res) => setData(res.data))
-        .catch(() => setError('Failed to load transcript.'));
+        .catch(() => setError('Не удалось загрузить транскрипцию.'));
     }
   }, [isAuthenticated, needsAuth, taskId]);
 
@@ -145,7 +145,7 @@ const Editor = () => {
       setShareToken(res.data.shareToken);
       setShowShareModal(true);
     } catch {
-      addToast('Failed to create share link', 'error');
+      addToast('Не удалось создать ссылку для публикации', 'error');
     } finally {
       setSharing(false);
     }
@@ -167,8 +167,8 @@ const Editor = () => {
           >
             <Mic size={36} className="text-accent" />
           </motion.div>
-          <h2 className="text-2xl font-bold text-text-primary mb-2">Transcribing your audio</h2>
-          <p className="text-text-secondary mb-8 text-sm">This may take a few minutes depending on the file size.</p>
+          <h2 className="text-2xl font-bold text-text-primary mb-2">Транскрибируем аудио</h2>
+          <p className="text-text-secondary mb-8 text-sm">Это может занять несколько минут в зависимости от размера файла.</p>
           <div className="h-1.5 bg-bg-tertiary rounded-full overflow-hidden mb-3">
             <motion.div
               className="h-full bg-accent rounded-full"
@@ -195,12 +195,12 @@ const Editor = () => {
         >
           <div className="text-5xl mb-4">{isReady ? '✅' : '📁'}</div>
           <h2 className="text-xl font-bold text-text-primary mb-2">
-            {isReady ? 'Transcript ready!' : 'File received!'}
+            {isReady ? 'Транскрипция готова!' : 'Файл получен!'}
           </h2>
           <p className="text-sm text-text-secondary mb-6">
             {isReady
-              ? 'Sign in or create a free account to view and download your transcript.'
-              : 'Sign in or create a free account to start transcription.'}
+              ? 'Войдите или создайте бесплатный аккаунт, чтобы просмотреть и скачать транскрипцию.'
+              : 'Войдите или создайте бесплатный аккаунт, чтобы начать транскрипцию.'}
           </p>
           <Link
             to="/login"
@@ -208,7 +208,7 @@ const Editor = () => {
             className="block w-full mb-3"
           >
             <Button className="w-full" icon={LogIn}>
-              {isReady ? 'Sign in to view' : 'Sign in to transcribe'}
+              {isReady ? 'Войти и просмотреть' : 'Войти и транскрибировать'}
             </Button>
           </Link>
           <Link
@@ -216,7 +216,7 @@ const Editor = () => {
             className="block w-full"
           >
             <Button variant="secondary" className="w-full">
-              Create free account
+              Создать бесплатный аккаунт
             </Button>
           </Link>
         </motion.div>
@@ -230,10 +230,10 @@ const Editor = () => {
       <div className="min-h-screen bg-bg-primary flex items-center justify-center px-4">
         <div className="text-center">
           <div className="text-5xl mb-4">❌</div>
-          <h2 className="text-xl font-bold text-text-primary mb-2">Something went wrong</h2>
+          <h2 className="text-xl font-bold text-text-primary mb-2">Что-то пошло не так</h2>
           <p className="text-text-secondary mb-6 text-sm">{error}</p>
           <Link to="/">
-            <Button variant="danger">Try again</Button>
+            <Button variant="danger">Попробовать снова</Button>
           </Link>
         </div>
       </div>
@@ -252,27 +252,27 @@ const Editor = () => {
             className="flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors text-sm font-medium shrink-0"
           >
             <ArrowLeft size={18} />
-            Back
+            Назад
           </Link>
-          <h1 className="text-sm font-bold text-text-primary truncate">Transcript Editor</h1>
+          <h1 className="text-sm font-bold text-text-primary truncate">Редактор транскрипции</h1>
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs text-text-tertiary hidden sm:block">
-              Space to play/pause · Click word to seek
+              Пробел — play/pause · Клик по слову — перейти к моменту
             </span>
             {isAuthenticated && (
               <button
                 onClick={handleShare}
                 disabled={sharing}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border-primary text-text-secondary hover:text-text-primary hover:border-border-secondary transition-colors"
-                title="Share transcript"
+                title="Поделиться транскрипцией"
               >
                 <Share2 size={13} />
-                {sharing ? 'Sharing...' : 'Share'}
+                {sharing ? 'Публикация...' : 'Поделиться'}
               </button>
             )}
             <button
               onClick={toggleTheme}
-              aria-label="Toggle theme"
+              aria-label="Переключить тему"
               className="w-8 h-8 flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
             >
               {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}

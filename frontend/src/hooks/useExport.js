@@ -30,7 +30,7 @@ const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft, quotes 
     const paragraphs = resolvedParagraphs;
     if (format === 'pdf') {
       exportPdf(paragraphs, 'transcript');
-      addToast('PDF opened for printing', 'success');
+      addToast('PDF открыт для печати', 'success');
       clearDraft();
       maybeShowEmailModal();
       return;
@@ -39,11 +39,11 @@ const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft, quotes 
       try {
         const blob = await exportDocx(paragraphs, quotes);
         downloadBlob(blob, 'transcript.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-        addToast('Exported as DOCX', 'success');
+        addToast('Экспортировано как DOCX', 'success');
         clearDraft();
         maybeShowEmailModal();
       } catch {
-        addToast('DOCX export failed', 'error');
+        addToast('Ошибка экспорта DOCX', 'error');
       }
       return;
     }
@@ -56,7 +56,7 @@ const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft, quotes 
     const f = formats[format];
     if (!f) return;
     downloadBlob(f.fn(), `transcript.${f.ext}`, f.mime);
-    addToast(`Exported as ${format.toUpperCase()}`, 'success');
+    addToast(`Экспортировано как ${format.toUpperCase()}`, 'success');
     clearDraft();
     maybeShowEmailModal();
   }, [resolvedParagraphs, speakerNames, quotes, addToast, clearDraft, maybeShowEmailModal]);
@@ -65,7 +65,7 @@ const useExport = (resolvedParagraphs, speakerNames, taskId, clearDraft, quotes 
     if (!email) return;
     setShowEmailModal(false);
     setEmail('');
-    addToast("You're on the list! 🎉", 'success');
+    addToast('Вы в списке! 🎉', 'success');
   }, [email, addToast]);
 
   return { showEmailModal, setShowEmailModal, email, setEmail, handleExport, handleEmailSubmit };

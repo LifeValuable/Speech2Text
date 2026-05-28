@@ -10,39 +10,39 @@ const SecurityTab = ({
 }) => (
   <div className="space-y-8 max-w-md">
     <form onSubmit={onChangePassword} className="space-y-4">
-      <h2 className="text-lg font-semibold text-text-primary">Change password</h2>
+      <h2 className="text-lg font-semibold text-text-primary">Изменить пароль</h2>
       <Input
-        label="Current password"
+        label="Текущий пароль"
         type="password"
         value={currentPassword}
         onChange={(e) => setCurrentPassword(e.target.value)}
         required
       />
       <Input
-        label="New password"
+        label="Новый пароль"
         type="password"
         value={newPassword}
         onChange={(e) => setNewPassword(e.target.value)}
         required
-        placeholder="Min. 8 characters"
+        placeholder="Не менее 8 символов"
       />
       <Input
-        label="Confirm new password"
+        label="Подтвердите новый пароль"
         type="password"
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
         required
       />
-      <Button type="submit" loading={changingPassword}>Update password</Button>
+      <Button type="submit" loading={changingPassword}>Обновить пароль</Button>
     </form>
 
     <div className="pt-6 border-t border-border-secondary">
-      <h3 className="text-sm font-semibold text-text-primary mb-1">Sessions</h3>
+      <h3 className="text-sm font-semibold text-text-primary mb-1">Сессии</h3>
       <p className="text-sm text-text-secondary mb-3">
-        Sign out from all devices. You'll need to sign in again.
+        Выйти со всех устройств. После этого потребуется повторный вход.
       </p>
       <Button variant="secondary" loading={signingOutAll} onClick={onSignOutAll}>
-        Sign out all devices
+        Выйти со всех устройств
       </Button>
     </div>
   </div>

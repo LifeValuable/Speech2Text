@@ -24,15 +24,11 @@ const useDraft = (taskId, transcriptData) => {
 
   useEffect(() => {
     const loadHistory = async () => {
-      console.log('[useDraft] Loading server history for task:', taskId);
       try {
         const res = await getTranscriptHistory(taskId);
         const historyMeta = res.data.history || [];
-        console.log('[useDraft] Server history meta:', historyMeta.length, 'versions');
-        console.log('[useDraft] Server history meta FULL:', JSON.stringify(historyMeta));
 
         if (historyMeta.length === 0) {
-          console.log('[useDraft] No server history, setting empty array');
           setFullHistory([]);
           return;
         }
@@ -42,9 +38,7 @@ const useDraft = (taskId, transcriptData) => {
             try {
               const versionRes = await getTranscriptVersion(taskId, item.versionIndex);
               const data = versionRes.data;
-              console.log('[useDraft] Loaded version', item.versionIndex, 'keys:', Object.keys(data || {}));
 
-              // Конвертируем speakers массив в speakerNames объект
               const speakerNames = {};
               if (data.speakers) {
                 data.speakers.forEach(s => { speakerNames[s] = s; });
@@ -53,28 +47,23 @@ const useDraft = (taskId, transcriptData) => {
               return {
                 state: {
                   paragraphs: data.paragraphs || [],
-                  speakerNames: speakerNames,
+                  speakerNames,
                 },
                 name: item.actionName || 'Save',
                 timestamp: new Date(item.createdAt).getTime(),
               };
-            } catch (err) {
-              console.error('[useDraft] Failed to load version', item.versionIndex, err);
+            } catch {
               return null;
             }
           })
         );
 
-        const valid = versions.filter(Boolean);
-        console.log('[useDraft] Loaded', valid.length, 'valid versions from server');
-        setFullHistory(valid);
-      } catch (err) {
-        console.error('[useDraft] Failed to load server history:', err);
+        setFullHistory(versions.filter(Boolean));
+      } catch {
         setFullHistory([]);
       }
     };
 
-    console.log('[useDraft] useEffect triggered, taskId:', taskId);
     loadHistory();
   }, [taskId]);
 

@@ -76,10 +76,10 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
         <button
           onClick={tour.start}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-text-tertiary hover:text-text-secondary hover:bg-bg-tertiary transition-colors shrink-0 mt-1"
-          title="Take a guided tour"
+          title="Обучающий тур"
         >
           <MapPin size={13} />
-          Tour
+          Тур
         </button>
       </div>
 
@@ -211,7 +211,7 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
           style={{ left: editor.showSpeakerMenu.x, top: editor.showSpeakerMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="px-3 py-1.5 text-xs text-text-tertiary font-medium">Assign speaker</p>
+          <p className="px-3 py-1.5 text-xs text-text-tertiary font-medium">Назначить спикера</p>
           {speakers.map(s => (
             <button
               key={s}
@@ -224,12 +224,12 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
           <div className="border-t border-border-secondary my-1" />
           <button
             onClick={() => {
-              const name = prompt('New speaker name:');
+              const name = prompt('Имя нового спикера:');
               if (name) editor.handleAssignSpeaker(name);
             }}
             className="w-full text-left px-3 py-1.5 text-sm hover:bg-bg-tertiary transition-colors text-accent"
           >
-            + New speaker
+            + Новый спикер
           </button>
         </div>
       )}
@@ -242,7 +242,7 @@ const TranscriptEditor = ({ transcriptData, audioSrc, onShare, taskCompleted }) 
         findFillers={editor.findFillers}
       />
 
-      <Modal isOpen={editor.showGlossary} onClose={() => editor.setShowGlossary(false)} title="Glossary">
+      <Modal isOpen={editor.showGlossary} onClose={() => editor.setShowGlossary(false)} title="Глоссарий">
         <GlossaryTab />
       </Modal>
 

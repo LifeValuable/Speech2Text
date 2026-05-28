@@ -28,7 +28,7 @@ const SpeakersSidebar = ({ speakers, speakerNames, speakerColorMap, onRenameComm
 
   return (
     <div className="bg-bg-secondary rounded-2xl p-5 border border-border-secondary shadow-sm">
-      <h3 className="font-semibold text-text-primary mb-3 text-sm">Speakers</h3>
+      <h3 className="font-semibold text-text-primary mb-3 text-sm">Спикеры</h3>
       <div className="space-y-2">
         {speakers.map((originalKey) => {
           const palette = SPEAKER_PALETTE[speakerColorMap[originalKey] ?? 0];
@@ -56,7 +56,7 @@ const SpeakersSidebar = ({ speakers, speakerNames, speakerColorMap, onRenameComm
                     }
                   }}
                   className="flex-1 text-sm bg-bg-tertiary border border-border-secondary rounded-lg px-2 py-1.5 text-text-primary focus:outline-none focus:ring-2 focus:ring-accent transition"
-                  aria-label={`Rename speaker ${originalKey}`}
+                  aria-label={`Переименовать спикера ${originalKey}`}
                 />
                 {speakers.length > 1 && (
                   <button
@@ -66,7 +66,7 @@ const SpeakersSidebar = ({ speakers, speakerNames, speakerColorMap, onRenameComm
                         ? 'bg-accent-soft text-accent'
                         : 'opacity-0 group-hover:opacity-100 hover:bg-bg-tertiary text-text-tertiary'
                     }`}
-                    title="Merge into another speaker"
+                    title="Объединить с другим спикером"
                   >
                     <Merge size={13} />
                   </button>
@@ -76,7 +76,7 @@ const SpeakersSidebar = ({ speakers, speakerNames, speakerColorMap, onRenameComm
               {/* Merge target dropdown */}
               {mergeFrom === originalKey && (
                 <div className="ml-5 flex flex-col gap-1 pl-2 border-l-2 border-accent/30">
-                  <p className="text-xs text-text-tertiary">Merge into:</p>
+                  <p className="text-xs text-text-tertiary">Объединить с:</p>
                   {speakers.filter(s => s !== originalKey).map(targetKey => (
                     <button
                       key={targetKey}
@@ -90,7 +90,7 @@ const SpeakersSidebar = ({ speakers, speakerNames, speakerColorMap, onRenameComm
                     onClick={() => setMergeFrom(null)}
                     className="text-xs text-text-tertiary hover:text-text-primary mt-1"
                   >
-                    Cancel
+                    Отмена
                   </button>
                 </div>
               )}

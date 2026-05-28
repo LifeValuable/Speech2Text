@@ -41,8 +41,8 @@ const VerifyEmail = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>Verify email — Transcriber Pro</title>
-        <meta name="description" content="Verify your Transcriber Pro email address." />
+        <title>Подтверждение email — Transcriber Pro</title>
+        <meta name="description" content="Подтвердите адрес электронной почты в Transcriber Pro." />
       </Helmet>
 
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-12">
@@ -63,8 +63,8 @@ const VerifyEmail = () => {
             {status === 'loading' && (
               <>
                 <Loader2 size={32} className="text-accent animate-spin mx-auto mb-4" />
-                <h1 className="text-lg font-bold text-text-primary mb-1">Verifying your email…</h1>
-                <p className="text-sm text-text-secondary">This will only take a moment.</p>
+                <h1 className="text-lg font-bold text-text-primary mb-1">Подтверждаем email…</h1>
+                <p className="text-sm text-text-secondary">Это займёт несколько секунд.</p>
               </>
             )}
 
@@ -73,12 +73,12 @@ const VerifyEmail = () => {
                 <div className="w-14 h-14 rounded-full bg-success-soft flex items-center justify-center mx-auto mb-4">
                   <CheckCircle size={28} className="text-success" />
                 </div>
-                <h1 className="text-lg font-bold text-text-primary mb-2">Email verified</h1>
+                <h1 className="text-lg font-bold text-text-primary mb-2">Email подтверждён</h1>
                 <p className="text-sm text-text-secondary mb-6">
-                  Your account is now active. You can sign in.
+                  Аккаунт активирован. Можете войти.
                 </p>
                 <Link to="/login">
-                  <Button className="w-full">Sign in</Button>
+                  <Button className="w-full">Войти</Button>
                 </Link>
               </>
             )}
@@ -89,17 +89,17 @@ const VerifyEmail = () => {
                   {status === 'error' ? <AlertCircle size={28} className="text-error" /> : <Mail size={28} className="text-accent" />}
                 </div>
                 <h1 className="text-lg font-bold text-text-primary mb-2">
-                  {status === 'error' ? 'Verification failed' : 'Verify your email'}
+                  {status === 'error' ? 'Ошибка подтверждения' : 'Подтвердите email'}
                 </h1>
                 <p className="text-sm text-text-secondary mb-6">
                   {status === 'error'
-                    ? 'This verification link is invalid or has expired. Request a new one below.'
-                    : 'Enter your email to receive a new verification link.'}
+                    ? 'Ссылка недействительна или устарела. Запросите новую ниже.'
+                    : 'Введите email, чтобы получить новую ссылку подтверждения.'}
                 </p>
 
                 {resent ? (
                   <p className="text-sm text-success bg-success-soft rounded-xl px-3 py-2.5">
-                    If your account exists and is not verified, a new link has been sent.
+                    Если аккаунт с таким адресом существует и не подтверждён, ссылка отправлена.
                   </p>
                 ) : (
                   <form onSubmit={handleResend} className="space-y-3 text-left">
@@ -109,17 +109,17 @@ const VerifyEmail = () => {
                       value={resendEmail}
                       onChange={(e) => setResendEmail(e.target.value)}
                       required
-                      placeholder="you@example.com"
+                      placeholder="вы@example.com"
                     />
                     <Button type="submit" loading={resending} className="w-full">
-                      Resend verification email
+                      Отправить ссылку повторно
                     </Button>
                   </form>
                 )}
 
                 <p className="text-center text-sm text-text-tertiary mt-5">
                   <Link to="/login" className="text-accent font-medium hover:underline">
-                    Back to sign in
+                    Вернуться к входу
                   </Link>
                 </p>
               </>

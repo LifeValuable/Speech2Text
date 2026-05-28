@@ -37,9 +37,9 @@ const Login = () => {
       const msg = err.response?.data?.error;
       if (msg === 'Email not verified') {
         setNeedsVerify(true);
-        setError('Please verify your email before signing in. Check your inbox.');
+        setError('Пожалуйста, подтвердите email перед входом. Проверьте вашу почту.');
       } else {
-        setError(msg || 'Invalid email or password.');
+        setError(msg || 'Неверный email или пароль.');
       }
     } finally {
       setLoading(false);
@@ -49,21 +49,19 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>Sign in — Transcriber Pro</title>
-        <meta name="description" content="Sign in to your Transcriber Pro account to manage your transcriptions." />
+        <title>Войти — Transcriber Pro</title>
+        <meta name="description" content="Войдите в аккаунт Transcriber Pro для управления транскрипциями." />
       </Helmet>
-      {/* Theme toggle */}
       <div className="flex justify-end px-6 pt-4">
         <button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label="Переключить тему"
           className="w-9 h-9 flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>
       </div>
 
-      {/* Centered card */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-12">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -71,7 +69,6 @@ const Login = () => {
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="w-full max-w-sm"
         >
-          {/* Logo */}
           <Link to="/" className="flex items-center justify-center gap-2 mb-8 font-bold text-lg text-text-primary hover:opacity-80 transition-opacity">
             <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shadow-sm">
               <span className="text-white text-sm">T</span>
@@ -80,8 +77,8 @@ const Login = () => {
           </Link>
 
           <div className="bg-bg-secondary rounded-2xl border border-border-secondary shadow-lg p-8">
-            <h1 className="text-xl font-bold text-text-primary mb-1">Welcome back</h1>
-            <p className="text-sm text-text-secondary mb-6">Sign in to your account</p>
+            <h1 className="text-xl font-bold text-text-primary mb-1">С возвращением</h1>
+            <p className="text-sm text-text-secondary mb-6">Войдите в свой аккаунт</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input
@@ -91,10 +88,10 @@ const Login = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoFocus
-                placeholder="you@example.com"
+                placeholder="вы@example.com"
               />
               <Input
-                label="Password"
+                label="Пароль"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -117,7 +114,7 @@ const Login = () => {
                         <>
                           {' '}
                           <Link to="/verify-email" className="font-medium underline">
-                            Resend verification
+                            Отправить повторно
                           </Link>
                         </>
                       )}
@@ -127,19 +124,19 @@ const Login = () => {
               </AnimatePresence>
 
               <Button type="submit" loading={loading} className="w-full" size="lg">
-                Sign in
+                Войти
               </Button>
             </form>
 
             <p className="text-center text-sm text-text-tertiary mt-5">
-              No account?{' '}
+              Нет аккаунта?{' '}
               <Link to="/register" className="text-accent font-medium hover:underline">
-                Create one
+                Создать
               </Link>
             </p>
             <p className="text-center text-xs text-text-tertiary mt-2">
               <Link to="/forgot-password" className="hover:text-text-secondary transition-colors">
-                Forgot password?
+                Забыли пароль?
               </Link>
             </p>
           </div>

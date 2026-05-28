@@ -7,9 +7,16 @@ const statusColor = (s) => {
   return 'text-text-tertiary';
 };
 
+const STATUS_LABELS = {
+  COMPLETED: 'Завершено',
+  FAILED: 'Ошибка',
+  PROCESSING: 'Обработка',
+  PENDING_AUTH: 'Ожидание',
+};
+
 const fmtDate = (iso) => {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString('en-US', {
+  return new Date(iso).toLocaleString('ru-RU', {
     year: 'numeric', month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -22,19 +29,19 @@ const UserTasksTable = ({ recentTasks }) => (
     transition={{ delay: 0.16 }}
     className="bg-bg-secondary rounded-xl border border-border-secondary p-6"
   >
-    <h2 className="text-sm font-semibold text-text-primary mb-4">Recent Tasks (last 20)</h2>
+    <h2 className="text-sm font-semibold text-text-primary mb-4">Последние задачи (до 20)</h2>
 
     {(!recentTasks || recentTasks.length === 0) ? (
-      <p className="text-sm text-text-tertiary">No tasks yet.</p>
+      <p className="text-sm text-text-tertiary">Задач ещё нет.</p>
     ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-xs text-text-tertiary border-b border-border-secondary">
-              <th className="text-left py-2 font-medium">File</th>
-              <th className="text-left py-2 font-medium">Status</th>
-              <th className="text-right py-2 font-medium">Duration</th>
-              <th className="text-right py-2 font-medium">Created</th>
+              <th className="text-left py-2 font-medium">Файл</th>
+              <th className="text-left py-2 font-medium">Статус</th>
+              <th className="text-right py-2 font-medium">Длительность</th>
+              <th className="text-right py-2 font-medium">Создано</th>
             </tr>
           </thead>
           <tbody>
@@ -44,13 +51,15 @@ const UserTasksTable = ({ recentTasks }) => (
                   {t.originalFilename || '—'}
                 </td>
                 <td className="py-2">
-                  <span className={`font-medium ${statusColor(t.status)}`}>{t.status}</span>
+                  <span className={`font-medium ${statusColor(t.status)}`}>
+                    {STATUS_LABELS[t.status] ?? t.status}
+                  </span>
                   {t.status === 'PROCESSING' && (
                     <span className="text-text-tertiary ml-1">({t.progress}%)</span>
                   )}
                 </td>
                 <td className="py-2 text-right text-text-tertiary tabular-nums">
-                  {t.duration ? `${Math.round(t.duration / 60)}m` : '—'}
+                  {t.duration ? `${Math.round(t.duration / 60)}м` : '—'}
                 </td>
                 <td className="py-2 text-right text-text-tertiary tabular-nums whitespace-nowrap">
                   {fmtDate(t.createdAt)}

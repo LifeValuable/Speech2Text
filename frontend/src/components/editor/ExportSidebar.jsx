@@ -30,7 +30,7 @@ const ExportSidebar = ({ onExport, onCopyText, quotes = [], onRemoveQuote, onSee
   return (
     <>
       <div data-tour="export" className="bg-bg-secondary rounded-2xl p-5 border border-border-secondary shadow-sm">
-        <h3 className="font-semibold text-text-primary mb-3 text-sm">Export</h3>
+        <h3 className="font-semibold text-text-primary mb-3 text-sm">Экспорт</h3>
         <div className="grid grid-cols-2 gap-2">
           {FORMATS.map(fmt => (
             <motion.button
@@ -38,7 +38,7 @@ const ExportSidebar = ({ onExport, onCopyText, quotes = [], onRemoveQuote, onSee
               whileTap={{ scale: 0.96 }}
               onClick={() => onExport(fmt)}
               className="py-2.5 bg-accent text-white text-sm font-semibold rounded-xl hover:bg-accent-hover transition-colors"
-              aria-label={`Export as ${fmt.toUpperCase()}`}
+              aria-label={`Экспорт в ${fmt.toUpperCase()}`}
             >
               {fmt.toUpperCase()}
             </motion.button>
@@ -52,7 +52,7 @@ const ExportSidebar = ({ onExport, onCopyText, quotes = [], onRemoveQuote, onSee
             className="w-full py-2.5 flex items-center justify-center gap-2 border border-border-primary rounded-xl text-sm font-medium text-text-secondary hover:text-text-primary hover:border-border-secondary transition-colors"
           >
             {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
-            {copied ? 'Copied!' : 'Copy text'}
+            {copied ? 'Скопировано!' : 'Копировать текст'}
           </motion.button>
         </div>
       </div>
@@ -63,15 +63,15 @@ const ExportSidebar = ({ onExport, onCopyText, quotes = [], onRemoveQuote, onSee
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-text-primary text-sm flex items-center gap-1.5">
               <Quote size={14} className="text-accent" />
-              Quotes ({quotes.length})
+              Цитаты ({quotes.length})
             </h3>
             <button
               onClick={handleCopyQuotes}
               className="flex items-center gap-1 text-xs text-text-tertiary hover:text-accent transition-colors"
-              title="Copy all quotes"
+              title="Копировать все цитаты"
             >
               {quotesCopied ? <Check size={12} className="text-success" /> : <ClipboardCopy size={12} />}
-              {quotesCopied ? 'Copied' : 'Copy all'}
+              {quotesCopied ? 'Скопировано' : 'Копировать все'}
             </button>
           </div>
           <div className="space-y-2 max-h-56 overflow-y-auto">
@@ -91,14 +91,14 @@ const ExportSidebar = ({ onExport, onCopyText, quotes = [], onRemoveQuote, onSee
                   <button
                     onClick={() => onSeekToQuote?.(q.startTime)}
                     className="p-1 opacity-0 group-hover:opacity-100 hover:text-accent text-text-tertiary transition-colors"
-                    title="Jump to quote"
+                    title="Перейти к цитате"
                   >
                     <Play size={10} />
                   </button>
                   <button
                     onClick={() => onRemoveQuote?.(q.id)}
                     className="p-1 opacity-0 group-hover:opacity-100 hover:text-error text-text-tertiary transition-colors"
-                    title="Remove quote"
+                    title="Удалить цитату"
                   >
                     <Trash2 size={10} />
                   </button>

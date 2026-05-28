@@ -27,6 +27,9 @@ const InlineWordEdit = ({ initial, onSave, onCancel }) => {
       ref={inputRef}
       type="text"
       defaultValue={initial}
+      spellCheck={false}
+      data-gramm="false"
+      data-gramm_editor="false"
       onBlur={(e) => {
         if (!savedRef.current) {
           savedRef.current = true;

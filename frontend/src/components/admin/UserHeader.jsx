@@ -1,9 +1,9 @@
 import { motion } from 'motion/react';
-import { User, Shield, ShieldCheck, Trash2 } from 'lucide-react';
+import { User, Shield, Trash2 } from 'lucide-react';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 
-const UserHeader = ({ user, busy, onRole, onDelete }) => (
+const UserHeader = ({ user, busy, onDelete }) => (
   <motion.div
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
@@ -18,7 +18,10 @@ const UserHeader = ({ user, busy, onRole, onDelete }) => (
           <h1 className="text-lg font-bold text-text-primary">{user.name || user.email}</h1>
           {user.name && <p className="text-sm text-text-tertiary">{user.email}</p>}
           <div className="flex items-center gap-2 mt-1.5">
-            <Badge variant={user.role === 'ADMIN' ? 'success' : 'default'}>{user.role}</Badge>
+            <Badge variant={user.role === 'ADMIN' ? 'success' : 'default'}>
+              {user.role === 'ADMIN' && <Shield size={10} className="inline mr-1" />}
+              {user.role}
+            </Badge>
             <Badge variant={user.plan === 'PRO' ? 'success' : 'default'}>{user.plan}</Badge>
             <Badge variant={user.emailVerified ? 'success' : 'warning'}>
               {user.emailVerified ? 'Verified' : 'Unverified'}
@@ -28,27 +31,20 @@ const UserHeader = ({ user, busy, onRole, onDelete }) => (
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={user.role === 'ADMIN' ? Shield : ShieldCheck}
-          disabled={busy}
-          onClick={onRole}
-        >
-          {user.role === 'ADMIN' ? 'Demote' : 'Make Admin'}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={Trash2}
-          disabled={busy}
-          onClick={onDelete}
-          className="text-text-tertiary hover:text-error hover:bg-error-soft"
-        >
-          Delete
-        </Button>
-      </div>
+      {user.role !== 'ADMIN' && (
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={Trash2}
+            disabled={busy}
+            onClick={onDelete}
+            className="text-text-tertiary hover:text-error hover:bg-error-soft"
+          >
+            Delete
+          </Button>
+        </div>
+      )}
     </div>
   </motion.div>
 );

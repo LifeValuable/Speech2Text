@@ -1,6 +1,6 @@
 import { googleAuthUrl } from '../api';
 
-const GoogleButton = ({ label = 'Continue with Google' }) => {
+const GoogleButton = ({ label = 'Войти через Google' }) => {
   const handleClick = () => {
     window.location.href = googleAuthUrl;
   };

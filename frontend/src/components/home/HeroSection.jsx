@@ -32,11 +32,11 @@ const HeroSection = () => {
   const validateFile = useCallback((f) => {
     if (!f) return;
     if (!VALID_TYPES.includes(f.type)) {
-      setError('Unsupported format. Please use MP3, WAV, or M4A.');
+      setError('Неподдерживаемый формат. Используйте MP3, WAV или M4A.');
       return;
     }
     if (f.size > 500 * 1024 * 1024) {
-      setError('File is too large. Maximum size is 500 MB.');
+      setError('Файл слишком большой. Максимальный размер — 500 МБ.');
       return;
     }
     setFile(f);
@@ -63,11 +63,11 @@ const HeroSection = () => {
       navigate(`/editor/${response.data.taskId}`);
     } catch (err) {
       const s = err.response?.status;
-      if (s === 413) setError('File is too large. Maximum size is 500 MB.');
-      else if (s === 429) setError('Too many requests. Please try again later.');
-      else if (s === 403) setError('Monthly limit exceeded. Please upgrade your plan.');
-      else if (s === 400) setError('Invalid audio format. Please use MP3, WAV, or M4A.');
-      else setError('Upload failed. Please try again.');
+      if (s === 413) setError('Файл слишком большой. Максимальный размер — 500 МБ.');
+      else if (s === 429) setError('Слишком много запросов. Попробуйте позже.');
+      else if (s === 403) setError('Месячный лимит исчерпан. Перейдите на более высокий тариф.');
+      else if (s === 400) setError('Неверный формат аудио. Используйте MP3, WAV или M4A.');
+      else setError('Ошибка загрузки. Попробуйте ещё раз.');
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -88,12 +88,12 @@ const HeroSection = () => {
         </motion.div>
 
         <motion.h1 {...fadeUp(0.1)} className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-text-primary leading-[1.08] tracking-tight mb-6">
-          Speech to text,{' '}
-          <span className="text-gradient">in minutes</span>
+          Речь в текст{' '}
+          <span className="text-gradient">за минуты</span>
         </motion.h1>
 
         <motion.p {...fadeUp(0.2)} className="text-lg sm:text-xl text-text-secondary max-w-xl mx-auto mb-10 leading-relaxed">
-          Upload your audio and get accurate transcripts with speaker labels, timestamps, and an interactive editor — no signup required.
+          Загрузите аудио и получите точную транскрипцию с метками спикеров, временными метками и интерактивным редактором — без регистрации.
         </motion.p>
 
         <motion.div {...fadeUp(0.3)} className="max-w-2xl mx-auto">
@@ -128,8 +128,8 @@ const HeroSection = () => {
                 >
                   <UploadCloud size={48} className="text-text-tertiary" />
                 </motion.div>
-                <p className="font-semibold text-text-primary text-lg">Drop your audio file here</p>
-                <p className="text-sm text-text-secondary">or click to browse · MP3, WAV, M4A · up to 500 MB</p>
+                <p className="font-semibold text-text-primary text-lg">Перетащите аудиофайл сюда</p>
+                <p className="text-sm text-text-secondary">или нажмите для выбора · MP3, WAV, M4A · до 500 МБ</p>
               </div>
             )}
             <input
@@ -164,7 +164,7 @@ const HeroSection = () => {
                   transition={{ duration: 0.3, ease: 'easeOut' }}
                 />
               </div>
-              <p className="text-xs text-text-tertiary mt-2 text-center">{uploadProgress}% uploaded</p>
+              <p className="text-xs text-text-tertiary mt-2 text-center">{uploadProgress}% загружено</p>
             </div>
           )}
 
@@ -181,22 +181,22 @@ const HeroSection = () => {
                   onChange={(e) => setAgreed(e.target.checked)}
                   className="accent-accent rounded"
                 />
-                I agree to the Terms of Service and Privacy Policy
+                Я принимаю <a href="/offer" className="underline hover:text-accent" onClick={e => e.stopPropagation()}>Оферту</a> и <a href="/privacy" className="underline hover:text-accent" onClick={e => e.stopPropagation()}>Политику конфиденциальности</a>
               </label>
               <Button onClick={handleUpload} disabled={!agreed} size="lg" className="w-full">
                 <Mic size={18} />
-                Transcribe my audio
+                Транскрибировать
               </Button>
             </motion.div>
           )}
         </motion.div>
 
         <motion.div {...fadeUp(0.5)} className="mt-10 flex items-center justify-center gap-6 text-xs text-text-tertiary">
-          <span className="flex items-center gap-1.5"><Shield size={14} /> Auto-deleted after 24h</span>
+          <span className="flex items-center gap-1.5"><Shield size={14} /> Удаление через 24 ч</span>
           <span className="w-1 h-1 rounded-full bg-border-primary" />
-          <span className="flex items-center gap-1.5"><Check size={14} /> No AI training</span>
+          <span className="flex items-center gap-1.5"><Check size={14} /> Без обучения ИИ</span>
           <span className="w-1 h-1 rounded-full bg-border-primary" />
-          <span className="flex items-center gap-1.5"><Check size={14} /> GDPR compliant</span>
+          <span className="flex items-center gap-1.5"><Check size={14} /> ФЗ-152</span>
         </motion.div>
       </div>
     </section>

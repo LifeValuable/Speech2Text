@@ -5,7 +5,7 @@ import { useToast } from '../Toast';
 
 const formatDate = (iso) => {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString('ru-RU', {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
@@ -30,7 +30,7 @@ const SessionsTab = ({ onSignedOutAll }) => {
     setLoading(true);
     getSessions()
       .then((res) => setSessions(res.data ?? []))
-      .catch(() => addToast('Failed to load sessions', 'error'))
+      .catch(() => addToast('Не удалось загрузить сессии', 'error'))
       .finally(() => setLoading(false));
   };
 
@@ -41,24 +41,24 @@ const SessionsTab = ({ onSignedOutAll }) => {
     try {
       await revokeSession(sessionId);
       setSessions((prev) => prev.filter((s) => s.id !== sessionId));
-      addToast('Session revoked', 'success');
+      addToast('Сессия завершена', 'success');
     } catch {
-      addToast('Failed to revoke session', 'error');
+      addToast('Не удалось завершить сессию', 'error');
     } finally {
       setRevoking(null);
     }
   };
 
   const handleRevokeAll = async () => {
-    if (!window.confirm('Sign out all other devices? Your current session will remain active.')) return;
+    if (!window.confirm('Завершить все остальные сессии? Текущая сессия останется активной.')) return;
     setRevokingAll(true);
     try {
       await revokeAllSessions();
-      addToast('All other sessions signed out', 'success');
+      addToast('Все остальные сессии завершены', 'success');
       onSignedOutAll?.();
       load();
     } catch {
-      addToast('Failed to sign out all sessions', 'error');
+      addToast('Не удалось завершить сессии', 'error');
     } finally {
       setRevokingAll(false);
     }
@@ -76,8 +76,8 @@ const SessionsTab = ({ onSignedOutAll }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-text-primary">Active Sessions</h2>
-          <p className="text-xs text-text-tertiary mt-0.5">Devices and browsers currently signed in to your account.</p>
+          <h2 className="text-base font-semibold text-text-primary">Активные сессии</h2>
+          <p className="text-xs text-text-tertiary mt-0.5">Устройства и браузеры, на которых выполнен вход.</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -93,13 +93,13 @@ const SessionsTab = ({ onSignedOutAll }) => {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-error/40 text-error hover:bg-error/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {revokingAll ? <Loader2 size={12} className="animate-spin" /> : <LogOut size={12} />}
-            Sign out all others
+            Завершить остальные
           </button>
         </div>
       </div>
 
       {sessions.length === 0 ? (
-        <p className="text-sm text-text-tertiary text-center py-8">No active sessions found.</p>
+        <p className="text-sm text-text-tertiary text-center py-8">Активных сессий не найдено.</p>
       ) : (
         <div className="space-y-2">
           {sessions.map((s) => (
@@ -116,11 +116,11 @@ const SessionsTab = ({ onSignedOutAll }) => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-medium text-text-primary truncate">
-                    {s.deviceName || s.userAgent?.split('(')[0]?.trim() || 'Unknown device'}
+                    {s.deviceName || s.userAgent?.split('(')[0]?.trim() || 'Неизвестное устройство'}
                   </span>
                   {s.current && (
                     <span className="px-1.5 py-0.5 text-xs font-medium bg-accent text-white rounded-full">
-                      Current
+                      Текущая
                     </span>
                   )}
                 </div>
@@ -132,7 +132,7 @@ const SessionsTab = ({ onSignedOutAll }) => {
                     </span>
                   )}
                   <span className="text-xs text-text-tertiary">
-                    Last active: {formatDate(s.lastActiveAt || s.createdAt)}
+                    Активна: {formatDate(s.lastActiveAt || s.createdAt)}
                   </span>
                 </div>
               </div>
@@ -142,10 +142,10 @@ const SessionsTab = ({ onSignedOutAll }) => {
                   onClick={() => handleRevoke(s.id)}
                   disabled={revoking === s.id}
                   className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-text-tertiary hover:text-error hover:bg-error/10 disabled:opacity-40 transition-colors"
-                  title="Sign out this device"
+                  title="Завершить сессию"
                 >
                   {revoking === s.id ? <Loader2 size={12} className="animate-spin" /> : <LogOut size={12} />}
-                  Sign out
+                  Завершить
                 </button>
               )}
             </div>

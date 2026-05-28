@@ -16,7 +16,7 @@ const ShortcutsTable = () => {
     <div className="space-y-4">
       <input
         type="text"
-        placeholder="Filter shortcuts…"
+        placeholder="Фильтр горячих клавиш…"
         value={filter}
         onChange={e => setFilter(e.target.value)}
         className="w-full max-w-xs px-3 py-2 rounded-lg bg-bg-tertiary border border-border-primary text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-accent/30"

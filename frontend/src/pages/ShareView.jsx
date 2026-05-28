@@ -38,7 +38,7 @@ const ShareView = () => {
   useEffect(() => {
     getSharedTask(shareToken)
       .then((res) => setData(res.data))
-      .catch(() => setError('This shared transcript is not available or the link has expired.'))
+      .catch(() => setError('Эта транскрипция недоступна или ссылка устарела.'))
       .finally(() => setLoading(false));
   }, [shareToken]);
 
@@ -102,7 +102,7 @@ const ShareView = () => {
       <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center gap-4 px-4">
         <AlertCircle size={40} className="text-error" />
         <p className="text-text-secondary text-center max-w-sm">{error}</p>
-        <Link to="/" className="text-accent hover:underline text-sm">← Back to Transcriber Pro</Link>
+        <Link to="/" className="text-accent hover:underline text-sm">← На главную</Link>
       </div>
     );
   }
@@ -124,7 +124,7 @@ const ShareView = () => {
             </div>
             Transcriber Pro
           </Link>
-          <span className="text-xs text-text-tertiary">Read-only shared transcript</span>
+          <span className="text-xs text-text-tertiary">Только для просмотра</span>
         </div>
       </header>
 
@@ -138,7 +138,7 @@ const ShareView = () => {
               <h1 className="text-xl font-bold text-text-primary truncate">{filename}</h1>
               {data?.duration && (
                 <p className="text-xs text-text-tertiary mt-0.5">
-                  {Math.floor(data.duration / 60)}m {Math.round(data.duration % 60)}s
+                  {Math.floor(data.duration / 60)}м {Math.round(data.duration % 60)}с
                 </p>
               )}
             </div>
@@ -148,13 +148,13 @@ const ShareView = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-bg-secondary border border-border-secondary text-text-secondary hover:text-text-primary hover:border-border-primary transition-colors shrink-0"
           >
             {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
-            {copied ? 'Copied!' : 'Copy text'}
+            {copied ? 'Скопировано!' : 'Копировать текст'}
           </button>
         </div>
 
         <div className="bg-bg-secondary rounded-xl border border-border-secondary p-6 space-y-5">
           {paragraphs.length === 0 ? (
-            <p className="text-sm text-text-tertiary text-center py-8">No transcript content available.</p>
+            <p className="text-sm text-text-tertiary text-center py-8">Нет доступного содержимого транскрипции.</p>
           ) : (
             paragraphs.map((p, i) => (
               <div key={i} className="space-y-1">
@@ -177,9 +177,8 @@ const ShareView = () => {
         </div>
 
         <p className="text-xs text-text-tertiary text-center mt-6">
-          Shared via{' '}
+          Опубликовано через{' '}
           <Link to="/" className="text-accent hover:underline">Transcriber Pro</Link>
-          {' '}— AI-powered speech-to-text
         </p>
       </div>
     </div>

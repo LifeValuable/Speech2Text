@@ -19,14 +19,14 @@ const AdminConfig = () => {
         setFreeLimit(String(res.data.freeMonthlyLimit));
         setRegistrationEnabled(res.data.registrationEnabled);
       })
-      .catch(() => addToast('Failed to load config', 'error'))
+      .catch(() => addToast('Не удалось загрузить конфигурацию', 'error'))
       .finally(() => setLoading(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSave = async () => {
     const limit = parseInt(freeLimit, 10);
     if (isNaN(limit) || limit < 1) {
-      addToast('Free monthly limit must be a positive number', 'error');
+      addToast('Лимит должен быть положительным числом', 'error');
       return;
     }
     setSaving(true);
@@ -36,9 +36,9 @@ const AdminConfig = () => {
         registrationEnabled,
       });
       setConfig(res.data);
-      addToast('Configuration saved', 'success');
+      addToast('Конфигурация сохранена', 'success');
     } catch {
-      addToast('Failed to save config', 'error');
+      addToast('Не удалось сохранить конфигурацию', 'error');
     } finally {
       setSaving(false);
     }
@@ -54,15 +54,15 @@ const AdminConfig = () => {
 
   return (
     <div className="max-w-lg">
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Configuration</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Конфигурация</h1>
 
       <div className="bg-bg-secondary rounded-xl border border-border-secondary p-6 space-y-6">
         <div className="space-y-2">
           <label className="block text-sm font-medium text-text-primary">
-            Free plan monthly limit
+            Месячный лимит для FREE
           </label>
           <p className="text-xs text-text-tertiary">
-            Maximum number of transcriptions per month for FREE users. Takes effect immediately.
+            Максимальное количество минут в месяц для пользователей FREE. Вступает в силу немедленно.
           </p>
           <input
             type="number"
@@ -75,10 +75,10 @@ const AdminConfig = () => {
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-text-primary">
-            User registration
+            Регистрация пользователей
           </label>
           <p className="text-xs text-text-tertiary">
-            When disabled, new users cannot sign up. Existing accounts are not affected.
+            При отключении новые пользователи не смогут зарегистрироваться. Существующие аккаунты не затрагиваются.
           </p>
           <div className="flex items-center gap-3">
             <button
@@ -94,22 +94,22 @@ const AdminConfig = () => {
               />
             </button>
             <span className="text-sm text-text-secondary">
-              {registrationEnabled ? 'Registration open' : 'Registration closed'}
+              {registrationEnabled ? 'Регистрация открыта' : 'Регистрация закрыта'}
             </span>
           </div>
         </div>
 
         <div className="pt-2">
           <Button icon={Save} onClick={handleSave} loading={saving}>
-            Save configuration
+            Сохранить конфигурацию
           </Button>
         </div>
       </div>
 
       {config && (
         <p className="text-xs text-text-tertiary mt-4">
-          Note: Configuration is stored in memory and resets on server restart.
-          For persistent config, update application.properties.
+          Конфигурация хранится в памяти и сбрасывается при перезапуске сервера.
+          Для постоянного хранения обновите application.properties.
         </p>
       )}
     </div>

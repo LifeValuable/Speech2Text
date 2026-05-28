@@ -24,7 +24,7 @@ const ForgotPassword = () => {
       await forgotPassword(email);
       setDone(true);
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError('Что-то пошло не так. Попробуйте ещё раз.');
     } finally {
       setLoading(false);
     }
@@ -33,14 +33,14 @@ const ForgotPassword = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>Forgot password — Transcriber Pro</title>
-        <meta name="description" content="Reset your Transcriber Pro account password." />
+        <title>Забыли пароль — Transcriber Pro</title>
+        <meta name="description" content="Восстановите доступ к аккаунту Transcriber Pro." />
       </Helmet>
 
       <div className="flex justify-end px-6 pt-4">
         <button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label="Переключить тему"
           className="w-9 h-9 flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -67,21 +67,21 @@ const ForgotPassword = () => {
                 <div className="w-14 h-14 rounded-full bg-success-soft flex items-center justify-center mx-auto mb-4">
                   <CheckCircle size={28} className="text-success" />
                 </div>
-                <h1 className="text-lg font-bold text-text-primary mb-2">Check your email</h1>
+                <h1 className="text-lg font-bold text-text-primary mb-2">Проверьте почту</h1>
                 <p className="text-sm text-text-secondary mb-6">
-                  If an account exists for{' '}
-                  <span className="font-medium text-text-primary">{email}</span>, we've sent
-                  a link to reset your password.
+                  Если аккаунт с адресом{' '}
+                  <span className="font-medium text-text-primary">{email}</span> существует,
+                  мы отправили ссылку для сброса пароля.
                 </p>
                 <Link to="/login">
-                  <Button className="w-full">Back to sign in</Button>
+                  <Button className="w-full">Вернуться к входу</Button>
                 </Link>
               </div>
             ) : (
               <>
-                <h1 className="text-xl font-bold text-text-primary mb-1">Forgot password?</h1>
+                <h1 className="text-xl font-bold text-text-primary mb-1">Забыли пароль?</h1>
                 <p className="text-sm text-text-secondary mb-6">
-                  Enter your email and we'll send you a reset link.
+                  Введите email — мы отправим ссылку для восстановления.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -92,7 +92,7 @@ const ForgotPassword = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     autoFocus
-                    placeholder="you@example.com"
+                    placeholder="вы@example.com"
                   />
 
                   <AnimatePresence>
@@ -110,14 +110,14 @@ const ForgotPassword = () => {
                   </AnimatePresence>
 
                   <Button type="submit" loading={loading} className="w-full" size="lg">
-                    Send reset link
+                    Отправить ссылку
                   </Button>
                 </form>
 
                 <p className="text-center text-sm text-text-tertiary mt-5">
-                  Remembered it?{' '}
+                  Вспомнили пароль?{' '}
                   <Link to="/login" className="text-accent font-medium hover:underline">
-                    Sign in
+                    Войти
                   </Link>
                 </p>
               </>

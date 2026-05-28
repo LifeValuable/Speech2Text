@@ -56,7 +56,7 @@ const Dashboard = () => {
       else setTasks(list);
       setHasMore(list.length === 20);
     } catch {
-      if (!append) setError('Failed to load transcriptions.');
+      if (!append) setError('Не удалось загрузить транскрипции.');
     }
   }, []);
 
@@ -68,8 +68,8 @@ const Dashboard = () => {
   }, []);
 
   useEffect(() => {
-    document.title = 'Transcriber — My transcriptions';
-    return () => { document.title = 'Transcriber Pro — Speech to Text'; };
+    document.title = 'Транскрипции — Transcriber Pro';
+    return () => { document.title = 'Transcriber Pro — Речь в текст'; };
   }, []);
 
   useEffect(() => {
@@ -114,7 +114,7 @@ const Dashboard = () => {
           changed = true;
           if (newStatus === 'COMPLETED') {
             const name = task.displayName || serverData.originalFilename || task.originalFilename || 'Transcription';
-            addToast(`"${name}" is ready`, 'success');
+            addToast(`"${name}" готова`, 'success');
           }
           return { ...task, ...serverData, status: newStatus };
         });
@@ -154,9 +154,9 @@ const Dashboard = () => {
       await deleteTask(taskId);
       setTasks(prev => prev.filter(t => t.id !== taskId));
       setSelected(prev => { const s = new Set(prev); s.delete(taskId); return s; });
-      addToast('Transcription deleted', 'success');
+      addToast('Транскрипция удалена', 'success');
     } catch {
-      addToast('Failed to delete', 'error');
+      addToast('Не удалось удалить', 'error');
     }
     setDeletingId(null);
   };
@@ -169,7 +169,7 @@ const Dashboard = () => {
         : t
       ));
     } catch {
-      addToast('Failed to rename', 'error');
+      addToast('Не удалось переименовать', 'error');
     }
   };
 
@@ -192,7 +192,7 @@ const Dashboard = () => {
 
   const handleBulkDelete = async () => {
     if (selected.size === 0) return;
-    if (!window.confirm(`Delete ${selected.size} transcription(s)?`)) return;
+    if (!window.confirm(`Удалить ${selected.size} транскрипцию(-ий)?`)) return;
     setBulkDeleting(true);
     const ids = [...selected];
     let failed = 0;
@@ -206,8 +206,8 @@ const Dashboard = () => {
       }
     }
     setBulkDeleting(false);
-    if (failed > 0) addToast(`${failed} deletion(s) failed`, 'error');
-    else addToast(`Deleted ${ids.length} transcription(s)`, 'success');
+    if (failed > 0) addToast(`${failed} удалений завершились ошибкой`, 'error');
+    else addToast(`Удалено ${ids.length} транскрипций`, 'success');
   };
 
   const monthlyUsed = profile?.monthlyMinutesUsed ?? 0;
@@ -219,15 +219,15 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>My transcriptions — Transcriber Pro</title>
-        <meta name="description" content="View and manage all your audio transcriptions." />
+        <title>Мои транскрипции — Transcriber Pro</title>
+        <meta name="description" content="Просматривайте и управляйте всеми вашими аудиотранскрипциями." />
       </Helmet>
       <Nav onUpload={() => setShowUploadModal(true)} />
 
       <div className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
 
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-text-primary">My transcriptions</h1>
+          <h1 className="text-2xl font-bold text-text-primary">Мои транскрипции</h1>
         </div>
 
         {hasLimit && (
@@ -237,9 +237,9 @@ const Dashboard = () => {
             className="bg-bg-secondary rounded-xl border border-border-secondary p-4 mb-6"
           >
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-text-primary">Minutes used this month</p>
+              <p className="text-sm font-medium text-text-primary">Минут использовано в этом месяце</p>
               <span className={`text-sm font-bold tabular-nums ${usagePct >= 100 ? 'text-error' : usagePct >= 80 ? 'text-warning' : 'text-text-primary'}`}>
-                {monthlyUsed} / {monthlyLimit} min
+                {monthlyUsed} / {monthlyLimit} мин
               </span>
             </div>
             <div className="h-1.5 bg-bg-tertiary rounded-full overflow-hidden">
@@ -252,9 +252,9 @@ const Dashboard = () => {
             </div>
             <p className="text-xs text-text-tertiary mt-2">
               {usagePct >= 100 ? (
-                <>Limit reached. <Link to="/pricing" className="text-accent font-medium hover:underline">Upgrade →</Link></>
+                <>Лимит исчерпан. <Link to="/pricing" className="text-accent font-medium hover:underline">Улучшить →</Link></>
               ) : (
-                <>{monthlyLimit - monthlyUsed} min remaining. <Link to="/pricing" className="text-accent font-medium hover:underline">Upgrade →</Link></>
+                <>Осталось {monthlyLimit - monthlyUsed} мин. <Link to="/pricing" className="text-accent font-medium hover:underline">Улучшить →</Link></>
               )}
             </p>
           </motion.div>
@@ -267,7 +267,7 @@ const Dashboard = () => {
                 icon={Search}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by filename"
+                placeholder="Поиск по имени файла"
               />
             </div>
             <select
@@ -275,10 +275,10 @@ const Dashboard = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="bg-bg-secondary border border-border-primary rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-accent"
             >
-              <option value="ALL">All</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="PROCESSING">Processing</option>
-              <option value="FAILED">Failed</option>
+              <option value="ALL">Все</option>
+              <option value="COMPLETED">Завершено</option>
+              <option value="PROCESSING">Обработка</option>
+              <option value="FAILED">Ошибка</option>
             </select>
           </div>
         )}
@@ -290,7 +290,7 @@ const Dashboard = () => {
               className="flex items-center gap-1.5 text-xs font-medium text-text-tertiary hover:text-text-secondary transition-colors"
             >
               <CheckSquare size={14} />
-              {selected.size === filteredTasks.length ? 'Deselect all' : 'Select all'}
+              {selected.size === filteredTasks.length ? 'Снять всё' : 'Выбрать всё'}
             </button>
             {selected.size > 0 && (
               <Button
@@ -300,7 +300,7 @@ const Dashboard = () => {
                 loading={bulkDeleting}
                 onClick={handleBulkDelete}
               >
-                Delete {selected.size} selected
+                Удалить {selected.size} выбранных
               </Button>
             )}
           </div>
@@ -320,7 +320,7 @@ const Dashboard = () => {
                 fetchTasks(0).finally(() => setLoading(false));
               }}
             >
-              Retry
+              Повторить
             </Button>
           </div>
         )}
@@ -342,10 +342,10 @@ const Dashboard = () => {
             <div className="w-16 h-16 rounded-2xl bg-accent-soft flex items-center justify-center mx-auto mb-4">
               <FileAudio size={28} className="text-accent" />
             </div>
-            <h2 className="text-lg font-semibold text-text-primary mb-1">No transcriptions yet</h2>
-            <p className="text-sm text-text-secondary mb-4">Upload your first audio file to get started.</p>
+            <h2 className="text-lg font-semibold text-text-primary mb-1">Нет транскрипций</h2>
+            <p className="text-sm text-text-secondary mb-4">Загрузите первый аудиофайл, чтобы начать.</p>
             <Button onClick={() => setShowUploadModal(true)} icon={Plus}>
-              Upload first file
+              Загрузить файл
             </Button>
           </motion.div>
         )}
@@ -355,9 +355,9 @@ const Dashboard = () => {
             <div className="w-14 h-14 rounded-2xl bg-bg-tertiary flex items-center justify-center mx-auto mb-3">
               <Search size={24} className="text-text-tertiary" />
             </div>
-            <h2 className="text-base font-semibold text-text-primary mb-1">No results</h2>
+            <h2 className="text-base font-semibold text-text-primary mb-1">Нет результатов</h2>
             <p className="text-sm text-text-secondary">
-              No transcriptions match your search or filter.
+              Транскрипции не соответствуют запросу или фильтру.
             </p>
           </div>
         )}
@@ -394,13 +394,13 @@ const Dashboard = () => {
         onClose={() => setShowUploadModal(false)}
         onSuccess={(taskId, filename) => {
           setShowUploadModal(false);
-          addToast('Upload successful — transcription in progress', 'success');
+          addToast('Файл загружен — транскрипция выполняется', 'success');
           setTasks(prev => [{
             id: taskId,
             status: 'PROCESSING',
             progress: 0,
             displayName: null,
-            originalFilename: filename || 'Processing…',
+            originalFilename: filename || 'Обработка…',
             createdAt: new Date().toISOString(),
           }, ...prev]);
         }}

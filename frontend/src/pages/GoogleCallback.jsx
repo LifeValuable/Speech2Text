@@ -24,7 +24,7 @@ const GoogleCallback = () => {
       saveTokens(accessToken, refreshToken);
       navigate('/dashboard', { replace: true });
     } else {
-      setError('Missing authentication tokens.');
+      setError('Отсутствуют токены аутентификации.');
     }
   }, [searchParams, saveTokens, navigate]);
 
@@ -40,17 +40,17 @@ const GoogleCallback = () => {
             <div className="w-14 h-14 rounded-full bg-error-soft flex items-center justify-center mx-auto mb-4">
               <AlertCircle size={28} className="text-error" />
             </div>
-            <h1 className="text-lg font-bold text-text-primary mb-2">Sign-in failed</h1>
+            <h1 className="text-lg font-bold text-text-primary mb-2">Ошибка входа</h1>
             <p className="text-sm text-text-secondary mb-6">{error}</p>
             <Link to="/login">
-              <Button className="w-full">Back to sign in</Button>
+              <Button className="w-full">Назад к входу</Button>
             </Link>
           </>
         ) : (
           <>
             <Loader2 size={32} className="text-accent animate-spin mx-auto mb-4" />
-            <h1 className="text-lg font-bold text-text-primary mb-1">Signing you in…</h1>
-            <p className="text-sm text-text-secondary">Completing Google authentication.</p>
+            <h1 className="text-lg font-bold text-text-primary mb-1">Выполняется вход…</h1>
+            <p className="text-sm text-text-secondary">Завершается авторизация через Google.</p>
           </>
         )}
       </motion.div>

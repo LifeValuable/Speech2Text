@@ -5,62 +5,62 @@ import { X, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 const TOUR_STEPS = [
   {
     selector: null,
-    title: 'Welcome to the editor',
-    body: 'This quick tour shows you the key features. Takes about 60 seconds. You can skip anytime.',
+    title: 'Добро пожаловать в редактор',
+    body: 'Этот быстрый тур познакомит вас с основными функциями. Займёт около 60 секунд. Можно пропустить в любой момент.',
     position: 'center',
   },
   {
     selector: '[data-tour="audio-player"]',
-    title: 'Audio player',
-    body: 'Press Space to play/pause. Use ← → arrow keys to skip ±5 seconds. Click the progress bar to seek.',
+    title: 'Аудиоплеер',
+    body: 'Нажмите Пробел для воспроизведения/паузы. Используйте стрелки ← → для перемотки на ±5 секунд. Щёлкните прогресс-бар для перехода к позиции.',
     position: 'bottom',
   },
   {
     selector: '[data-tour="transcript"]',
-    title: 'Click a word to seek',
-    body: 'Click any highlighted word to jump to that moment in the audio. The active word is highlighted as it plays.',
+    title: 'Нажмите слово для перехода',
+    body: 'Щёлкните любое выделенное слово, чтобы перейти к этому моменту в аудио. Активное слово подсвечивается во время воспроизведения.',
     position: 'top',
   },
   {
     selector: '[data-tour="transcript"]',
-    title: 'Edit a word',
-    body: 'Double-click any word to quickly edit its text. Alt+Click opens the advanced editor with precise timing controls.',
+    title: 'Редактирование слова',
+    body: 'Двойной щелчок по любому слову для быстрого редактирования. Alt+Клик открывает расширенный редактор с точным управлением временными метками.',
     position: 'top',
   },
   {
     selector: '[data-tour="speaker-label"]',
-    title: 'Speaker labels',
-    body: 'Click a speaker name to rename it. All paragraphs by that speaker update instantly. Colors are assigned automatically.',
+    title: 'Метки спикеров',
+    body: 'Нажмите на имя спикера для переименования. Все абзацы этого спикера обновляются мгновенно. Цвета присваиваются автоматически.',
     position: 'right',
   },
   {
     selector: '[data-tour="search-button"]',
-    title: 'Search & Replace',
-    body: 'Press Ctrl+F to open search, Ctrl+H for search and replace. Use Enter / Shift+Enter to navigate matches.',
+    title: 'Поиск и замена',
+    body: 'Нажмите Ctrl+F для открытия поиска, Ctrl+H для поиска и замены. Используйте Enter / Shift+Enter для навигации по совпадениям.',
     position: 'bottom',
   },
   {
     selector: '[data-tour="transcript"]',
-    title: 'Select words',
-    body: 'Shift+Click to select a range of words. Ctrl+Click to toggle individual words. A toolbar appears to mark quotes or delete.',
+    title: 'Выделение слов',
+    body: 'Shift+Клик для выделения диапазона слов. Ctrl+Клик для переключения отдельных слов. Появляется панель для отметки цитат или удаления.',
     position: 'top',
   },
   {
     selector: '[data-tour="transcript"]',
-    title: 'Split paragraphs',
-    body: 'Hold Alt and hover over a paragraph — thin dividers appear between words. Click one to split the paragraph at that point.',
+    title: 'Разбивка абзацев',
+    body: 'Удерживайте Alt и наведите на абзац — между словами появятся тонкие разделители. Нажмите на один для разбивки абзаца в этой точке.',
     position: 'top',
   },
   {
     selector: '[data-tour="export"]',
-    title: 'Export',
-    body: 'Download as DOCX, TXT, SRT subtitles, JSON, or PDF. Copy to clipboard. Share a read-only link.',
+    title: 'Экспорт',
+    body: 'Скачайте в форматах DOCX, TXT, субтитры SRT, JSON или PDF. Копируйте в буфер обмена. Поделитесь ссылкой только для чтения.',
     position: 'left',
   },
   {
     selector: '[data-tour="undo-button"]',
-    title: 'Undo & history',
-    body: 'Ctrl+Z to undo any change. Click the History button to see all versions and jump back to any point.',
+    title: 'Отмена и история',
+    body: 'Ctrl+Z для отмены любого изменения. Нажмите кнопку «История» для просмотра всех версий и возврата к любому моменту.',
     position: 'bottom',
   },
 ];
@@ -228,7 +228,7 @@ const GuidedTour = ({ isActive, currentStep, onNext, onPrev, onStop }) => {
               onClick={onStop}
               className="text-xs text-text-tertiary hover:text-text-secondary transition-colors"
             >
-              Skip tour
+              Пропустить тур
             </button>
             <div className="flex items-center gap-2">
               {currentStep > 0 && (
@@ -237,14 +237,14 @@ const GuidedTour = ({ isActive, currentStep, onNext, onPrev, onStop }) => {
                   className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-bg-tertiary text-text-secondary transition-colors"
                 >
                   <ChevronLeft size={13} />
-                  Back
+                  Назад
                 </button>
               )}
               <button
                 onClick={() => onNext(total)}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white hover:bg-accent-hover transition-colors"
               >
-                {currentStep === total - 1 ? 'Done' : 'Next'}
+                {currentStep === total - 1 ? 'Готово' : 'Далее'}
                 {currentStep < total - 1 && <ChevronRight size={13} />}
               </button>
             </div>

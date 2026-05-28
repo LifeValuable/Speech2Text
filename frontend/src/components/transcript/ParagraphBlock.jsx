@@ -51,6 +51,7 @@ const ParagraphBlock = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       onContextMenu={(e) => onContextMenu?.(e, pi)}
+      translate="no"
       className={`group relative pl-4 border-l-4 ${c.border} rounded-r-xl p-4 mb-3 transition-colors duration-200 ${
         isActiveParagraph ? c.bg : 'hover:bg-bg-tertiary'
       }`}
@@ -73,13 +74,13 @@ const ParagraphBlock = ({
               onClick={() => setEditingParagraph(prev => !prev)}
               className="text-xs text-text-tertiary hover:text-accent transition-colors font-medium"
             >
-              {editingParagraph ? 'Done' : 'Edit'}
+              {editingParagraph ? 'Готово' : 'Ред.'}
             </button>
           )}
           <button
             onClick={() => { setEditingParagraph(false); onExpandParagraph?.(pi); }}
             className="text-xs text-text-tertiary hover:text-accent transition-colors font-medium"
-            title={expandedParagraph === pi ? 'Collapse table' : 'Expand as table'}
+            title={expandedParagraph === pi ? 'Свернуть таблицу' : 'Раскрыть таблицу'}
           >
             {expandedParagraph === pi ? '⊟' : '⊞'}
           </button>
@@ -106,7 +107,7 @@ const ParagraphBlock = ({
           onRedo={onRedo}
         />
       ) : (
-        <p className="text-text-primary">
+        <p className="text-text-primary" translate="no" data-gramm="false" data-gramm_editor="false">
           {para.words.map((word, wi) => {
             // Verbatim mode: show deleted words as strikethrough
             if (word.deleted && !verbatimMode) return null;
@@ -120,7 +121,7 @@ const ParagraphBlock = ({
             const splitHandle = wi > 0 && !editingParagraph && expandedParagraph !== pi ? (
               <span
                 onClick={(e) => { e.stopPropagation(); onSplitParagraph?.(pi, wi); }}
-                title="Split paragraph here"
+                title="Разбить абзац здесь"
                 className="split-handle inline-block align-middle w-0.5 h-3.5 -mx-px rounded-full bg-accent cursor-col-resize select-none"
               />
             ) : null;
@@ -144,7 +145,7 @@ const ParagraphBlock = ({
                   {splitHandle}
                   <span
                     className="inline-block mr-1 px-1 rounded line-through text-text-tertiary opacity-60"
-                    title="Removed filler word"
+                    title="Удалённое слово-паразит"
                   >
                     {word.word}
                   </span>
@@ -220,9 +221,9 @@ const ParagraphBlock = ({
         <button
           onClick={() => onMergeParagraphs?.(pi - 1, pi)}
           className="mt-2 text-xs text-text-tertiary hover:text-accent transition-colors font-medium"
-          title="Merge with previous"
+          title="Объединить с предыдущим"
         >
-          ↑ Merge with previous
+          ↑ Объединить с предыдущим
         </button>
       )}
     </motion.div>

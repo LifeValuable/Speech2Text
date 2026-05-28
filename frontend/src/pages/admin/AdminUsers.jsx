@@ -35,7 +35,7 @@ const AdminUsers = () => {
       setUsers(data.content ?? data ?? []);
       setTotalPages(data.totalPages ?? 1);
     } catch {
-      addToast('Failed to load users', 'error');
+      addToast('Не удалось загрузить пользователей', 'error');
     } finally {
       setLoading(false);
     }
@@ -55,9 +55,9 @@ const AdminUsers = () => {
     try {
       await updateUserRole(user.id, newRole);
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, role: newRole } : u)));
-      addToast(`Role changed to ${newRole}`, 'success');
+      addToast(`Роль изменена на ${newRole}`, 'success');
     } catch {
-      addToast('Failed to change role', 'error');
+      addToast('Не удалось изменить роль', 'error');
     } finally {
       setBusyId(null);
     }
@@ -68,23 +68,23 @@ const AdminUsers = () => {
     try {
       await updateUserPlan(user.id, plan);
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, plan } : u)));
-      addToast(`Plan changed to ${plan}`, 'success');
+      addToast(`Тариф изменён на ${plan}`, 'success');
     } catch {
-      addToast('Failed to change plan', 'error');
+      addToast('Не удалось изменить тариф', 'error');
     } finally {
       setBusyId(null);
     }
   };
 
   const handleDelete = async (user) => {
-    if (!window.confirm(`Delete ${user.email}? This cannot be undone.`)) return;
+    if (!window.confirm(`Удалить ${user.email}? Это действие необратимо.`)) return;
     setBusyId(user.id);
     try {
       await deleteAdminUser(user.id);
       setUsers((prev) => prev.filter((u) => u.id !== user.id));
-      addToast('User deleted', 'success');
+      addToast('Пользователь удалён', 'success');
     } catch {
-      addToast('Failed to delete user', 'error');
+      addToast('Не удалось удалить пользователя', 'error');
     } finally {
       setBusyId(null);
     }
@@ -92,16 +92,16 @@ const AdminUsers = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-text-primary mb-6">Users</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-6">Пользователи</h1>
 
       <form onSubmit={handleSearch} className="flex gap-2 mb-5 max-w-md">
         <Input
           icon={Search}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by email or name"
+          placeholder="Поиск по email или имени"
         />
-        <Button type="submit">Search</Button>
+        <Button type="submit">Найти</Button>
       </form>
 
       <div className="bg-bg-secondary rounded-xl border border-border-secondary overflow-hidden">
@@ -110,19 +110,19 @@ const AdminUsers = () => {
             <Loader2 size={24} className="text-text-tertiary animate-spin" />
           </div>
         ) : users.length === 0 ? (
-          <p className="text-center text-sm text-text-secondary py-16">No users found.</p>
+          <p className="text-center text-sm text-text-secondary py-16">Пользователи не найдены.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border-secondary text-left text-text-tertiary">
                   <th className="px-4 py-3 font-medium">Email</th>
-                  <th className="px-4 py-3 font-medium">Name</th>
-                  <th className="px-4 py-3 font-medium">Plan</th>
-                  <th className="px-4 py-3 font-medium">Role</th>
-                  <th className="px-4 py-3 font-medium">Verified</th>
-                  <th className="px-4 py-3 font-medium">Usage</th>
-                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                  <th className="px-4 py-3 font-medium">Имя</th>
+                  <th className="px-4 py-3 font-medium">Тариф</th>
+                  <th className="px-4 py-3 font-medium">Роль</th>
+                  <th className="px-4 py-3 font-medium">Подтверждён</th>
+                  <th className="px-4 py-3 font-medium">Использование</th>
+                  <th className="px-4 py-3 font-medium text-right">Действия</th>
                 </tr>
               </thead>
               <tbody>
@@ -145,7 +145,7 @@ const AdminUsers = () => {
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={u.emailVerified ? 'success' : 'warning'}>
-                        {u.emailVerified ? 'Yes' : 'No'}
+                        {u.emailVerified ? 'Да' : 'Нет'}
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-text-secondary tabular-nums">{u.monthlyUsageCount}</td>
@@ -153,7 +153,7 @@ const AdminUsers = () => {
                       <div className="flex items-center justify-end gap-1">
                         <Link to={`/admin/users/${u.id}`}>
                           <Button size="sm" variant="ghost" icon={ExternalLink}>
-                            View
+                            Открыть
                           </Button>
                         </Link>
                         <Button
@@ -163,7 +163,7 @@ const AdminUsers = () => {
                           disabled={busyId === u.id}
                           onClick={() => handleRole(u)}
                         >
-                          {u.role === 'ADMIN' ? 'Demote' : 'Make admin'}
+                          {u.role === 'ADMIN' ? 'Разжаловать' : 'Сделать адм.'}
                         </Button>
                         <Button
                           size="sm"
@@ -172,7 +172,7 @@ const AdminUsers = () => {
                           disabled={busyId === u.id}
                           onClick={() => handleDelete(u)}
                           className="text-text-tertiary hover:text-error hover:bg-error-soft"
-                          aria-label="Delete user"
+                          aria-label="Удалить пользователя"
                         />
                       </div>
                     </td>
@@ -187,11 +187,11 @@ const AdminUsers = () => {
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 mt-5">
           <Button size="sm" variant="secondary" icon={ChevronLeft} disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-            Prev
+            Назад
           </Button>
-          <span className="text-sm text-text-secondary">Page {page + 1} of {totalPages}</span>
+          <span className="text-sm text-text-secondary">Стр. {page + 1} из {totalPages}</span>
           <Button size="sm" variant="secondary" icon={ChevronRight} disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}>
-            Next
+            Вперёд
           </Button>
         </div>
       )}

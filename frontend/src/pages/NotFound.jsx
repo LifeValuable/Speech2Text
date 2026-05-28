@@ -7,7 +7,7 @@ import Button from '../components/ui/Button';
 const NotFound = () => (
   <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center px-4 text-center transition-colors duration-300">
     <Helmet>
-      <title>Page not found — Transcriber Pro</title>
+      <title>Страница не найдена — Transcriber Pro</title>
       <meta name="robots" content="noindex" />
     </Helmet>
     <motion.div
@@ -16,12 +16,12 @@ const NotFound = () => (
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
       <p className="text-7xl font-bold text-accent mb-2">404</p>
-      <h1 className="text-2xl font-bold text-text-primary mb-2">Page not found</h1>
+      <h1 className="text-2xl font-bold text-text-primary mb-2">Страница не найдена</h1>
       <p className="text-sm text-text-secondary mb-8 max-w-sm">
-        The page you're looking for doesn't exist or has been moved.
+        Страница, которую вы ищете, не существует или была перемещена.
       </p>
       <Link to="/">
-        <Button icon={Home}>Back home</Button>
+        <Button icon={Home}>На главную</Button>
       </Link>
     </motion.div>
   </div>

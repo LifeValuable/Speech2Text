@@ -97,7 +97,7 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
           whileTap={{ scale: 0.9 }}
           onClick={onTogglePlay}
           className="w-12 h-12 rounded-full bg-accent flex items-center justify-center text-white hover:bg-accent-hover transition-colors shadow-md"
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
         >
           {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
         </motion.button>
@@ -154,14 +154,14 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
           <button
             onClick={() => audioRef.current && (audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - 5))}
             className="p-1.5 hover:bg-bg-tertiary rounded-lg transition-colors"
-            aria-label="Skip back 5 seconds"
+            aria-label="Перемотать назад на 5 секунд"
           >
             <SkipBack size={16} className="text-text-secondary" />
           </button>
           <button
             onClick={() => audioRef.current && (audioRef.current.currentTime = Math.min(audioRef.current.duration || 0, audioRef.current.currentTime + 5))}
             className="p-1.5 hover:bg-bg-tertiary rounded-lg transition-colors"
-            aria-label="Skip forward 5 seconds"
+            aria-label="Перемотать вперёд на 5 секунд"
           >
             <SkipForward size={16} className="text-text-secondary" />
           </button>
@@ -183,7 +183,7 @@ const AudioPlayer = forwardRef(({ src, isPlaying, onTogglePlay, className = '' }
                 if (audioRef.current) audioRef.current.volume = vol;
               }}
               className="w-20 h-1 accent-accent"
-              aria-label="Volume"
+              aria-label="Громкость"
             />
           </div>
 

@@ -37,11 +37,11 @@ const FillerWordsModal = ({ isOpen, onClose, onApply, findFillers, customFillers
       >
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-semibold text-text-primary">Clean filler words</h3>
+            <h3 className="text-base font-semibold text-text-primary">Удаление слов-паразитов</h3>
             <p className="text-xs text-text-tertiary mt-0.5">
               {totalWords === 0
-                ? 'No filler words found in transcript'
-                : `Found ${totalWords} occurrence${totalWords !== 1 ? 's' : ''} across ${Object.keys(found).length} unique word${Object.keys(found).length !== 1 ? 's' : ''}`}
+                ? 'Слова-паразиты не найдены в транскрипции'
+                : `Найдено ${totalWords} ${totalWords === 1 ? 'вхождение' : totalWords < 5 ? 'вхождения' : 'вхождений'} ${Object.keys(found).length} ${Object.keys(found).length === 1 ? 'слова-паразита' : 'слов-паразитов'}`}
             </p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-bg-tertiary text-text-tertiary">
@@ -50,7 +50,7 @@ const FillerWordsModal = ({ isOpen, onClose, onApply, findFillers, customFillers
         </div>
 
         {totalWords === 0 ? (
-          <p className="text-sm text-text-secondary text-center py-8">Great — no filler words detected!</p>
+          <p className="text-sm text-text-secondary text-center py-8">Слова-паразиты не обнаружены. Транскрипция выглядит чистой!</p>
         ) : (
           <>
             <div className="max-h-64 overflow-y-auto space-y-1.5 mb-4 pr-1">
@@ -67,7 +67,7 @@ const FillerWordsModal = ({ isOpen, onClose, onApply, findFillers, customFillers
                   />
                   <span className="flex-1 text-sm text-text-primary font-medium">"{key}"</span>
                   <span className="text-xs text-text-tertiary tabular-nums">
-                    {occurrences.length} occurrence{occurrences.length !== 1 ? 's' : ''}
+                    {occurrences.length} {occurrences.length === 1 ? 'вхождение' : occurrences.length < 5 ? 'вхождения' : 'вхождений'}
                   </span>
                 </label>
               ))}
@@ -75,14 +75,14 @@ const FillerWordsModal = ({ isOpen, onClose, onApply, findFillers, customFillers
 
             <div className="flex items-center justify-between pt-3 border-t border-border-secondary">
               <span className="text-xs text-text-tertiary">
-                {checkedCount} word{checkedCount !== 1 ? 's' : ''} will be hidden
+                {checkedCount} {checkedCount === 1 ? 'вхождение будет скрыто' : checkedCount < 5 ? 'вхождения будут скрыты' : 'вхождений будут скрыты'} (восстановить через Отмену)
               </span>
               <div className="flex gap-2">
                 <button
                   onClick={onClose}
                   className="px-4 py-2 text-sm text-text-secondary hover:bg-bg-tertiary rounded-lg transition-colors"
                 >
-                  Cancel
+                  Отмена
                 </button>
                 <button
                   onClick={handleApply}
@@ -90,7 +90,7 @@ const FillerWordsModal = ({ isOpen, onClose, onApply, findFillers, customFillers
                   className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-error text-white rounded-lg hover:bg-error/90 transition-colors disabled:opacity-40"
                 >
                   <Trash2 size={14} />
-                  Apply ({checkedCount})
+                  Применить ({checkedCount})
                 </button>
               </div>
             </div>

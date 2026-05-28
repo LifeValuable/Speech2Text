@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StickyNote, X, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-const PRESET_TAGS = ['off the record', 'factcheck', 'unclear', 'follow up'];
+const PRESET_TAGS = ['не для записи', 'фактчек', 'неразборчиво', 'уточнить'];
 
 const AnnotationSticker = ({ annotation, onSave, onRemove }) => {
   const [open, setOpen] = useState(false);
@@ -39,7 +39,7 @@ const AnnotationSticker = ({ annotation, onSave, onRemove }) => {
             ? 'text-amber-500 hover:text-amber-600'
             : 'text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-amber-500'
         }`}
-        title={hasAnnotation ? 'Edit annotation' : 'Add annotation'}
+        title={hasAnnotation ? 'Редактировать аннотацию' : 'Добавить аннотацию'}
       >
         <StickyNote size={14} />
       </button>
@@ -57,7 +57,7 @@ const AnnotationSticker = ({ annotation, onSave, onRemove }) => {
               onClick={e => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-xs font-semibold text-text-primary uppercase tracking-wide">Annotation</h4>
+                <h4 className="text-xs font-semibold text-text-primary uppercase tracking-wide">Аннотация</h4>
                 <button onClick={() => setOpen(false)} className="p-0.5 text-text-tertiary hover:text-text-primary">
                   <X size={12} />
                 </button>
@@ -67,8 +67,10 @@ const AnnotationSticker = ({ annotation, onSave, onRemove }) => {
                 autoFocus
                 value={text}
                 onChange={e => setText(e.target.value)}
-                placeholder="Add a note…"
+                placeholder="Добавьте заметку…"
                 rows={3}
+                data-gramm="false"
+                data-gramm_editor="false"
                 className="w-full bg-bg-tertiary border border-border-primary rounded-lg px-3 py-2 text-sm text-text-primary resize-none focus:outline-none focus:ring-2 focus:ring-accent transition mb-3"
               />
 
@@ -94,14 +96,14 @@ const AnnotationSticker = ({ annotation, onSave, onRemove }) => {
                     onClick={() => { onRemove?.(); setOpen(false); }}
                     className="px-3 py-1.5 text-xs text-error hover:bg-error-soft rounded-lg transition-colors"
                   >
-                    Remove
+                    Удалить
                   </button>
                 )}
                 <button
                   onClick={handleSave}
                   className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors"
                 >
-                  <Check size={12} /> Save
+                  <Check size={12} /> Сохранить
                 </button>
               </div>
             </motion.div>

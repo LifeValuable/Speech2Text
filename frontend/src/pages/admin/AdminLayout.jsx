@@ -1,13 +1,15 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { LayoutDashboard, Users, ListChecks, ArrowLeft, Mic, Settings, Trash2 } from 'lucide-react';
+import { LayoutDashboard, Users, ListChecks, ArrowLeft, Mic, Settings, Trash2, Bug, Star } from 'lucide-react';
 
 const navItems = [
-  { to: '/admin', end: true, label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/users', label: 'Users', icon: Users },
-  { to: '/admin/tasks', label: 'Tasks', icon: ListChecks },
-  { to: '/admin/deleted-users', label: 'Deleted', icon: Trash2 },
-  { to: '/admin/plans', label: 'Settings', icon: Settings },
+  { to: '/admin', end: true, label: 'Панель', icon: LayoutDashboard },
+  { to: '/admin/users', label: 'Пользователи', icon: Users },
+  { to: '/admin/tasks', label: 'Задачи', icon: ListChecks },
+  { to: '/admin/deleted-users', label: 'Удалённые', icon: Trash2 },
+  { to: '/admin/reports', label: 'Отчёты об ошибках', icon: Bug },
+  { to: '/admin/reviews', label: 'Отзывы', icon: Star },
+  { to: '/admin/plans', label: 'Настройки', icon: Settings },
 ];
 
 const AdminLayout = () => (
@@ -49,7 +51,7 @@ const AdminLayout = () => (
         className="flex items-center gap-2 px-5 py-4 text-sm text-text-tertiary hover:text-text-primary border-t border-border-secondary transition-colors"
       >
         <ArrowLeft size={15} />
-        Back to app
+        Назад к приложению
       </Link>
     </aside>
 

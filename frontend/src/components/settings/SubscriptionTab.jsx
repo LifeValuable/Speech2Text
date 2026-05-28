@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import { cancelSubscription, getManageUrl } from '../../api/billing';
@@ -6,11 +7,11 @@ import { getUserQuota } from '../../api/user';
 import { useToast } from '../Toast';
 
 const PLAN_LABELS = {
-  FREE: 'Free',
-  BASIC: 'Basic',
-  REPORTER: 'Reporter',
-  EDITORIAL: 'Editorial',
-  BUREAU: 'Bureau',
+  FREE: 'Бесплатно',
+  BASIC: 'Базовый',
+  REPORTER: 'Репортёр',
+  EDITORIAL: 'Редакция',
+  BUREAU: 'Бюро',
 };
 
 const QuotaBar = ({ used, limit }) => {
@@ -18,8 +19,8 @@ const QuotaBar = ({ used, limit }) => {
     return (
       <div className="space-y-1.5">
         <div className="flex justify-between text-xs text-text-tertiary">
-          <span>Minutes used this month</span>
-          <span>{used} min used · Unlimited</span>
+          <span>Минут использовано в этом месяце</span>
+          <span>{used} мин · Без ограничений</span>
         </div>
         <div className="h-1.5 rounded-full bg-bg-tertiary overflow-hidden">
           <div className="h-full w-0 rounded-full bg-accent" />
@@ -35,8 +36,8 @@ const QuotaBar = ({ used, limit }) => {
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between text-xs text-text-tertiary">
-        <span>Minutes used this month</span>
-        <span>{used} / {limit} min</span>
+        <span>Минут использовано в этом месяце</span>
+        <span>{used} / {limit} мин</span>
       </div>
       <div className="h-1.5 rounded-full bg-bg-tertiary overflow-hidden">
         <div
@@ -45,14 +46,15 @@ const QuotaBar = ({ used, limit }) => {
         />
       </div>
       <p className="text-xs text-text-tertiary">
-        {remaining} minutes remaining ({pct}% used)
+        {remaining} мин осталось ({pct}% использовано)
       </p>
     </div>
   );
 };
 
-const SubscriptionTab = ({ subscription, plan, isPro, onUpgrade, upgrading, onCancelled }) => {
+const SubscriptionTab = ({ subscription, plan, isPro, onCancelled }) => {
   const addToast = useToast();
+  const navigate = useNavigate();
   const [cancelling, setCancelling] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [loadingPortal, setLoadingPortal] = useState(false);
@@ -68,11 +70,11 @@ const SubscriptionTab = ({ subscription, plan, isPro, onUpgrade, upgrading, onCa
     setCancelling(true);
     try {
       await cancelSubscription();
-      addToast('Subscription cancelled. Access continues until the end of the billing period.', 'success');
+      addToast('Подписка отменена. Доступ продолжается до конца расчётного периода.', 'success');
       setConfirmCancel(false);
       onCancelled?.();
     } catch {
-      addToast('Failed to cancel subscription. Please contact support.', 'error');
+      addToast('Не удалось отменить подписку. Обратитесь в поддержку.', 'error');
     } finally {
       setCancelling(false);
     }
@@ -84,7 +86,7 @@ const SubscriptionTab = ({ subscription, plan, isPro, onUpgrade, upgrading, onCa
       const res = await getManageUrl();
       if (res.data?.url) window.open(res.data.url, '_blank');
     } catch {
-      addToast('Could not open billing portal', 'error');
+      addToast('Не удалось открыть портал оплаты', 'error');
     } finally {
       setLoadingPortal(false);
     }
@@ -96,16 +98,16 @@ const SubscriptionTab = ({ subscription, plan, isPro, onUpgrade, upgrading, onCa
 
   return (
     <div className="space-y-4 max-w-md">
-      <h2 className="text-lg font-semibold text-text-primary">Subscription</h2>
+      <h2 className="text-lg font-semibold text-text-primary">Подписка</h2>
 
       {/* Plan & Status */}
       <div className="bg-bg-tertiary rounded-xl p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-text-secondary w-28">Current plan</span>
+          <span className="text-sm text-text-secondary w-28">Тариф</span>
           <Badge variant={isPro ? 'success' : 'default'}>{planLabel}</Badge>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-text-secondary w-28">Status</span>
+          <span className="text-sm text-text-secondary w-28">Статус</span>
           <span className={`text-sm font-medium ${isActive ? 'text-success' : isCancelled ? 'text-error' : 'text-text-primary'}`}>
             {subscription?.status || 'INACTIVE'}
           </span>
@@ -113,10 +115,10 @@ const SubscriptionTab = ({ subscription, plan, isPro, onUpgrade, upgrading, onCa
         {subscription?.currentPeriodEnd && subscription.currentPeriodEnd !== 'N/A' && (
           <div className="flex items-center gap-2">
             <span className="text-sm text-text-secondary w-28">
-              {isCancelled ? 'Access until' : 'Renews'}
+              {isCancelled ? 'Доступ до' : 'Следующий платёж'}
             </span>
             <span className="text-sm font-medium text-text-primary">
-              {new Date(subscription.currentPeriodEnd).toLocaleDateString('en-US', {
+              {new Date(subscription.currentPeriodEnd).toLocaleDateString('ru-RU', {
                 day: '2-digit', month: 'short', year: 'numeric',
               })}
             </span>
@@ -124,7 +126,7 @@ const SubscriptionTab = ({ subscription, plan, isPro, onUpgrade, upgrading, onCa
         )}
         {subscription?.prodamusSubscriptionId && (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-text-secondary w-28">Subscription ID</span>
+            <span className="text-sm text-text-secondary w-28">ID подписки</span>
             <span className="text-xs font-mono text-text-tertiary">{subscription.prodamusSubscriptionId}</span>
           </div>
         )}
@@ -142,42 +144,42 @@ const SubscriptionTab = ({ subscription, plan, isPro, onUpgrade, upgrading, onCa
         {isPro ? (
           <>
             <Button variant="secondary" onClick={handleManage} loading={loadingPortal}>
-              Manage billing
+              Управление оплатой
             </Button>
             {isActive && !confirmCancel && (
               <button
                 onClick={() => setConfirmCancel(true)}
                 className="text-sm text-error hover:underline text-left"
               >
-                Cancel subscription
+                Отменить подписку
               </button>
             )}
             {confirmCancel && (
               <div className="bg-error/5 border border-error/20 rounded-xl p-4 space-y-3">
                 <p className="text-sm text-text-primary">
-                  Your access continues until the end of the current billing period. After that your account reverts to the Free plan.
+                  Доступ продолжается до конца текущего расчётного периода. После этого аккаунт переходит на бесплатный тариф.
                 </p>
                 <div className="flex gap-2">
                   <Button variant="danger" onClick={handleCancelSubscription} loading={cancelling}>
-                    Confirm cancellation
+                    Подтвердить отмену
                   </Button>
                   <Button variant="secondary" onClick={() => setConfirmCancel(false)} disabled={cancelling}>
-                    Keep plan
+                    Сохранить тариф
                   </Button>
                 </div>
               </div>
             )}
           </>
         ) : (
-          <Button onClick={onUpgrade} loading={upgrading}>
-            Upgrade plan
+          <Button onClick={() => navigate('/pricing')}>
+            Перейти на платный тариф
           </Button>
         )}
       </div>
 
       {/* Billing info */}
       <p className="text-xs text-text-tertiary pt-1">
-        Payments are processed securely via Prodamus. Your card details are never stored on our servers.
+        Оплата обрабатывается через Prodamus. Данные карты никогда не хранятся на наших серверах.
       </p>
     </div>
   );

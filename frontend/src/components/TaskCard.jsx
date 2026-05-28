@@ -9,15 +9,15 @@ import Card from './ui/Card';
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) +
-    ' · ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }) +
+    ' · ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 };
 
 const formatDuration = (sec) => {
   if (sec == null) return null;
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
-  return m === 0 ? `${s}s` : `${m}min ${s}s`;
+  return m === 0 ? `${s}с` : `${m}мин ${s}с`;
 };
 
 const truncate = (str, max = 42) =>
@@ -25,9 +25,9 @@ const truncate = (str, max = 42) =>
 
 const statusVariant = (status) => {
   const s = (status || '').toUpperCase();
-  if (s === 'COMPLETED') return { variant: 'success', label: 'Done' };
-  if (s === 'PROCESSING') return { variant: 'warning', label: 'Processing' };
-  return { variant: 'error', label: 'Error' };
+  if (s === 'COMPLETED') return { variant: 'success', label: 'Готово' };
+  if (s === 'PROCESSING') return { variant: 'warning', label: 'Обработка' };
+  return { variant: 'error', label: 'Ошибка' };
 };
 
 export const SkeletonCard = () => (
@@ -58,7 +58,7 @@ const TaskCard = ({ task, deletingId, onDelete, onRename, selected, onSelect }) 
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState('');
 
-  const displayName = task.displayName || task.originalFilename || 'Unknown file';
+  const displayName = task.displayName || task.originalFilename || 'Неизвестный файл';
 
   const startEdit = () => {
     setEditValue(task.displayName || task.originalFilename || '');
@@ -137,7 +137,7 @@ const TaskCard = ({ task, deletingId, onDelete, onRename, selected, onSelect }) 
                 <button
                   onClick={startEdit}
                   className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-text-tertiary hover:text-accent transition-all"
-                  title="Rename"
+                  title="Переименовать"
                 >
                   <Pencil size={12} />
                 </button>
@@ -157,11 +157,11 @@ const TaskCard = ({ task, deletingId, onDelete, onRename, selected, onSelect }) 
           </Badge>
           {isCompleted ? (
             <Button size="sm" icon={ExternalLink} onClick={() => navigate(`/editor/${task.id}`)}>
-              Open
+              Открыть
             </Button>
           ) : (
             <Button size="sm" variant="secondary" icon={ExternalLink} disabled>
-              Open
+              Открыть
             </Button>
           )}
           <Button

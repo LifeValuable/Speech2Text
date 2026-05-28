@@ -37,8 +37,8 @@ const useFillerWords = (editedParagraphs, speakerNames, pushState, saveDraft) =>
         return fillerSet.has(norm) ? { ...w, deleted: true } : w;
       }),
     }));
-    pushState({ paragraphs: updated, speakerNames }, 'Remove filler words');
-    saveDraft(updated, speakerNames, 'Remove filler words');
+    pushState({ paragraphs: updated, speakerNames }, 'Удаление слов-паразитов');
+    saveDraft(updated, speakerNames, 'Удаление слов-паразитов');
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
   return { findFillers, applyFillers };

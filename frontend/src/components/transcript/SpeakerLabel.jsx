@@ -59,9 +59,10 @@ const SpeakerLabel = ({ speaker, colors, onRename }) => {
   return (
     <span
       data-tour="speaker-label"
+      translate="no"
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colors.pill} cursor-pointer`}
       onDoubleClick={() => setEditing(true)}
-      title="Double-click to rename"
+      title="Дважды щёлкните для переименования"
     >
       {speaker}
     </span>

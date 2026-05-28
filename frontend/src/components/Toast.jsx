@@ -40,7 +40,7 @@ export const ToastProvider = ({ children }) => {
               <button
                 onClick={() => removeToast(toast.id)}
                 className="p-1 hover:bg-white/20 rounded-lg"
-                aria-label="Close notification"
+                aria-label="Закрыть уведомление"
               >
                 <X size={16} />
               </button>

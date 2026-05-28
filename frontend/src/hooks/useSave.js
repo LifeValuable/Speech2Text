@@ -64,7 +64,7 @@ const useSave = (taskId, resolvedDataRef, currentHistoryIndexRef) => {
       setSaving(false);
       savingRef.current = false;
       if (err?.response?.status === 401) {
-        addToast?.('Session expired — please log in again', 'error');
+        addToast?.('Сессия истекла — войдите снова', 'error');
       }
     }
   }, [taskId, resolvedDataRef, currentHistoryIndexRef, startCountdown]);

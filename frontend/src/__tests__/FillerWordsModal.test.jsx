@@ -23,7 +23,7 @@ describe('FillerWordsModal', () => {
 
   it('does not render when isOpen=false', () => {
     render(<FillerWordsModal isOpen={false} onClose={onClose} onApply={onApply} findFillers={findFillers} />);
-    expect(screen.queryByText('Clean filler words')).not.toBeInTheDocument();
+    expect(screen.queryByText('Удаление слов-паразитов')).not.toBeInTheDocument();
   });
 
   it('renders filler words when isOpen=true', () => {
@@ -35,14 +35,14 @@ describe('FillerWordsModal', () => {
   it('shows "no filler words" message when none found', () => {
     findFillers.mockReturnValue({});
     render(<FillerWordsModal isOpen={true} onClose={onClose} onApply={onApply} findFillers={findFillers} />);
-    expect(screen.getByText(/no filler words detected/i)).toBeInTheDocument();
+    expect(screen.getByText(/Слова-паразиты не обнаружены/i)).toBeInTheDocument();
   });
 
   it('calls onApply with selected keys when Apply is clicked', async () => {
     const user = userEvent.setup();
     render(<FillerWordsModal isOpen={true} onClose={onClose} onApply={onApply} findFillers={findFillers} />);
 
-    await user.click(screen.getByText(/Apply/));
+    await user.click(screen.getByText(/Применить/));
 
     expect(onApply).toHaveBeenCalledTimes(1);
     const called = onApply.mock.calls[0][0];
@@ -56,7 +56,7 @@ describe('FillerWordsModal', () => {
 
     const checkboxes = screen.getAllByRole('checkbox');
     await user.click(checkboxes[0]); // uncheck "um"
-    await user.click(screen.getByText(/Apply/));
+    await user.click(screen.getByText(/Применить/));
 
     const called = onApply.mock.calls[0][0];
     expect(called).not.toContain('um');
@@ -67,7 +67,7 @@ describe('FillerWordsModal', () => {
     const user = userEvent.setup();
     render(<FillerWordsModal isOpen={true} onClose={onClose} onApply={onApply} findFillers={findFillers} />);
 
-    await user.click(screen.getByText('Cancel'));
+    await user.click(screen.getByText('Отмена'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -78,7 +78,7 @@ describe('FillerWordsModal', () => {
     const checkboxes = screen.getAllByRole('checkbox');
     for (const cb of checkboxes) await user.click(cb);
 
-    const applyBtn = screen.getByRole('button', { name: /Apply/ });
+    const applyBtn = screen.getByRole('button', { name: /Применить/ });
     expect(applyBtn).toBeDisabled();
   });
 });

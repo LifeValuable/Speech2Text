@@ -22,33 +22,33 @@ const ProfileTab = ({ profile, name, setName, onSave, saving, onRequestEmailChan
   return (
     <div className="space-y-6 max-w-md">
       <form onSubmit={onSave} className="space-y-4">
-        <h2 className="text-lg font-semibold text-text-primary">Profile</h2>
+        <h2 className="text-lg font-semibold text-text-primary">Профиль</h2>
         <Input
-          label="Name"
+          label="Имя"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Your name"
+          placeholder="Ваше имя"
         />
-        <Input label="Current email" value={profile?.email || ''} disabled readOnly />
-        <Button type="submit" loading={saving}>Save changes</Button>
+        <Input label="Текущий email" value={profile?.email || ''} disabled readOnly />
+        <Button type="submit" loading={saving}>Сохранить</Button>
       </form>
 
       <div className="border-t border-border-secondary pt-6">
         <form onSubmit={handleEmailChange} className="space-y-4">
-          <h3 className="text-base font-semibold text-text-primary">Change email</h3>
+          <h3 className="text-base font-semibold text-text-primary">Изменить email</h3>
           <p className="text-sm text-text-secondary">
-            A verification link will be sent to the new address.
+            На новый адрес будет отправлена ссылка для подтверждения.
           </p>
           <Input
             icon={Mail}
-            label="New email address"
+            label="Новый email"
             type="email"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            placeholder="new@example.com"
+            placeholder="новый@example.com"
           />
           <Button type="submit" variant="secondary" loading={emailChanging} disabled={!newEmail}>
-            Send verification
+            Отправить ссылку
           </Button>
         </form>
       </div>

@@ -144,7 +144,7 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
           onClick={onCollapse}
           className="text-xs text-accent hover:text-accent-hover font-medium transition-colors"
         >
-          ⊟ Collapse table
+          ⊟ Свернуть таблицу
         </button>
       </div>
 
@@ -161,9 +161,9 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
                 <input type="checkbox" checked={allSelected} onChange={toggleAll} className="accent-accent cursor-pointer" />
               </th>
               <th className="w-10 px-3 py-2.5">#</th>
-              <th className="w-24 px-3 py-2.5">Start</th>
-              <th className="w-24 px-3 py-2.5">End</th>
-              <th className="px-3 py-2.5">Word</th>
+              <th className="w-24 px-3 py-2.5">Начало</th>
+              <th className="w-24 px-3 py-2.5">Конец</th>
+              <th className="px-3 py-2.5">Слово</th>
             </tr>
           </thead>
           <tbody>
@@ -229,21 +229,21 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
           onClick={onAddWord}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-bg-secondary border border-border-secondary text-text-secondary rounded-lg hover:border-accent/40 hover:text-accent transition-colors"
         >
-          <Plus size={12} /> Add word
+          <Plus size={12} /> Добавить слово
         </button>
         <button
           onClick={handleMerge}
           disabled={selected.size < 2}
           className="px-3 py-1.5 text-xs font-medium bg-bg-secondary border border-border-secondary text-text-secondary rounded-lg hover:border-accent/40 hover:text-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-text-secondary disabled:hover:border-border-secondary"
         >
-          Merge selected ({selected.size})
+          Объединить выбранные ({selected.size})
         </button>
         <button
           onClick={handleDelete}
           disabled={selected.size === 0 || selected.size >= words.length}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-bg-secondary border border-border-secondary text-text-secondary rounded-lg hover:border-error/40 hover:text-error transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-text-secondary disabled:hover:border-border-secondary"
         >
-          <Trash2 size={12} /> Delete selected ({selected.size})
+          <Trash2 size={12} /> Удалить выбранные ({selected.size})
         </button>
       </div>
 
@@ -271,7 +271,7 @@ const TableView = ({ paragraph, onUpdateWord, onAddWord, onInsertWord, onDeleteW
             onMouseLeave={() => { hideTimer.current = setTimeout(hideHint, 120); }}
             onWheel={(e) => { tableScrollRef.current?.scrollBy({ top: e.deltaY }); }}
             onClick={() => { onInsertWord?.(insertIndexRef.current); hideHint(); }}
-            title="Insert word here"
+            title="Вставить слово здесь"
           >
             <Plus size={10} />
           </button>

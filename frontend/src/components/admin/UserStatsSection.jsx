@@ -13,9 +13,9 @@ const StatCard = ({ label, value, icon: Icon, color = 'text-accent', sub }) => (
 );
 
 const fmtMin = (m) => {
-  if (!m) return '0 min';
-  if (m < 60) return `${m} min`;
-  return `${Math.floor(m / 60)}h ${m % 60}m`;
+  if (!m) return '0 мин';
+  if (m < 60) return `${m} мин`;
+  return `${Math.floor(m / 60)}ч ${m % 60}м`;
 };
 
 const UserStatsSection = ({ user }) => {
@@ -30,15 +30,15 @@ const UserStatsSection = ({ user }) => {
       transition={{ delay: 0.04 }}
       className="bg-bg-secondary rounded-xl border border-border-secondary p-6"
     >
-      <h2 className="text-sm font-semibold text-text-primary mb-4">Usage Statistics</h2>
+      <h2 className="text-sm font-semibold text-text-primary mb-4">Статистика использования</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label="Total Tasks"  value={user.totalTasks}        icon={FileAudio} />
-        <StatCard label="Completed"    value={user.completedTasks}    icon={CheckCircle} color="text-success" />
-        <StatCard label="Failed"       value={user.failedTasks}       icon={XCircle}     color="text-error" />
-        <StatCard label="Processing"   value={user.processingTasks}   icon={Clock}       color="text-warning" />
-        <StatCard label="This Month"   value={user.monthlyUsageCount} icon={Activity}    sub="tasks in current month" />
-        <StatCard label="Audio Total"  value={fmtMin(user.totalDurationMinutes)} icon={Timer} sub="transcribed" />
-        <StatCard label="Error Rate"   value={`${errorRate}%`}        icon={XCircle}     color={errorRate > 10 ? 'text-error' : 'text-text-tertiary'} />
+        <StatCard label="Всего задач"   value={user.totalTasks}        icon={FileAudio} />
+        <StatCard label="Завершено"     value={user.completedTasks}    icon={CheckCircle} color="text-success" />
+        <StatCard label="Ошибок"        value={user.failedTasks}       icon={XCircle}     color="text-error" />
+        <StatCard label="В обработке"   value={user.processingTasks}   icon={Clock}       color="text-warning" />
+        <StatCard label="В этом месяце" value={user.monthlyUsageCount} icon={Activity}    sub="задач в текущем месяце" />
+        <StatCard label="Аудио всего"   value={fmtMin(user.totalDurationMinutes)} icon={Timer} sub="транскрибировано" />
+        <StatCard label="% ошибок"      value={`${errorRate}%`}        icon={XCircle}     color={errorRate > 10 ? 'text-error' : 'text-text-tertiary'} />
       </div>
     </motion.div>
   );

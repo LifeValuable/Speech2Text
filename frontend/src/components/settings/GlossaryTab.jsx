@@ -29,9 +29,9 @@ const GlossaryTab = () => {
     try {
       const validEntries = entries.filter(e => e.wrong.trim() && e.correct.trim());
       await saveGlossary({ entries: validEntries, fillers });
-      addToast('Glossary saved', 'success');
+      addToast('Глоссарий сохранён', 'success');
     } catch {
-      addToast('Failed to save glossary', 'error');
+      addToast('Не удалось сохранить глоссарий', 'error');
     } finally {
       setSaving(false);
     }
@@ -62,15 +62,15 @@ const GlossaryTab = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-base font-semibold text-text-primary mb-1">Glossary</h2>
+        <h2 className="text-base font-semibold text-text-primary mb-1">Глоссарий</h2>
         <p className="text-sm text-text-secondary mb-4">
-          Auto-correct recurring misspellings when loading transcripts.
+          Автоматически исправляйте повторяющиеся ошибки при загрузке транскрипций.
         </p>
 
         <div className="space-y-2 mb-3">
           <div className="grid grid-cols-[1fr_1fr_auto] gap-2 text-xs text-text-tertiary font-medium px-1">
-            <span>Wrong</span>
-            <span>Correct</span>
+            <span>Неверно</span>
+            <span>Верно</span>
             <span />
           </div>
           {entries.map((entry, i) => (
@@ -103,14 +103,14 @@ const GlossaryTab = () => {
           onClick={addEntry}
           className="flex items-center gap-1.5 text-sm text-accent hover:text-accent-hover transition-colors"
         >
-          <Plus size={14} /> Add entry
+          <Plus size={14} /> Добавить
         </button>
       </div>
 
       <div className="border-t border-border-secondary pt-6">
-        <h3 className="text-sm font-semibold text-text-primary mb-1">Custom filler words</h3>
+        <h3 className="text-sm font-semibold text-text-primary mb-1">Свои слова-паразиты</h3>
         <p className="text-xs text-text-secondary mb-3">
-          These are added to the default list in "Clean fillers".
+          Добавляются к стандартному списку в инструменте «Очистить паразиты».
         </p>
 
         <div className="flex flex-wrap gap-2 mb-3">
@@ -126,7 +126,7 @@ const GlossaryTab = () => {
             </span>
           ))}
           {fillers.length === 0 && (
-            <span className="text-xs text-text-tertiary">No custom fillers added yet.</span>
+            <span className="text-xs text-text-tertiary">Пока нет пользовательских паразитов.</span>
           )}
         </div>
 
@@ -136,19 +136,19 @@ const GlossaryTab = () => {
             value={newFiller}
             onChange={e => setNewFiller(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addFiller()}
-            placeholder="e.g. kinda"
+            placeholder="напр. эм"
             className="flex-1 bg-bg-tertiary border border-border-primary rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-accent transition max-w-xs"
           />
           <button
             onClick={addFiller}
             className="px-3 py-2 text-sm bg-bg-tertiary border border-border-secondary rounded-lg hover:border-accent/40 hover:text-accent transition-colors"
           >
-            Add
+            Добавить
           </button>
         </div>
 
         <div className="mt-3">
-          <p className="text-xs text-text-tertiary mb-2">Default fillers (always active):</p>
+          <p className="text-xs text-text-tertiary mb-2">Стандартные паразиты (всегда активны):</p>
           <div className="flex flex-wrap gap-1.5">
             {DEFAULT_FILLERS.map(f => (
               <span key={f} className="px-2 py-0.5 bg-bg-tertiary text-xs text-text-tertiary rounded-full border border-border-secondary">
@@ -164,7 +164,7 @@ const GlossaryTab = () => {
         disabled={saving}
         className="px-6 py-2.5 bg-accent text-white rounded-xl hover:bg-accent-hover disabled:opacity-50 transition-colors text-sm font-semibold"
       >
-        {saving ? 'Saving…' : 'Save glossary'}
+        {saving ? 'Сохраняем…' : 'Сохранить глоссарий'}
       </button>
     </div>
   );

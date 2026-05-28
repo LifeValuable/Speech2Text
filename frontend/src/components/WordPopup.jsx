@@ -27,7 +27,6 @@ const WordPopup = ({
   const [end, setEnd] = useState(word.end);
   const [speaker, setSpeaker] = useState(paragraphSpeaker || word.speaker || speakers[0]);
 
-  // Синхронизировать состояние при изменении word (после merge/split/insert)
   useEffect(() => {
     setText(word.word);
     setStart(word.start);
@@ -105,11 +104,11 @@ const WordPopup = ({
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-semibold text-text-primary">Word editor</h3>
+          <h3 className="text-sm font-semibold text-text-primary">Редактор слова</h3>
           <button
             onClick={() => { savedRef.current = true; onClose(); }}
             className="p-1 hover:bg-bg-tertiary rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label="Закрыть"
           >
             <X size={14} className="text-text-tertiary" />
           </button>
@@ -117,7 +116,7 @@ const WordPopup = ({
 
         {/* Text input */}
         <div className="mb-3">
-          <label className="text-xs text-text-tertiary mb-1 block">Text</label>
+          <label className="text-xs text-text-tertiary mb-1 block">Текст</label>
           <input
             ref={textInputRef}
             type="text"
@@ -130,7 +129,7 @@ const WordPopup = ({
         {/* Timing */}
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="text-xs text-text-tertiary mb-1 block">Start</label>
+            <label className="text-xs text-text-tertiary mb-1 block">Начало</label>
             <TimeInput
               value={start}
               onChange={setStart}
@@ -139,7 +138,7 @@ const WordPopup = ({
             />
           </div>
           <div>
-            <label className="text-xs text-text-tertiary mb-1 block">End</label>
+            <label className="text-xs text-text-tertiary mb-1 block">Конец</label>
             <TimeInput
               value={end}
               onChange={setEnd}
@@ -150,7 +149,7 @@ const WordPopup = ({
 
         {/* Speaker */}
         <div className="mb-3">
-          <label className="text-xs text-text-tertiary mb-1 block">Speaker</label>
+          <label className="text-xs text-text-tertiary mb-1 block">Спикер</label>
           <select
             value={speaker}
             onChange={(e) => setSpeaker(e.target.value)}
@@ -166,7 +165,7 @@ const WordPopup = ({
 
         {/* Confidence */}
         <div className="mb-4">
-          <label className="text-xs text-text-tertiary mb-1 block">Confidence</label>
+          <label className="text-xs text-text-tertiary mb-1 block">Уверенность</label>
           <div className="flex items-center gap-2">
             <div className="flex-1 h-1.5 bg-bg-tertiary rounded-full overflow-hidden">
               <div
@@ -188,7 +187,7 @@ const WordPopup = ({
             disabled={wordIndex === 0}
             className="text-xs"
           >
-            ← Merge prev
+            ← Объединить пред.
           </Button>
           <Button
             size="sm"
@@ -198,7 +197,7 @@ const WordPopup = ({
             disabled={wordIndex >= totalWords - 1}
             className="text-xs"
           >
-            Merge next →
+            Объединить след. →
           </Button>
           <Button
             size="sm"
@@ -207,7 +206,7 @@ const WordPopup = ({
             onClick={onSplit}
             className="text-xs"
           >
-            Split
+            Разбить
           </Button>
           <Button
             size="sm"
@@ -216,7 +215,7 @@ const WordPopup = ({
             onClick={onDelete}
             className="text-xs"
           >
-            Delete
+            Удалить
           </Button>
         </div>
 
@@ -227,7 +226,7 @@ const WordPopup = ({
           onClick={onInsertAfter}
           className="w-full text-xs"
         >
-          Insert word after
+          Вставить слово после
         </Button>
 
         {wordIndex > 0 && (
@@ -238,17 +237,17 @@ const WordPopup = ({
             onClick={() => onSplitParagraph?.(paragraphIndex, wordIndex)}
             className="w-full text-xs mb-4"
           >
-            Split paragraph here
+            Разбить абзац здесь
           </Button>
         )}
 
         {/* Save/Cancel */}
         <div className="flex gap-2 justify-end">
           <Button size="sm" variant="secondary" onClick={onClose}>
-            Cancel
+            Отмена
           </Button>
           <Button size="sm" onClick={handleSave} disabled={!text.trim()}>
-            Save
+            Сохранить
           </Button>
         </div>
       </motion.div>

@@ -58,7 +58,7 @@ describe('useWordOperations', () => {
       expect(pushState).toHaveBeenCalledOnce();
       const [state, label] = pushState.mock.calls[0];
       expect(state.paragraphs[0].words[0].word).toBe('Hello');
-      expect(label).toBe('Edit word');
+      expect(label).toBe('Редактирование слова');
       expect(saveDraft).toHaveBeenCalledOnce();
     });
 

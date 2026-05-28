@@ -9,7 +9,7 @@ const Field = ({ label, value }) => (
 
 const fmtDate = (iso) => {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString('en-US', {
+  return new Date(iso).toLocaleString('ru-RU', {
     year: 'numeric', month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -22,14 +22,14 @@ const UserAccountSection = ({ user }) => (
     transition={{ delay: 0.08 }}
     className="bg-bg-secondary rounded-xl border border-border-secondary p-6"
   >
-    <h2 className="text-sm font-semibold text-text-primary mb-4">Account Details</h2>
+    <h2 className="text-sm font-semibold text-text-primary mb-4">Данные аккаунта</h2>
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-      <Field label="Email"         value={user.email} />
-      <Field label="Name"          value={user.name} />
-      <Field label="Auth Provider" value={user.authProvider || 'email'} />
-      <Field label="Role"          value={user.role} />
-      <Field label="Created"       value={fmtDate(user.createdAt)} />
-      <Field label="Updated"       value={fmtDate(user.updatedAt)} />
+      <Field label="Email"          value={user.email} />
+      <Field label="Имя"            value={user.name} />
+      <Field label="Способ входа"   value={user.authProvider || 'email'} />
+      <Field label="Роль"           value={user.role} />
+      <Field label="Создан"         value={fmtDate(user.createdAt)} />
+      <Field label="Обновлён"       value={fmtDate(user.updatedAt)} />
     </div>
   </motion.div>
 );

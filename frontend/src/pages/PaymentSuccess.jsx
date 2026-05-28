@@ -39,7 +39,7 @@ const PaymentSuccess = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col items-center justify-center px-4 transition-colors duration-300">
       <Helmet>
-        <title>Payment successful — Transcriber Pro</title>
+        <title>Оплата успешна — Transcriber Pro</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
@@ -49,9 +49,9 @@ const PaymentSuccess = () => {
             <div className="w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4">
               <Loader2 size={28} className="text-accent animate-spin" />
             </div>
-            <h1 className="text-lg font-bold text-text-primary mb-2">Activating your plan…</h1>
+            <h1 className="text-lg font-bold text-text-primary mb-2">Активируем тариф…</h1>
             <p className="text-sm text-text-secondary">
-              Your payment was received. We're activating your subscription — this takes a few seconds.
+              Оплата получена. Подключаем подписку — это займёт несколько секунд.
             </p>
           </>
         ) : (
@@ -60,28 +60,28 @@ const PaymentSuccess = () => {
               <CheckCircle size={28} className="text-success" />
             </div>
             <h1 className="text-lg font-bold text-text-primary mb-2">
-              {isPro ? 'Pro plan activated!' : 'Payment received!'}
+              {isPro ? 'Тариф активирован!' : 'Оплата получена!'}
             </h1>
             <p className="text-sm text-text-secondary mb-1">
               {isPro
-                ? 'You now have unlimited transcriptions, speaker diarization, and all export formats.'
-                : 'Your plan will be activated shortly. If it doesn\'t appear, please contact support.'}
+                ? 'Теперь вам доступны расширенные минуты, определение спикеров и все форматы экспорта.'
+                : 'Тариф будет активирован в течение минуты. Если он не появился — обратитесь в поддержку.'}
             </p>
             {orderId && (
-              <p className="text-xs text-text-tertiary mb-4">Order: {orderId}</p>
+              <p className="text-xs text-text-tertiary mb-4">Заказ: {orderId}</p>
             )}
             <div className="flex flex-col gap-2 mt-6">
               <Link
                 to="/dashboard"
                 className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors text-center"
               >
-                Go to Dashboard
+                Мои транскрипции
               </Link>
               <Link
                 to="/settings"
                 className="w-full py-2 rounded-xl text-sm text-text-secondary hover:bg-bg-tertiary transition-colors text-center"
               >
-                View subscription settings
+                Настройки подписки
               </Link>
             </div>
           </>

@@ -7,6 +7,7 @@ import {
   LayoutDashboard, Settings,
 } from 'lucide-react';
 import Nav from '../components/Nav';
+import Footer from '../components/Footer';
 import IllustrationUpload from '../components/help/IllustrationUpload';
 import IllustrationPlayback from '../components/help/IllustrationPlayback';
 import IllustrationWordEdit from '../components/help/IllustrationWordEdit';
@@ -16,25 +17,25 @@ import IllustrationSearch from '../components/help/IllustrationSearch';
 import ShortcutsTable from '../components/help/ShortcutsTable';
 
 const NAV_ITEMS = [
-  { id: 'upload',      label: 'Upload & Processing',   icon: Upload },
-  { id: 'playback',    label: 'Audio Playback',         icon: Play },
-  { id: 'editing',     label: 'Editing Words',           icon: Type },
-  { id: 'word-popup',  label: 'Word Editor (Advanced)', icon: Type },
-  { id: 'table-view',  label: 'Table View',             icon: Table2 },
-  { id: 'speakers',    label: 'Managing Speakers',       icon: Users },
-  { id: 'paragraphs',  label: 'Paragraphs',              icon: Scissors },
-  { id: 'annotations', label: 'Annotations',             icon: StickyNote },
-  { id: 'search',      label: 'Search & Replace',        icon: Search },
-  { id: 'fillers',     label: 'Filler Words',            icon: Eraser },
-  { id: 'selection',   label: 'Selecting Words',         icon: MousePointer2 },
-  { id: 'export',      label: 'Export & Share',          icon: Download },
-  { id: 'glossary',    label: 'Glossary',                icon: BookOpen },
-  { id: 'saving',      label: 'Saving',                  icon: Save },
-  { id: 'shortcuts',   label: 'Keyboard Shortcuts',      icon: Keyboard },
-  { id: 'history',     label: 'Undo & History',          icon: History },
-  { id: 'tour',        label: 'Guided Tour',             icon: MapPin },
-  { id: 'dashboard',  label: 'Dashboard',               icon: LayoutDashboard },
-  { id: 'settings',   label: 'Account Settings',        icon: Settings },
+  { id: 'upload',      label: 'Загрузка и обработка',    icon: Upload },
+  { id: 'playback',    label: 'Воспроизведение аудио',   icon: Play },
+  { id: 'editing',     label: 'Редактирование слов',      icon: Type },
+  { id: 'word-popup',  label: 'Редактор слова (расш.)',  icon: Type },
+  { id: 'table-view',  label: 'Табличный вид',            icon: Table2 },
+  { id: 'speakers',    label: 'Управление спикерами',     icon: Users },
+  { id: 'paragraphs',  label: 'Абзацы',                  icon: Scissors },
+  { id: 'annotations', label: 'Аннотации',               icon: StickyNote },
+  { id: 'search',      label: 'Поиск и замена',           icon: Search },
+  { id: 'fillers',     label: 'Слова-паразиты',           icon: Eraser },
+  { id: 'selection',   label: 'Выделение слов',           icon: MousePointer2 },
+  { id: 'export',      label: 'Экспорт и публикация',    icon: Download },
+  { id: 'glossary',    label: 'Глоссарий',               icon: BookOpen },
+  { id: 'saving',      label: 'Сохранение',              icon: Save },
+  { id: 'shortcuts',   label: 'Горячие клавиши',         icon: Keyboard },
+  { id: 'history',     label: 'Отмена и история',        icon: History },
+  { id: 'tour',        label: 'Обучающий тур',           icon: MapPin },
+  { id: 'dashboard',  label: 'Панель управления',        icon: LayoutDashboard },
+  { id: 'settings',   label: 'Настройки аккаунта',       icon: Settings },
 ];
 
 const K = ({ children }) => (
@@ -88,8 +89,8 @@ const Help = () => {
   const observerRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Help — Transcriber Pro';
-    return () => { document.title = 'Transcriber Pro — Speech to Text'; };
+    document.title = 'Справка — Transcriber Pro';
+    return () => { document.title = 'Transcriber Pro'; };
   }, []);
 
   useEffect(() => {
@@ -107,18 +108,18 @@ const Help = () => {
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <div className="min-h-screen bg-bg-primary">
+    <div className="min-h-screen bg-bg-primary flex flex-col">
       <Nav />
-      <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="max-w-6xl mx-auto px-4 py-10 flex-1">
 
         {/* Hero */}
         <div className="mb-10">
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-text-tertiary hover:text-text-secondary mb-6 transition-colors">
-            <ArrowLeft size={14} /> Back to home
+            <ArrowLeft size={14} /> На главную
           </Link>
-          <h1 className="text-4xl font-bold text-text-primary mb-3">How to use Transcriber Pro</h1>
+          <h1 className="text-4xl font-bold text-text-primary mb-3">Как пользоваться Transcriber Pro</h1>
           <p className="text-text-secondary text-lg max-w-2xl">
-            Complete reference for every feature — upload, edit, manage speakers, export, and everything in between.
+            Полный справочник по всем функциям — загрузка, редактирование, управление спикерами, экспорт и всё остальное.
           </p>
         </div>
 
@@ -148,266 +149,267 @@ const Help = () => {
           <div className="flex-1 min-w-0 space-y-6">
 
             {/* ── Upload ── */}
-            <Section id="upload" title="Upload & Processing" icon={Upload} illustration={<IllustrationUpload />}>
-              <p className="text-sm text-text-secondary">Upload your audio or video file to get started. Processing typically takes 1–3 minutes depending on file length.</p>
+            <Section id="upload" title="Загрузка и обработка" icon={Upload} illustration={<IllustrationUpload />}>
+              <p className="text-sm text-text-secondary">Загрузите аудио- или видеофайл для начала работы. Обработка обычно занимает 1–3 минуты в зависимости от длины файла.</p>
               <div className="space-y-2">
-                <Step n="1">Click <strong className="text-text-primary">Upload</strong> in the navigation bar or drag a file onto the upload zone.</Step>
-                <Step n="2">Supported formats: <strong className="text-text-primary">MP3, WAV, M4A, MP4, WEBM, OGG</strong>. File size limit depends on your plan.</Step>
-                <Step n="3">Transcription starts automatically. You'll be redirected to the editor once it's complete.</Step>
+                <Step n="1">Нажмите <strong className="text-text-primary">Загрузить</strong> в панели навигации или перетащите файл в зону загрузки.</Step>
+                <Step n="2">Поддерживаемые форматы: <strong className="text-text-primary">MP3, WAV, M4A, MP4, WEBM, OGG</strong>. Максимальный размер файла зависит от вашего тарифа.</Step>
+                <Step n="3">Транскрипция начнётся автоматически. После завершения вы будете перенаправлены в редактор.</Step>
               </div>
-              <Tip>For best results, use a clean recording with minimal background noise. Mono audio at 16 kHz+ gives the best accuracy.</Tip>
+              <Tip>Для лучших результатов используйте чистую запись с минимальным фоновым шумом. Моно-аудио с частотой 16 кГц и выше даёт наибольшую точность.</Tip>
             </Section>
 
             {/* ── Playback ── */}
-            <Section id="playback" title="Audio Playback" icon={Play} illustration={<IllustrationPlayback />}>
-              <p className="text-sm text-text-secondary">The audio player syncs with the transcript — the current word is highlighted as the audio plays.</p>
+            <Section id="playback" title="Воспроизведение аудио" icon={Play} illustration={<IllustrationPlayback />}>
+              <p className="text-sm text-text-secondary">Аудиоплеер синхронизирован с транскрипцией — текущее слово подсвечивается по мере воспроизведения.</p>
               <div className="space-y-2">
-                <Step n="1">Press <K>Space</K> to play or pause (when not editing text). Use <K>←</K> <K>→</K> arrow keys to skip ±5 seconds.</Step>
-                <Step n="2">Click any word in the transcript to jump the audio to that exact moment.</Step>
-                <Step n="3">Click the progress bar to seek to any position. Change playback speed with the speed selector (0.5× – 2×).</Step>
+                <Step n="1">Нажмите <K>Пробел</K> для воспроизведения или паузы (когда не редактируете текст). Используйте <K>←</K> <K>→</K> для перемотки на ±5 секунд.</Step>
+                <Step n="2">Щёлкните по любому слову в транскрипции, чтобы перейти к этому моменту в аудио.</Step>
+                <Step n="3">Щёлкните по прогресс-бару для перехода к любой позиции. Измените скорость воспроизведения с помощью селектора (0.5× – 2×).</Step>
               </div>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="Volume slider"><Volume2 size={12} className="inline mr-1" />Drag the volume slider on the right side of the player to adjust audio volume.</Row>
-                <Row label="Click current time">Click the time display (e.g. <span className="font-mono text-xs bg-bg-tertiary px-1 rounded">0:42</span>) to type an exact timestamp and jump to it.</Row>
-                <Row label="Word highlight">The active word gets an amber highlight that follows playback in real time.</Row>
+                <Row label="Громкость"><Volume2 size={12} className="inline mr-1" />Перетащите ползунок громкости справа от плеера для регулировки уровня звука.</Row>
+                <Row label="Текущее время">Нажмите на отображение времени (например <span className="font-mono text-xs bg-bg-tertiary px-1 rounded">0:42</span>), чтобы ввести точную метку и перейти к ней.</Row>
+                <Row label="Подсветка слова">Активное слово выделяется янтарным цветом и следует за воспроизведением в реальном времени.</Row>
               </div>
             </Section>
 
             {/* ── Editing ── */}
-            <Section id="editing" title="Editing Words" icon={Type} illustration={<IllustrationWordEdit />}>
-              <p className="text-sm text-text-secondary">Fix transcription errors directly in the transcript view using quick edit or the full word editor.</p>
+            <Section id="editing" title="Редактирование слов" icon={Type} illustration={<IllustrationWordEdit />}>
+              <p className="text-sm text-text-secondary">Исправляйте ошибки транскрипции прямо в просмотре с помощью быстрого редактирования или полного редактора слов.</p>
               <div className="space-y-2">
-                <Step n="1"><strong className="text-text-primary">Double-click</strong> any word to enter quick edit mode — type your correction and press <K>Enter</K> or click away to confirm.</Step>
-                <Step n="2"><strong className="text-text-primary">Alt+Click</strong> opens the advanced Word Editor popup with full controls (see next section).</Step>
-                <Step n="3">Press <K>Esc</K> to cancel any edit without saving changes.</Step>
+                <Step n="1"><strong className="text-text-primary">Двойной щелчок</strong> по любому слову переходит в режим быстрого редактирования — введите исправление и нажмите <K>Enter</K> или кликните в сторону для подтверждения.</Step>
+                <Step n="2"><strong className="text-text-primary">Alt+Клик</strong> открывает расширенный редактор слова со всеми элементами управления (см. следующий раздел).</Step>
+                <Step n="3">Нажмите <K>Esc</K> для отмены любого редактирования без сохранения изменений.</Step>
               </div>
-              <Tip>Enable <strong className="text-text-primary">Verbatim mode</strong> (toolbar eye icon) to show all words including deleted filler words.</Tip>
+              <Tip>Включите <strong className="text-text-primary">Дословный режим</strong> (значок глаза на панели), чтобы показать все слова, включая удалённые слова-паразиты.</Tip>
             </Section>
 
             {/* ── Word Popup ── */}
-            <Section id="word-popup" title="Word Editor (Advanced)" icon={Type}>
+            <Section id="word-popup" title="Редактор слова (расширенный)" icon={Type}>
               <p className="text-sm text-text-secondary">
-                <strong className="text-text-primary">Alt+Click</strong> any word to open the full Word Editor. It gives you precise control over text, timing, and structure.
+                <strong className="text-text-primary">Alt+Клик</strong> по любому слову открывает полный редактор слова с точным контролем над текстом, временем и структурой.
               </p>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="Edit text">Change the word's text. Press <K>Ctrl+Enter</K> to save.</Row>
-                <Row label="Edit timestamps">Adjust the exact start and end time for the word using the time inputs.</Row>
-                <Row label="Confidence">A colour bar shows the transcription engine's confidence: green (≥80%), yellow (≥50%), red (&lt;50%). Low-confidence words are most likely to contain errors.</Row>
-                <Row label="Merge left"><K>Ctrl+←</K> — merges this word with the previous one, combining their text and time range.</Row>
-                <Row label="Merge right"><K>Ctrl+→</K> — merges this word with the next one.</Row>
-                <Row label="Split word">Click the <strong className="text-text-primary">Split</strong> button to split the word at the cursor position into two separate words.</Row>
-                <Row label="Insert after">Adds a new empty word immediately after this one. Fill in text and timestamps.</Row>
-                <Row label="Delete word"><K>Ctrl+D</K> — removes the word from the transcript (it's hidden, not permanently deleted; restore via undo).</Row>
-                <Row label="Split paragraph">Splits the current paragraph at this word's position, creating two separate paragraphs.</Row>
-                <Row label="Change speaker">Use the speaker dropdown inside the popup to reassign this word's paragraph to a different speaker.</Row>
+                <Row label="Редактировать текст">Изменить текст слова. Нажмите <K>Ctrl+Enter</K> для сохранения.</Row>
+                <Row label="Редактировать метки">Настройте точное время начала и конца слова с помощью полей ввода.</Row>
+                <Row label="Уверенность">Цветная полоска показывает уверенность движка: зелёный (≥80%), жёлтый (≥50%), красный (&lt;50%). Слова с низкой уверенностью скорее всего содержат ошибки.</Row>
+                <Row label="Объединить влево"><K>Ctrl+←</K> — объединяет это слово с предыдущим, комбинируя текст и временной диапазон.</Row>
+                <Row label="Объединить вправо"><K>Ctrl+→</K> — объединяет это слово со следующим.</Row>
+                <Row label="Разбить слово">Нажмите кнопку <strong className="text-text-primary">Разбить</strong>, чтобы разделить слово в позиции курсора на два отдельных слова.</Row>
+                <Row label="Вставить после">Добавляет новое пустое слово сразу после текущего. Заполните текст и метки времени.</Row>
+                <Row label="Удалить слово"><K>Ctrl+D</K> — удаляет слово из транскрипции (оно скрыто, не удалено навсегда; восстановите через отмену).</Row>
+                <Row label="Разбить абзац">Разбивает текущий абзац в позиции этого слова, создавая два отдельных абзаца.</Row>
+                <Row label="Изменить спикера">Используйте выпадающий список спикеров в попапе, чтобы переназначить абзац этого слова другому спикеру.</Row>
               </div>
-              <Tip>All changes in the Word Editor are undoable — press Ctrl+Z if you make a mistake.</Tip>
+              <Tip>Все изменения в редакторе слова можно отменить — нажмите Ctrl+Z если допустили ошибку.</Tip>
             </Section>
 
             {/* ── Table View ── */}
-            <Section id="table-view" title="Table View" icon={Table2}>
+            <Section id="table-view" title="Табличный вид" icon={Table2}>
               <p className="text-sm text-text-secondary">
-                Each paragraph can be expanded into a table that shows every word with its exact timestamps. This is the most granular editing mode.
+                Каждый абзац можно развернуть в таблицу, отображающую все слова с точными временными метками. Это наиболее детальный режим редактирования.
               </p>
               <div className="space-y-2">
-                <Step n="1">Click the expand (⊞) icon on the right side of any paragraph header to open its Table View.</Step>
-                <Step n="2">Each row shows one word with editable text, start time, and end time. Click any cell to edit it inline.</Step>
-                <Step n="3">Select rows via checkboxes (or by focusing a row and pressing <K>Space</K>), then use the toolbar buttons to <strong className="text-text-primary">Merge selected</strong>, <strong className="text-text-primary">Delete selected</strong>, or <strong className="text-text-primary">Add word</strong> at the end.</Step>
+                <Step n="1">Щёлкните значок развёртывания (⊞) справа в заголовке абзаца, чтобы открыть табличный вид.</Step>
+                <Step n="2">Каждая строка показывает одно слово с редактируемым текстом, временем начала и конца. Щёлкните любую ячейку для редактирования.</Step>
+                <Step n="3">Выделите строки с помощью чекбоксов (или сфокусировавшись на строке и нажав <K>Пробел</K>), затем используйте кнопки для <strong className="text-text-primary">объединения выбранных</strong>, <strong className="text-text-primary">удаления выбранных</strong> или <strong className="text-text-primary">добавления слова</strong> в конец.</Step>
               </div>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="Update word">Click a word cell to edit its text. Press <K>Tab</K> to move to the next row's word cell.</Row>
-                <Row label="Edit timing">Click a time cell to change the word's start or end timestamp.</Row>
-                <Row label="Hover insert">Hover near the border between two rows — an accent line appears. A floating <strong>+</strong> button follows the cursor; click it to insert a blank word at that exact position.</Row>
-                <Row label="Delete rows">Select rows and click "Delete selected", or press <K>Delete</K> key with rows selected.</Row>
-                <Row label="Merge words">Select 2+ rows and click "Merge selected" to combine them into one word.</Row>
-                <Row label="Invalid timestamps">A row highlighted in red means the word's start time is ≥ its end time — fix to proceed.</Row>
-                <Row label="Keyboard"><K>Space</K> toggles selected on focused row · <K>Delete</K> deletes selected · <K>Esc</K> deselects all (or collapses if nothing selected) · <K>Ctrl+Z</K>/<K>Ctrl+Shift+Z</K> undo/redo</Row>
+                <Row label="Изменить слово">Щёлкните ячейку слова для редактирования текста. Нажмите <K>Tab</K> для перехода к следующей ячейке слова.</Row>
+                <Row label="Редактировать время">Щёлкните ячейку времени для изменения метки начала или конца слова.</Row>
+                <Row label="Вставка при наведении">Наведите курсор на границу между двумя строками — появится акцентная линия. Кнопка <strong>+</strong> следует за курсором; нажмите её для вставки пустого слова в эту позицию.</Row>
+                <Row label="Удалить строки">Выберите строки и нажмите «Удалить выбранные» или нажмите <K>Delete</K> при выбранных строках.</Row>
+                <Row label="Объединить слова">Выберите 2+ строки и нажмите «Объединить выбранные» для слияния в одно слово.</Row>
+                <Row label="Неверные метки">Строка, выделенная красным, означает, что время начала слова ≥ времени конца — исправьте для продолжения.</Row>
+                <Row label="Клавиатура"><K>Пробел</K> переключает выделение на сфокусированной строке · <K>Delete</K> удаляет выбранные · <K>Esc</K> снимает выделение (или сворачивает если ничего не выбрано) · <K>Ctrl+Z</K>/<K>Ctrl+Shift+Z</K> отмена/повтор</Row>
               </div>
-              <Tip>Table View is useful when you need to fix timestamps after manually editing words, or add words that were missed by the transcription engine.</Tip>
+              <Tip>Табличный вид полезен когда нужно исправить временные метки после ручного редактирования или добавить слова, пропущенные движком транскрипции.</Tip>
             </Section>
 
             {/* ── Speakers ── */}
-            <Section id="speakers" title="Managing Speakers" icon={Users} illustration={<IllustrationSpeakers />}>
-              <p className="text-sm text-text-secondary">Speakers are automatically detected and color-coded. Rename them and reassign paragraphs as needed.</p>
+            <Section id="speakers" title="Управление спикерами" icon={Users} illustration={<IllustrationSpeakers />}>
+              <p className="text-sm text-text-secondary">Спикеры определяются автоматически и обозначаются цветом. Переименуйте их и переназначьте абзацы по необходимости.</p>
               <div className="space-y-2">
-                <Step n="1"><strong className="text-text-primary">Double-click</strong> a speaker pill (e.g. <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-500">Speaker A</span>) directly in the transcript to rename it inline.</Step>
-                <Step n="2">Use the <strong className="text-text-primary">Speakers sidebar</strong> (right panel) to rename speakers (click directly in the name field, press Enter or click away) or merge two speakers into one.</Step>
-                <Step n="3"><strong className="text-text-primary">Right-click</strong> any paragraph to open a context menu where you can reassign it to a different speaker or create a new speaker on the fly.</Step>
+                <Step n="1"><strong className="text-text-primary">Двойной щелчок</strong> по значку спикера (например <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-500">Спикер А</span>) прямо в транскрипции для переименования.</Step>
+                <Step n="2">Используйте <strong className="text-text-primary">панель спикеров</strong> (правая панель) для переименования (кликните в поле имени, нажмите Enter или кликните в сторону) или для объединения двух спикеров в одного.</Step>
+                <Step n="3"><strong className="text-text-primary">Правый клик</strong> по любому абзацу открывает контекстное меню, где можно переназначить его другому спикеру или создать нового.</Step>
               </div>
-              <Tip>Merging speakers is useful when the same person was detected as two different speakers. All their paragraphs will be combined under one name.</Tip>
+              <Tip>Объединение спикеров полезно, когда один и тот же человек был определён как два разных спикера. Все их абзацы будут объединены под одним именем.</Tip>
             </Section>
 
             {/* ── Paragraphs ── */}
-            <Section id="paragraphs" title="Paragraphs" icon={Scissors} illustration={<IllustrationSplit />}>
-              <p className="text-sm text-text-secondary">Paragraphs represent speaker turns. Split, merge, and bulk-edit them as needed.</p>
+            <Section id="paragraphs" title="Абзацы" icon={Scissors} illustration={<IllustrationSplit />}>
+              <p className="text-sm text-text-secondary">Абзацы представляют реплики спикеров. Разбивайте, объединяйте и редактируйте их по необходимости.</p>
               <div className="space-y-2">
-                <Step n="1"><strong className="text-text-primary">Split:</strong> Hold <K>Alt</K> and hover over a paragraph. Thin vertical dividers appear between words — click one to split the paragraph at that point.</Step>
-                <Step n="2"><strong className="text-text-primary">Split from Word Editor:</strong> Alt+Click a word and use the "Split paragraph" button to split at that word's position.</Step>
-                <Step n="3"><strong className="text-text-primary">Merge:</strong> Click the ↑ merge button at the top of a paragraph to merge it with the previous one (same speaker only).</Step>
-                <Step n="4"><strong className="text-text-primary">Bulk edit:</strong> Click the edit (✏) icon to open a text editor for the whole paragraph — useful for rephrasing multiple words at once.</Step>
+                <Step n="1"><strong className="text-text-primary">Разбить:</strong> Удерживайте <K>Alt</K> и наведите курсор на абзац. Между словами появятся тонкие вертикальные разделители — щёлкните один для разбивки абзаца.</Step>
+                <Step n="2"><strong className="text-text-primary">Разбить через редактор слова:</strong> Alt+Клик по слову и используйте кнопку «Разбить абзац» для разбивки в позиции этого слова.</Step>
+                <Step n="3"><strong className="text-text-primary">Объединить:</strong> Нажмите кнопку слияния ↑ вверху абзаца для объединения с предыдущим (только одинаковый спикер).</Step>
+                <Step n="4"><strong className="text-text-primary">Массовое редактирование:</strong> Нажмите значок редактирования (✏) для открытия текстового редактора всего абзаца — удобно для перефразирования нескольких слов сразу.</Step>
               </div>
-              <Tip>Use right-click on a paragraph to quickly reassign its speaker without opening the Speakers sidebar.</Tip>
+              <Tip>Используйте правый клик по абзацу для быстрого переназначения спикера без открытия панели спикеров.</Tip>
             </Section>
 
             {/* ── Annotations ── */}
-            <Section id="annotations" title="Annotations" icon={StickyNote}>
+            <Section id="annotations" title="Аннотации" icon={StickyNote}>
               <p className="text-sm text-text-secondary">
-                Attach free-text notes or tags to any paragraph. Useful for flagging unclear audio, marking key moments, or leaving editing notes.
+                Добавляйте произвольные заметки или теги к любому абзацу. Полезно для пометки неразборчивого аудио, ключевых моментов или редакторских заметок.
               </p>
               <div className="space-y-2">
-                <Step n="1">Hover over a paragraph to reveal the annotation button (sticky note icon) in the top-right corner.</Step>
-                <Step n="2">Click it to open the annotation editor. Type a free-text note and/or click preset tags: <strong className="text-text-primary">off the record</strong>, <strong className="text-text-primary">factcheck</strong>, <strong className="text-text-primary">unclear</strong>, <strong className="text-text-primary">follow up</strong>.</Step>
-                <Step n="3">The annotation appears as a coloured sticker on the paragraph. Click it again to edit or click <strong className="text-text-primary">Remove</strong> to delete it.</Step>
+                <Step n="1">Наведите курсор на абзац — в правом верхнем углу появится кнопка аннотации (значок стикера).</Step>
+                <Step n="2">Щёлкните её для открытия редактора аннотаций. Введите произвольный текст и/или нажмите готовые теги: <strong className="text-text-primary">не для записи</strong>, <strong className="text-text-primary">фактчек</strong>, <strong className="text-text-primary">неразборчиво</strong>, <strong className="text-text-primary">уточнить</strong>.</Step>
+                <Step n="3">Аннотация отображается в виде цветного стикера на абзаце. Щёлкните снова для редактирования или нажмите <strong className="text-text-primary">Удалить</strong> для удаления.</Step>
               </div>
-              <Tip>Annotations are saved with the transcript but do not appear in any export format — they're editor-only notes.</Tip>
+              <Tip>Аннотации сохраняются вместе с транскрипцией, но не отображаются ни в одном формате экспорта — это заметки только для редактора.</Tip>
             </Section>
 
             {/* ── Search ── */}
-            <Section id="search" title="Search & Replace" icon={Search} illustration={<IllustrationSearch />}>
-              <p className="text-sm text-text-secondary">Find and fix recurring errors across the entire transcript instantly.</p>
+            <Section id="search" title="Поиск и замена" icon={Search} illustration={<IllustrationSearch />}>
+              <p className="text-sm text-text-secondary">Находите и исправляйте повторяющиеся ошибки по всей транскрипции мгновенно.</p>
               <div className="space-y-2">
-                <Step n="1">Press <K>Ctrl+F</K> to open search. All matches are highlighted. Press again to close (query is preserved).</Step>
-                <Step n="2">Navigate with <K>Enter</K> / <K>Shift+Enter</K>, or <K>F3</K> / <K>Shift+F3</K>.</Step>
-                <Step n="3">Press <K>Ctrl+H</K> to switch to search-and-replace mode. Use <strong className="text-text-primary">Replace</strong> for the current match or <strong className="text-text-primary">Replace all</strong> for all occurrences at once.</Step>
+                <Step n="1">Нажмите <K>Ctrl+F</K> для открытия поиска. Все совпадения подсвечиваются. Нажмите снова для закрытия (запрос сохраняется).</Step>
+                <Step n="2">Навигация с помощью <K>Enter</K> / <K>Shift+Enter</K>, или <K>F3</K> / <K>Shift+F3</K>.</Step>
+                <Step n="3">Нажмите <K>Ctrl+H</K> для перехода в режим поиска и замены. Используйте <strong className="text-text-primary">Заменить</strong> для текущего совпадения или <strong className="text-text-primary">Заменить все</strong> для всех вхождений сразу.</Step>
               </div>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="Match case">Only find words with exact capitalisation.</Row>
-                <Row label="Whole word">Only match complete words, not substrings (e.g. "the" won't match "there").</Row>
-                <Row label="Close"><K>Esc</K> or clicking × hides the panel. The search query is remembered so you can reopen it quickly.</Row>
+                <Row label="С учётом регистра">Искать слова только с точным совпадением регистра.</Row>
+                <Row label="Целое слово">Совпадать только целые слова, не подстроки (например «на» не совпадёт с «начало»).</Row>
+                <Row label="Закрыть"><K>Esc</K> или нажатие × скрывает панель. Поисковый запрос сохраняется для быстрого повторного открытия.</Row>
               </div>
             </Section>
 
             {/* ── Filler Words ── */}
-            <Section id="fillers" title="Filler Words Cleaner" icon={Eraser}>
+            <Section id="fillers" title="Очистка слов-паразитов" icon={Eraser}>
               <p className="text-sm text-text-secondary">
-                Automatically detect and bulk-remove common filler words (uh, um, like, you know…) from the entire transcript in one step.
+                Автоматически обнаруживайте и массово удаляйте распространённые слова-паразиты (эм, ну, типа, вот…) из всей транскрипции за один шаг.
               </p>
               <div className="space-y-2">
-                <Step n="1">Click the <strong className="text-text-primary">eraser icon</strong> (<Eraser size={12} className="inline" />) in the editor toolbar to open the Filler Words modal.</Step>
-                <Step n="2">The modal scans the transcript and shows all detected filler words grouped by type, with counts.</Step>
-                <Step n="3">Check or uncheck individual filler types. Click <strong className="text-text-primary">Remove selected</strong> to delete them all at once.</Step>
+                <Step n="1">Нажмите <strong className="text-text-primary">значок ластика</strong> (<Eraser size={12} className="inline" />) на панели редактора для открытия модального окна слов-паразитов.</Step>
+                <Step n="2">Модальное окно сканирует транскрипцию и показывает все обнаруженные слова-паразиты по типам с количеством.</Step>
+                <Step n="3">Включите или отключите отдельные типы. Нажмите <strong className="text-text-primary">Удалить выбранные</strong> для их удаления сразу.</Step>
               </div>
-              <Tip>Removed filler words are still recoverable via Undo (Ctrl+Z). Enable Verbatim mode to see them again after removal.</Tip>
+              <Tip>Удалённые слова-паразиты можно восстановить через отмену (Ctrl+Z). Включите дословный режим, чтобы снова увидеть их после удаления.</Tip>
             </Section>
 
             {/* ── Selection ── */}
-            <Section id="selection" title="Selecting Words" icon={MousePointer2}>
-              <p className="text-sm text-text-secondary">Select multiple words to act on them as a group — delete, copy, or mark as a quote.</p>
+            <Section id="selection" title="Выделение слов" icon={MousePointer2}>
+              <p className="text-sm text-text-secondary">Выделяйте несколько слов для групповых действий — удаления, копирования или отметки как цитаты.</p>
               <div className="space-y-2">
-                <Step n="1"><strong className="text-text-primary">Shift+Click</strong> a word to select a range from the anchor to the clicked word (works across paragraph boundaries).</Step>
-                <Step n="2"><strong className="text-text-primary">Ctrl+Click</strong> to toggle individual words on/off without losing the rest of the selection.</Step>
-                <Step n="3">A floating toolbar appears at the bottom of the screen showing the selection count. Buttons: <strong className="text-text-primary">Mark as quote</strong> and <strong className="text-text-primary">Clear</strong> (deselect all).</Step>
+                <Step n="1"><strong className="text-text-primary">Shift+Клик</strong> по слову для выделения диапазона от якоря до щёлкнутого слова (работает через границы абзацев).</Step>
+                <Step n="2"><strong className="text-text-primary">Ctrl+Клик</strong> для переключения отдельных слов без потери остального выделения.</Step>
+                <Step n="3">В нижней части экрана появляется плавающая панель с количеством выделенных слов. Кнопки: <strong className="text-text-primary">Отметить как цитату</strong> и <strong className="text-text-primary">Очистить</strong> (снять выделение).</Step>
               </div>
-              <Tip>Marked quotes appear in the Export sidebar with speaker name and timestamp. You can copy all quotes at once as a formatted block.</Tip>
+              <Tip>Отмеченные цитаты отображаются на панели экспорта с именем спикера и временной меткой. Вы можете скопировать все цитаты сразу как форматированный блок.</Tip>
             </Section>
 
             {/* ── Export ── */}
-            <Section id="export" title="Export & Share" icon={Download}>
-              <p className="text-sm text-text-secondary">Export your finished transcript in multiple formats or share a read-only link.</p>
+            <Section id="export" title="Экспорт и публикация" icon={Download}>
+              <p className="text-sm text-text-secondary">Экспортируйте готовую транскрипцию в нескольких форматах или поделитесь ссылкой только для чтения.</p>
               <div className="space-y-2">
-                <Step n="1">Open the <strong className="text-text-primary">Export</strong> panel on the right side of the editor.</Step>
-                <Step n="2">Click <strong className="text-text-primary">Copy text</strong> to copy the entire transcript as plain text to the clipboard — no file download needed.</Step>
-                <Step n="3">Choose a download format and click the button to export a file.</Step>
+                <Step n="1">Откройте панель <strong className="text-text-primary">Экспорт</strong> справа в редакторе.</Step>
+                <Step n="2">Нажмите <strong className="text-text-primary">Копировать текст</strong> для копирования всей транскрипции как обычный текст в буфер обмена — без скачивания файла.</Step>
+                <Step n="3">Выберите формат и нажмите кнопку для экспорта файла.</Step>
               </div>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="DOCX">Microsoft Word document with speaker labels and paragraph formatting.</Row>
-                <Row label="TXT">Plain text, one paragraph per line with speaker prefix.</Row>
-                <Row label="SRT">Subtitle file — one word or phrase per cue with timestamps. For video captions.</Row>
-                <Row label="VTT">WebVTT subtitle format, compatible with HTML5 video players.</Row>
-                <Row label="JSON">Full structured data including every word with start/end timestamps. For developers.</Row>
-                <Row label="PDF">Formatted PDF document with speaker labels.</Row>
-                <Row label="Share link">Click <strong>Share</strong> in the toolbar header to generate a public read-only link. Viewers don't need an account.</Row>
-                <Row label="Quotes panel">Marked quotes appear below the export buttons. Hover a quote to reveal: a <strong className="text-text-primary">▶ play</strong> button (seeks the audio to that moment) and a <strong className="text-text-primary">delete</strong> button (removes the quote mark).</Row>
-                <Row label="Copy all quotes">Click "Copy all" in the Quotes panel header to copy every quote as a formatted block (<code className="text-xs bg-bg-tertiary px-1 rounded">[Speaker, 0:42] "text"</code>).</Row>
+                <Row label="DOCX">Документ Microsoft Word с метками спикеров и форматированием абзацев.</Row>
+                <Row label="TXT">Обычный текст, один абзац в строке с префиксом спикера.</Row>
+                <Row label="SRT">Файл субтитров — одно слово или фраза на реплику с временными метками. Для видеосубтитров.</Row>
+                <Row label="VTT">Формат субтитров WebVTT, совместимый с HTML5-видеоплеерами.</Row>
+                <Row label="JSON">Полные структурированные данные с каждым словом и метками начала/конца. Для разработчиков.</Row>
+                <Row label="PDF">Форматированный PDF-документ с метками спикеров.</Row>
+                <Row label="Ссылка">Нажмите <strong>Поделиться</strong> в шапке для создания публичной ссылки только для чтения. Просмотр без регистрации.</Row>
+                <Row label="Панель цитат">Отмеченные цитаты отображаются под кнопками экспорта. При наведении на цитату появляются: кнопка <strong className="text-text-primary">▶ воспроизвести</strong> (переходит к моменту) и кнопка <strong className="text-text-primary">удалить</strong> (снимает отметку).</Row>
+                <Row label="Копировать все цитаты">Нажмите «Копировать все» в заголовке панели цитат для копирования всех цитат как форматированный блок (<code className="text-xs bg-bg-tertiary px-1 rounded">[Спикер, 0:42] "текст"</code>).</Row>
               </div>
             </Section>
 
             {/* ── Glossary ── */}
-            <Section id="glossary" title="Glossary" icon={BookOpen}>
+            <Section id="glossary" title="Глоссарий" icon={BookOpen}>
               <p className="text-sm text-text-secondary">
-                Add domain-specific words, names, or acronyms to the glossary so the transcription engine handles them correctly.
+                Добавляйте специфические слова, имена или аббревиатуры в глоссарий, чтобы движок транскрипции правильно их обрабатывал.
               </p>
               <div className="space-y-2">
-                <Step n="1">Click the <strong className="text-text-primary">book icon</strong> (<BookOpen size={12} className="inline" />) in the editor toolbar to open the Glossary panel.</Step>
-                <Step n="2">Add entries: word or phrase, optional phonetic hint, and optional replacement text.</Step>
-                <Step n="3">The glossary is saved to your account and applied to future transcriptions automatically.</Step>
+                <Step n="1">Нажмите <strong className="text-text-primary">значок книги</strong> (<BookOpen size={12} className="inline" />) на панели редактора для открытия глоссария.</Step>
+                <Step n="2">Добавьте записи: слово или фраза, необязательная фонетическая подсказка и необязательный текст замены.</Step>
+                <Step n="3">Глоссарий сохраняется в вашем аккаунте и автоматически применяется к последующим транскрипциям.</Step>
               </div>
-              <Tip>Use the glossary for proper nouns, technical terms, or abbreviations that are frequently mis-transcribed (e.g. "API" → "A P I").</Tip>
+              <Tip>Используйте глоссарий для имён собственных, технических терминов или аббревиатур, которые часто транскрибируются неверно (например «API» → «А П И»).</Tip>
             </Section>
 
             {/* ── Saving ── */}
-            <Section id="saving" title="Saving" icon={Save}>
-              <p className="text-sm text-text-secondary">Changes are tracked in multiple ways — auto-save to browser, manual save to server, and full version history.</p>
+            <Section id="saving" title="Сохранение" icon={Save}>
+              <p className="text-sm text-text-secondary">Изменения отслеживаются несколькими способами — автосохранение в браузере, ручное сохранение на сервере и полная история версий.</p>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="Browser draft">Every edit is instantly saved as a draft in your browser's local storage. If you close the tab and reopen it, your unsaved changes are restored automatically.</Row>
-                <Row label="Auto-save">After each edit, a server save is scheduled automatically after a short delay (a few seconds of inactivity).</Row>
-                <Row label="Manual Save button">Click the <strong>Save</strong> button in the toolbar to save immediately. The button is disabled during a cooldown period after the last save to avoid rapid repeated requests.</Row>
-                <Row label="Cooldown timer">The Save button shows a countdown (e.g. <span className="font-mono text-xs bg-bg-tertiary px-1 rounded">Save (4s)</span>) while waiting. Once it reaches zero, saving is available again.</Row>
-                <Row label="Saved indicator">After a successful save, the button briefly shows a ✓ checkmark.</Row>
-                <Row label="Unsaved indicator">If there are unsaved changes, the History count in the toolbar reflects them. The Save button becomes active.</Row>
+                <Row label="Черновик в браузере">Каждое редактирование мгновенно сохраняется как черновик в локальном хранилище браузера. Если закрыть вкладку и снова открыть, несохранённые изменения восстановятся автоматически.</Row>
+                <Row label="Автосохранение">После каждого редактирования автоматически планируется сохранение на сервер после короткой задержки (несколько секунд бездействия).</Row>
+                <Row label="Кнопка сохранения">Нажмите кнопку <strong>Сохранить</strong> на панели для немедленного сохранения. Кнопка отключена в период ожидания после последнего сохранения.</Row>
+                <Row label="Таймер ожидания">Кнопка сохранения показывает обратный отсчёт (например <span className="font-mono text-xs bg-bg-tertiary px-1 rounded">Сохранить (4с)</span>) во время ожидания. После достижения нуля сохранение снова доступно.</Row>
+                <Row label="Индикатор сохранения">После успешного сохранения кнопка на короткое время показывает галочку ✓.</Row>
+                <Row label="Индикатор изменений">Если есть несохранённые изменения, счётчик истории на панели это отражает. Кнопка сохранения становится активной.</Row>
               </div>
-              <Tip>Even if you don't click Save, the browser draft protects your work. Server saves are what create entries in the version History panel.</Tip>
+              <Tip>Даже если вы не нажмёте сохранить, черновик в браузере защитит вашу работу. Сохранения на сервере создают записи в панели истории версий.</Tip>
             </Section>
 
             {/* ── Shortcuts ── */}
-            <Section id="shortcuts" title="Keyboard Shortcuts" icon={Keyboard}>
+            <Section id="shortcuts" title="Горячие клавиши" icon={Keyboard}>
               <ShortcutsTable />
             </Section>
 
             {/* ── History ── */}
-            <Section id="history" title="Undo & History" icon={History}>
-              <p className="text-sm text-text-secondary">Every change is tracked. Undo individual steps or jump back to any past version.</p>
+            <Section id="history" title="Отмена и история" icon={History}>
+              <p className="text-sm text-text-secondary">Каждое изменение отслеживается. Отменяйте отдельные шаги или возвращайтесь к любой прошлой версии.</p>
               <div className="space-y-2">
-                <Step n="1">Press <K>Ctrl+Z</K> to undo the last change. <K>Ctrl+Shift+Z</K> to redo.</Step>
-                <Step n="2">Click the <strong className="text-text-primary">History</strong> button (clock icon) in the toolbar to open the full version history panel.</Step>
-                <Step n="3">Each entry in the panel shows the action name and time. Click any entry to instantly restore that version.</Step>
+                <Step n="1">Нажмите <K>Ctrl+Z</K> для отмены последнего изменения. <K>Ctrl+Shift+Z</K> для повтора.</Step>
+                <Step n="2">Нажмите кнопку <strong className="text-text-primary">История</strong> (значок часов) на панели для открытия полной истории версий.</Step>
+                <Step n="3">Каждая запись в панели показывает название действия и время. Нажмите любую запись для мгновенного восстановления этой версии.</Step>
               </div>
-              <Tip>The history panel shows all server-saved versions. Browser-only drafts (not yet saved) are not listed but are still protected by the local draft.</Tip>
+              <Tip>В панели истории показаны все версии, сохранённые на сервере. Черновики только в браузере (ещё не сохранённые) не перечислены, но защищены локальным черновиком.</Tip>
             </Section>
 
             {/* ── Tour ── */}
-            <Section id="tour" title="Guided Tour" icon={MapPin}>
+            <Section id="tour" title="Обучающий тур" icon={MapPin}>
               <p className="text-sm text-text-secondary">
-                New to the editor? The built-in guided tour walks you through all major features step-by-step directly in the UI.
+                Впервые в редакторе? Встроенный обучающий тур проведёт вас по всем основным функциям шаг за шагом прямо в интерфейсе.
               </p>
               <div className="space-y-2">
-                <Step n="1">The tour starts automatically on your first visit to the editor. Walk through 10 steps highlighting each feature.</Step>
-                <Step n="2">To relaunch it at any time, click the <strong className="text-text-primary">Tour</strong> button (<MapPin size={12} className="inline" />) in the editor toolbar.</Step>
-                <Step n="3">Use <strong className="text-text-primary">Next / Back</strong> to move between steps, or <strong className="text-text-primary">Skip tour</strong> to exit at any point.</Step>
+                <Step n="1">Тур запускается автоматически при первом посещении редактора. Пройдите 10 шагов, выделяющих каждую функцию.</Step>
+                <Step n="2">Для повторного запуска нажмите кнопку <strong className="text-text-primary">Тур</strong> (<MapPin size={12} className="inline" />) на панели редактора.</Step>
+                <Step n="3">Используйте <strong className="text-text-primary">Далее / Назад</strong> для перемещения между шагами или <strong className="text-text-primary">Пропустить тур</strong> для выхода в любой момент.</Step>
               </div>
-              <Tip>The tour spotlights real UI elements — you can interact with them even while the tour is open.</Tip>
+              <Tip>Тур подсвечивает реальные элементы интерфейса — вы можете взаимодействовать с ними, пока тур открыт.</Tip>
             </Section>
 
             {/* ── Dashboard ── */}
-            <Section id="dashboard" title="Dashboard" icon={LayoutDashboard}>
-              <p className="text-sm text-text-secondary">The dashboard lists all your transcription tasks. Access it from the navigation bar after signing in.</p>
+            <Section id="dashboard" title="Панель управления" icon={LayoutDashboard}>
+              <p className="text-sm text-text-secondary">Панель управления содержит список всех ваших задач транскрипции. Доступна из навигационной панели после входа.</p>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="Task card">Each card shows the file name, upload date, audio duration, and current status.</Row>
-                <Row label="Status badges"><span className="text-success font-medium">Done</span> — ready to open. <span className="text-warning font-medium">Processing</span> (spinning) — transcription in progress. <span className="text-error font-medium">Error</span> — transcription failed.</Row>
-                <Row label="Open">Click <strong className="text-text-primary">Open</strong> on a completed task to enter the editor.</Row>
-                <Row label="Rename">Double-click the file name or click the pencil icon that appears on hover to rename the task.</Row>
-                <Row label="Delete">Click the trash icon on a card to delete the task and its audio file. This is permanent.</Row>
-                <Row label="Bulk delete">Check multiple task cards using their checkboxes, then delete all selected at once.</Row>
-                <Row label="Auto-refresh">Cards with "Processing" status refresh automatically — you don't need to reload the page.</Row>
+                <Row label="Карточка задачи">На каждой карточке указано имя файла, дата загрузки, длительность аудио и текущий статус.</Row>
+                <Row label="Статусы"><span className="text-success font-medium">Готово</span> — открыть редактор. <span className="text-warning font-medium">Обработка</span> (вращение) — транскрипция в процессе. <span className="text-error font-medium">Ошибка</span> — транскрипция не удалась.</Row>
+                <Row label="Открыть">Нажмите <strong className="text-text-primary">Открыть</strong> на завершённой задаче для перехода в редактор.</Row>
+                <Row label="Переименовать">Двойной щелчок по имени файла или нажмите на значок карандаша при наведении для переименования задачи.</Row>
+                <Row label="Удалить">Нажмите значок корзины на карточке для удаления задачи и аудиофайла. Это действие необратимо.</Row>
+                <Row label="Массовое удаление">Отметьте несколько карточек чекбоксами, затем удалите все выбранные сразу.</Row>
+                <Row label="Авто-обновление">Карточки со статусом «Обработка» обновляются автоматически — перезагрузка страницы не нужна.</Row>
               </div>
             </Section>
 
             {/* ── Settings ── */}
-            <Section id="settings" title="Account Settings" icon={Settings}>
-              <p className="text-sm text-text-secondary">Open <strong className="text-text-primary">Settings</strong> from the navigation bar to manage your account, security, and subscription.</p>
+            <Section id="settings" title="Настройки аккаунта" icon={Settings}>
+              <p className="text-sm text-text-secondary">Откройте <strong className="text-text-primary">Настройки</strong> из навигационной панели для управления аккаунтом, безопасностью и подпиской.</p>
               <div className="rounded-xl border border-border-secondary overflow-hidden">
-                <Row label="Profile">Change your display name. To change your email, enter a new address — a verification link is sent to it before the change takes effect.</Row>
-                <Row label="Security">Change your password (requires the current password). Also contains a button to sign out all devices at once.</Row>
-                <Row label="Sessions">See every device and browser currently signed in. Each entry shows device type, IP address, and last active time. Click <strong className="text-text-primary">Sign out</strong> to revoke any individual session, or <strong className="text-text-primary">Sign out all others</strong> to keep only the current session.</Row>
-                <Row label="Notifications">Toggle email notifications for transcription completion and usage limit warnings. Also contains an <strong className="text-text-primary">Export my data</strong> button that downloads a JSON file of all personal data stored about you (GDPR).</Row>
-                <Row label="Subscription">View your current plan, status, renewal date, and monthly minutes quota bar. Upgrade to a paid plan, open the billing portal to manage payment details, or cancel your subscription (access continues until the end of the billing period).</Row>
-                <Row label="Danger Zone">Permanently delete your account, all transcriptions, and audio files. Type <span className="font-mono font-bold">DELETE</span> to confirm. Note: if you re-register with the same email, your free usage quota does <strong>not</strong> reset.</Row>
+                <Row label="Профиль">Измените отображаемое имя. Для смены email введите новый адрес — на него будет отправлена ссылка подтверждения.</Row>
+                <Row label="Безопасность">Смена пароля (требует текущий пароль). Также содержит кнопку выхода со всех устройств сразу.</Row>
+                <Row label="Сессии">Просмотр всех устройств и браузеров, выполнивших вход. Каждая запись показывает тип устройства, IP-адрес и время последней активности. Нажмите <strong className="text-text-primary">Выйти</strong> для отзыва отдельной сессии или <strong className="text-text-primary">Выйти со всех других</strong> для сохранения только текущей сессии.</Row>
+                <Row label="Уведомления">Включите или отключите email-уведомления о завершении транскрипции и предупреждения об использовании лимита. Содержит кнопку <strong className="text-text-primary">Экспорт данных</strong> для скачивания JSON-файла со всеми персональными данными (GDPR).</Row>
+                <Row label="Подписка">Просмотр текущего тарифа, статуса, даты продления и полосы месячного лимита минут. Переход на платный тариф, портал выставления счетов или отмена подписки (доступ сохраняется до конца оплаченного периода).</Row>
+                <Row label="Опасная зона">Безвозвратное удаление аккаунта, всех транскрипций и аудиофайлов. Введите <span className="font-mono font-bold">DELETE</span> для подтверждения. Примечание: при повторной регистрации с тем же email квота бесплатного использования <strong>не</strong> сбрасывается.</Row>
               </div>
             </Section>
 
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 };

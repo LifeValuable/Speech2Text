@@ -9,8 +9,8 @@ import NearLimitTable from '../../components/admin/NearLimitTable';
 const fmtMs = (ms) => {
   if (!ms && ms !== 0) return '—';
   const s = Math.round(ms / 1000);
-  if (s < 60) return `${s}s`;
-  return `${Math.floor(s / 60)}m ${s % 60}s`;
+  if (s < 60) return `${s}с`;
+  return `${Math.floor(s / 60)}м ${s % 60}с`;
 };
 
 const AdminDashboard = () => {
@@ -28,7 +28,7 @@ const AdminDashboard = () => {
         setTopUsers(top.data);
         setNearLimit(near.data);
       })
-      .catch(() => setError('Failed to load metrics'));
+      .catch(() => setError('Не удалось загрузить метрики'));
   }, []);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-text-primary">Dashboard</h1>
+      <h1 className="text-2xl font-bold text-text-primary">Панель управления</h1>
 
       {error && <div className="bg-error-soft text-error rounded-xl p-4 text-sm">{error}</div>}
 
@@ -62,38 +62,38 @@ const AdminDashboard = () => {
       {metrics && (
         <>
           <section>
-            <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-3">Usage</h2>
+            <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-3">Использование</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <MetricCard delay={0.00} label="Total Users"       value={metrics.totalUsers}           icon={Users}      />
-              <MetricCard delay={0.04} label="Total Tasks"       value={metrics.totalTasks}           icon={FileAudio}  />
-              <MetricCard delay={0.08} label="Total Audio, min"  value={metrics.totalDurationMinutes} icon={Timer}      />
-              <MetricCard delay={0.12} label="Tasks Today"       value={metrics.tasksToday}           icon={Activity}   />
-              <MetricCard delay={0.16} label="New Users Today"   value={metrics.newUsersToday}        icon={UserPlus}   />
-              <MetricCard delay={0.20} label="DAU"               value={metrics.activeUsersToday}     icon={Zap}        sub="Active today" />
-              <MetricCard delay={0.24} label="MAU"               value={metrics.activeUsersMonth}     icon={TrendingUp} sub="Active last 30d" />
-              <MetricCard delay={0.28} label="Processing Now"    value={metrics.processingTasks}      icon={Clock}      color="text-warning" />
+              <MetricCard delay={0.00} label="Всего пользователей"  value={metrics.totalUsers}           icon={Users}      />
+              <MetricCard delay={0.04} label="Всего задач"          value={metrics.totalTasks}           icon={FileAudio}  />
+              <MetricCard delay={0.08} label="Аудио, мин"           value={metrics.totalDurationMinutes} icon={Timer}      />
+              <MetricCard delay={0.12} label="Задач сегодня"        value={metrics.tasksToday}           icon={Activity}   />
+              <MetricCard delay={0.16} label="Новых сегодня"        value={metrics.newUsersToday}        icon={UserPlus}   />
+              <MetricCard delay={0.20} label="DAU"                  value={metrics.activeUsersToday}     icon={Zap}        sub="Активны сегодня" />
+              <MetricCard delay={0.24} label="MAU"                  value={metrics.activeUsersMonth}     icon={TrendingUp} sub="Активны 30 дней" />
+              <MetricCard delay={0.28} label="В обработке"          value={metrics.processingTasks}      icon={Clock}      color="text-warning" />
             </div>
           </section>
 
           <section>
-            <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-3">Quality & Performance</h2>
+            <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-3">Качество и производительность</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <MetricCard delay={0.00} label="Completed"       value={metrics.completedTasks}                    icon={CheckCircle}  color="text-success" />
-              <MetricCard delay={0.04} label="Failed"          value={metrics.failedTasks}                       icon={XCircle}      color="text-error" />
-              <MetricCard delay={0.08} label="Error Rate"      value={`${metrics.errorRate}%`}                   icon={TrendingDown} color="text-error" sub="of all finished" />
-              <MetricCard delay={0.12} label="Avg Processing"  value={fmtMs(metrics.avgProcessingSeconds)}  icon={Gauge}        sub="per task" />
-              <MetricCard delay={0.16} label="P50 Processing"  value={fmtMs(metrics.p50ProcessingSeconds)}  icon={Gauge}        sub="median" />
-              <MetricCard delay={0.20} label="P95 Processing"  value={fmtMs(metrics.p95ProcessingSeconds)}  icon={Gauge}        sub="95th percentile" />
+              <MetricCard delay={0.00} label="Завершено"       value={metrics.completedTasks}                    icon={CheckCircle}  color="text-success" />
+              <MetricCard delay={0.04} label="Ошибок"          value={metrics.failedTasks}                       icon={XCircle}      color="text-error" />
+              <MetricCard delay={0.08} label="% ошибок"        value={`${metrics.errorRate}%`}                   icon={TrendingDown} color="text-error" sub="от завершённых" />
+              <MetricCard delay={0.12} label="Ср. обработка"   value={fmtMs(metrics.avgProcessingSeconds)}  icon={Gauge}        sub="на задачу" />
+              <MetricCard delay={0.16} label="P50 обработка"   value={fmtMs(metrics.p50ProcessingSeconds)}  icon={Gauge}        sub="медиана" />
+              <MetricCard delay={0.20} label="P95 обработка"   value={fmtMs(metrics.p95ProcessingSeconds)}  icon={Gauge}        sub="95-й перцентиль" />
             </div>
           </section>
 
           <section>
-            <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-3">Business</h2>
+            <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest mb-3">Бизнес</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <MetricCard delay={0.00} label="FREE Users"      value={metrics.freeUsers}                       icon={Users}     />
-              <MetricCard delay={0.04} label="PRO Users"       value={metrics.proUsers}                        icon={Users}     color="text-success" />
-              <MetricCard delay={0.08} label="Conversion Rate" value={`${metrics.conversionRate}%`}             icon={BarChart2} color="text-success" sub="FREE → PRO" />
-              <MetricCard delay={0.12} label="MRR (stub)"      value={`$${metrics.mrr}`}                       icon={CreditCard} color="text-success" sub="$9/user · no real billing" />
+              <MetricCard delay={0.00} label="FREE пользователей"  value={metrics.freeUsers}                       icon={Users}     />
+              <MetricCard delay={0.04} label="PRO пользователей"   value={metrics.proUsers}                        icon={Users}     color="text-success" />
+              <MetricCard delay={0.08} label="Конверсия"            value={`${metrics.conversionRate}%`}             icon={BarChart2} color="text-success" sub="FREE → PRO" />
+              <MetricCard delay={0.12} label="MRR (заглушка)"      value={`${metrics.mrr}₽`}                       icon={CreditCard} color="text-success" sub="без реального биллинга" />
             </div>
           </section>
 

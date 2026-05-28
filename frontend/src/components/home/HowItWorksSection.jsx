@@ -2,9 +2,9 @@ import { motion } from 'motion/react';
 import { Upload, Cpu, FileEdit } from 'lucide-react';
 
 const STEPS = [
-  { icon: Upload, title: 'Upload', desc: 'Drag and drop your audio file. We support MP3, WAV, and M4A formats.' },
-  { icon: Cpu, title: 'Process', desc: 'Our AI transcribes your audio with speaker detection and word timestamps.' },
-  { icon: FileEdit, title: 'Export', desc: 'Edit the transcript and download in TXT, SRT, VTT, JSON, or PDF.' },
+  { icon: Upload, title: 'Загрузка', desc: 'Перетащите аудиофайл или нажмите для выбора. Поддерживаются MP3, WAV и M4A.' },
+  { icon: Cpu, title: 'Обработка', desc: 'ИИ транскрибирует аудио с определением спикеров и временными метками слов.' },
+  { icon: FileEdit, title: 'Экспорт', desc: 'Отредактируйте транскрипцию и скачайте в форматах TXT, SRT, VTT, JSON или PDF.' },
 ];
 
 const HowItWorksSection = () => (
@@ -17,8 +17,8 @@ const HowItWorksSection = () => (
         transition={{ duration: 0.5 }}
         className="text-center mb-14"
       >
-        <h2 className="text-3xl font-bold text-text-primary mb-3">How it works</h2>
-        <p className="text-text-secondary">Three simple steps to get your transcript.</p>
+        <h2 className="text-3xl font-bold text-text-primary mb-3">Как это работает</h2>
+        <p className="text-text-secondary">Три шага до готовой транскрипции.</p>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

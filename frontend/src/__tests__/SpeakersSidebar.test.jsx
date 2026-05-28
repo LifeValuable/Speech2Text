@@ -82,10 +82,10 @@ describe('SpeakersSidebar', () => {
     render(<SpeakersSidebar {...defaultProps} />);
 
     // Hover to reveal the merge button (group-hover in Tailwind — we fire manually)
-    const mergeButtons = screen.getAllByTitle('Merge into another speaker');
+    const mergeButtons = screen.getAllByTitle('Объединить с другим спикером');
     await user.click(mergeButtons[0]);
 
-    expect(screen.getByText('Merge into:')).toBeInTheDocument();
+    expect(screen.getByText('Объединить с:')).toBeInTheDocument();
     expect(screen.getByText('→ Bob')).toBeInTheDocument();
   });
 
@@ -93,7 +93,7 @@ describe('SpeakersSidebar', () => {
     const user = userEvent.setup();
     render(<SpeakersSidebar {...defaultProps} />);
 
-    const mergeButtons = screen.getAllByTitle('Merge into another speaker');
+    const mergeButtons = screen.getAllByTitle('Объединить с другим спикером');
     await user.click(mergeButtons[0]);
     await user.click(screen.getByText('→ Bob'));
 
@@ -108,6 +108,6 @@ describe('SpeakersSidebar', () => {
         speakerNames={{ SPEAKER_0: 'Alice' }}
       />
     );
-    expect(screen.queryByTitle('Merge into another speaker')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Объединить с другим спикером')).not.toBeInTheDocument();
   });
 });

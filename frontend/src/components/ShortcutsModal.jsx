@@ -21,12 +21,12 @@ const ShortcutsModal = ({ isOpen, onClose }) => {
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-secondary">
           <div className="flex items-center gap-2">
             <Keyboard size={18} className="text-accent" />
-            <h2 className="text-lg font-semibold text-text-primary">Keyboard shortcuts</h2>
+            <h2 className="text-lg font-semibold text-text-primary">Горячие клавиши</h2>
           </div>
           <button
             onClick={onClose}
             className="p-1.5 hover:bg-bg-tertiary rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label="Закрыть"
           >
             <X size={18} className="text-text-tertiary" />
           </button>
@@ -65,7 +65,7 @@ const ShortcutsModal = ({ isOpen, onClose }) => {
         {/* Footer */}
         <div className="px-6 py-3 border-t border-border-secondary text-center">
           <p className="text-xs text-text-tertiary">
-            Press <kbd className="inline-flex items-center justify-center h-5 px-1 rounded bg-bg-tertiary border border-border-primary text-[10px] font-mono text-text-secondary">?</kbd> anytime to open this panel
+            Нажмите <kbd className="inline-flex items-center justify-center h-5 px-1 rounded bg-bg-tertiary border border-border-primary text-[10px] font-mono text-text-secondary">?</kbd> в любое время для открытия этой панели
           </p>
         </div>
       </motion.div>

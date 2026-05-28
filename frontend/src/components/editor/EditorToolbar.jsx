@@ -12,7 +12,7 @@ const EditorToolbar = ({
   onOpenSearch, onOpenFillers, onOpenGlossary,
 }) => (
   <div className="flex items-center justify-between mb-4">
-    <span className="text-xs text-text-tertiary font-mono">{changesCount} changes</span>
+    <span className="text-xs text-text-tertiary font-mono">{changesCount} изменений</span>
 
     <div className="flex items-center gap-1.5 relative flex-wrap justify-end">
       <button
@@ -20,8 +20,8 @@ const EditorToolbar = ({
         onClick={onUndo}
         disabled={!canUndo}
         className="p-2 rounded-lg hover:bg-bg-tertiary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        aria-label="Undo"
-        title="Undo (Ctrl+Z)"
+        aria-label="Отменить"
+        title="Отменить (Ctrl+Z)"
       >
         <Undo2 size={16} className="text-text-secondary" />
       </button>
@@ -30,8 +30,8 @@ const EditorToolbar = ({
         onClick={onRedo}
         disabled={!canRedo}
         className="p-2 rounded-lg hover:bg-bg-tertiary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        aria-label="Redo"
-        title="Redo (Ctrl+Shift+Z)"
+        aria-label="Повторить"
+        title="Повторить (Ctrl+Shift+Z)"
       >
         <Redo2 size={16} className="text-text-secondary" />
       </button>
@@ -43,8 +43,8 @@ const EditorToolbar = ({
         data-tour="search-button"
         onClick={() => onOpenSearch(false)}
         className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
-        aria-label="Search"
-        title="Search (Ctrl+F)"
+        aria-label="Поиск"
+        title="Поиск (Ctrl+F)"
       >
         <Search size={16} />
       </button>
@@ -53,8 +53,8 @@ const EditorToolbar = ({
       <button
         onClick={onOpenFillers}
         className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
-        aria-label="Clean filler words"
-        title="Clean filler words"
+        aria-label="Удалить слова-паразиты"
+        title="Удалить слова-паразиты (эм, ну, типа…)"
       >
         <Eraser size={16} />
       </button>
@@ -67,10 +67,10 @@ const EditorToolbar = ({
             ? 'bg-amber-500/15 text-amber-600 hover:bg-amber-500/25'
             : 'hover:bg-bg-tertiary text-text-secondary'
         }`}
-        title={verbatimMode ? 'Verbatim ON — showing all words' : 'Verbatim OFF'}
+        title={verbatimMode ? 'Дословно ВКЛ — все слова видны' : 'Дословно ВЫКЛ'}
       >
         {verbatimMode ? <Eye size={14} /> : <EyeOff size={14} />}
-        Verbatim
+        Дословно
       </button>
 
       <div className="w-px h-5 bg-border-secondary mx-1" />
@@ -79,8 +79,8 @@ const EditorToolbar = ({
         data-history-trigger="true"
         onClick={onToggleHistory}
         className={`p-2 rounded-lg transition-colors ${showHistory ? 'bg-accent-soft text-accent' : 'hover:bg-bg-tertiary text-text-secondary'}`}
-        aria-label="History"
-        title="History"
+        aria-label="История"
+        title="История"
       >
         <History size={16} />
       </button>
@@ -88,8 +88,8 @@ const EditorToolbar = ({
       <button
         onClick={onOpenGlossary}
         className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
-        aria-label="Glossary"
-        title="Glossary"
+        aria-label="Глоссарий"
+        title="Глоссарий"
       >
         <BookOpen size={16} />
       </button>
@@ -97,8 +97,8 @@ const EditorToolbar = ({
       <button
         onClick={onShowShortcuts}
         className="p-2 rounded-lg hover:bg-bg-tertiary text-text-secondary transition-colors"
-        aria-label="Keyboard shortcuts"
-        title="Shortcuts (?)"
+        aria-label="Горячие клавиши"
+        title="Горячие клавиши (?)"
       >
         <Keyboard size={16} />
       </button>
@@ -110,22 +110,22 @@ const EditorToolbar = ({
             onClick={onSave}
             disabled={!canSave}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border-primary text-text-secondary hover:text-text-primary hover:border-border-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            title={saving ? 'Saving…' : cooldownSec > 0 ? `Available in ${cooldownSec}s` : 'Save changes'}
+            title={saving ? 'Сохранение…' : cooldownSec > 0 ? `Доступно через ${cooldownSec}с` : 'Сохранить изменения'}
           >
             {saving
               ? <Loader2 size={13} className="animate-spin" />
               : justSaved
               ? <Check size={13} className="text-success" />
               : <Save size={13} />}
-            {saving ? 'Saving…' : justSaved ? 'Saved' : cooldownSec > 0 ? `Save (${cooldownSec}s)` : 'Save'}
+            {saving ? 'Сохранение…' : justSaved ? 'Сохранено' : cooldownSec > 0 ? `Сохранить (${cooldownSec}с)` : 'Сохранить'}
           </button>
           <button
             onClick={onShare}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-accent text-white hover:bg-accent-hover transition-colors"
-            title="Share transcript"
+            title="Поделиться транскрипцией"
           >
             <Share2 size={13} />
-            Share
+            Поделиться
           </button>
         </>
       )}

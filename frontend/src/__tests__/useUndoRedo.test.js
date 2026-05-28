@@ -113,7 +113,8 @@ describe('useUndoRedo', () => {
     const { result } = renderHook(() => useUndoRedo(initial, serverHistory));
     // Server history is loaded asynchronously via useEffect — check after act
     act(() => {}); // flush effects
-    expect(result.current.historyList).toHaveLength(2);
+    // Implementation prepends an 'Original' entry before the server history items
+    expect(result.current.historyList).toHaveLength(3);
     expect(result.current.currentState.speakerNames).toEqual({ B: 'B' });
   });
 });

@@ -12,8 +12,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
   const handleWordEdit = useCallback((pi, wi, newText) => {
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words[wi] = { ...updated[pi].words[wi], word: newText };
-    pushState({ paragraphs: updated, speakerNames }, 'Edit word');
-    saveDraft(updated, speakerNames, 'Edit word');
+    pushState({ paragraphs: updated, speakerNames }, 'Редактирование слова');
+    saveDraft(updated, speakerNames, 'Редактирование слова');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleWordEditFinish = useCallback((pi, wi, newText) => {
@@ -25,8 +25,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     if (editedParagraphs[pi].words.length <= 1) return;
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words.splice(wi, 1);
-    pushState({ paragraphs: updated, speakerNames }, 'Delete word');
-    saveDraft(updated, speakerNames, 'Delete word');
+    pushState({ paragraphs: updated, speakerNames }, 'Удаление слова');
+    saveDraft(updated, speakerNames, 'Удаление слова');
   }, [editedParagraphs, speakerNames, saveDraft, pushState]);
 
   const handleWordEditStart = useCallback((pi, wi) => setEditingWord({ pi, wi }), []);
@@ -57,8 +57,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       if (afterWords.length > 0) result.push({ speaker: para.speaker, start: afterWords[0].start, end: afterWords[afterWords.length - 1].end, words: afterWords });
       updated.splice(paragraphIndex, 1, ...result);
     }
-    pushState({ paragraphs: updated, speakerNames }, 'Edit word');
-    saveDraft(updated, speakerNames, 'Edit word');
+    pushState({ paragraphs: updated, speakerNames }, 'Редактирование слова');
+    saveDraft(updated, speakerNames, 'Редактирование слова');
     setWordPopup(null);
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -72,8 +72,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       ...curr, word: prev.word + ' ' + curr.word, start: prev.start, end: curr.end,
       confidence: Math.round(((prev.confidence || 0.87) + (curr.confidence || 0.87)) / 2 * 100) / 100,
     });
-    pushState({ paragraphs: updated, speakerNames }, 'Merge words');
-    saveDraft(updated, speakerNames, 'Merge words');
+    pushState({ paragraphs: updated, speakerNames }, 'Объединение слов');
+    saveDraft(updated, speakerNames, 'Объединение слов');
     setWordPopup(p => p ? { ...p, wi: wi - 1 } : null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -87,8 +87,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       ...curr, word: curr.word + ' ' + next.word, end: next.end,
       confidence: Math.round(((curr.confidence || 0.87) + (next.confidence || 0.87)) / 2 * 100) / 100,
     });
-    pushState({ paragraphs: updated, speakerNames }, 'Merge words');
-    saveDraft(updated, speakerNames, 'Merge words');
+    pushState({ paragraphs: updated, speakerNames }, 'Объединение слов');
+    saveDraft(updated, speakerNames, 'Объединение слов');
     setWordPopup(p => p ? { ...p, wi } : null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -116,8 +116,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       { ...word, word: left, end: splitTime },
       { ...word, word: right, start: splitTime },
     );
-    pushState({ paragraphs: updated, speakerNames }, 'Split word');
-    saveDraft(updated, speakerNames, 'Split word');
+    pushState({ paragraphs: updated, speakerNames }, 'Разбивка слова');
+    saveDraft(updated, speakerNames, 'Разбивка слова');
     setWordPopup(null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -127,8 +127,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     if (editedParagraphs[pi].words.length <= 1) return;
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     updated[pi].words.splice(wi, 1);
-    pushState({ paragraphs: updated, speakerNames }, 'Delete word');
-    saveDraft(updated, speakerNames, 'Delete word');
+    pushState({ paragraphs: updated, speakerNames }, 'Удаление слова');
+    saveDraft(updated, speakerNames, 'Удаление слова');
     setWordPopup(prev => {
       if (!prev) return null;
       const newLength = updated[pi]?.words.length || 0;
@@ -142,8 +142,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
     const updated = editedParagraphs.map(p => ({ ...p, words: [...p.words] }));
     const cur = updated[pi].words[wi];
     updated[pi].words.splice(wi + 1, 0, { word: '[new]', start: cur.end, end: cur.end + 0.5, confidence: 1 });
-    pushState({ paragraphs: updated, speakerNames }, 'Insert word');
-    saveDraft(updated, speakerNames, 'Insert word');
+    pushState({ paragraphs: updated, speakerNames }, 'Вставка слова');
+    saveDraft(updated, speakerNames, 'Вставка слова');
     setWordPopup(p => p ? { ...p, wi: wi + 1 } : null);
   }, [wordPopup, editedParagraphs, speakerNames, pushState, saveDraft]);
 
@@ -157,8 +157,8 @@ const useWordOperations = (editedParagraphs, speakerNames, pushState, saveDraft,
       { ...para, words: before, end: before[before.length - 1].end },
       { ...para, words: after, start: after[0].start },
     );
-    pushState({ paragraphs: updated, speakerNames }, 'Split paragraph');
-    saveDraft(updated, speakerNames, 'Split paragraph');
+    pushState({ paragraphs: updated, speakerNames }, 'Разбивка абзаца');
+    saveDraft(updated, speakerNames, 'Разбивка абзаца');
     setWordPopup(null);
   }, [editedParagraphs, speakerNames, pushState, saveDraft]);
 

@@ -37,7 +37,7 @@ const LineChartBase = ({ data, dataKey, color }) => (
 const TrendsSection = ({ daily, days, onDaysChange }) => (
   <section>
     <div className="flex items-center justify-between mb-3">
-      <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest">Trends</h2>
+      <h2 className="text-xs font-semibold text-text-tertiary uppercase tracking-widest">Динамика</h2>
       <div className="flex gap-1">
         {[7, 14, 30].map((d) => (
           <button
@@ -47,7 +47,7 @@ const TrendsSection = ({ daily, days, onDaysChange }) => (
               days === d ? 'bg-accent text-white' : 'text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary'
             }`}
           >
-            {d}d
+            {d}д
           </button>
         ))}
       </div>
@@ -61,13 +61,13 @@ const TrendsSection = ({ daily, days, onDaysChange }) => (
 
     {daily && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <ChartCard title="Registrations / day" delay={0.00}>
+        <ChartCard title="Регистрации / день" delay={0.00}>
           <LineChartBase data={daily} dataKey="Registrations" color={ACCENT} />
         </ChartCard>
-        <ChartCard title="Tasks / day" delay={0.04}>
+        <ChartCard title="Задачи / день" delay={0.04}>
           <LineChartBase data={daily} dataKey="Tasks" color={SUCCESS} />
         </ChartCard>
-        <ChartCard title="Failed tasks / day" delay={0.08}>
+        <ChartCard title="Ошибки / день" delay={0.08}>
           <LineChartBase data={daily} dataKey="Failed" color={ERROR} />
         </ChartCard>
       </div>

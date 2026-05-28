@@ -49,22 +49,36 @@ export const exportPdf = (paragraphs, filename = 'transcript') => {
   <meta charset="utf-8">
   <title>${filename}</title>
   <style>
-    body { padding: 24px; color: #09090b; }
+    body { padding: 24px; color: #09090b; font-family: system-ui, sans-serif; }
     @media print { body { padding: 0; } }
   </style>
 </head>
 <body>
-  <h2 style="font-family:system-ui,sans-serif;margin-bottom:4px">${filename}</h2>
-  <p style="font-family:system-ui,sans-serif;color:#71717a;font-size:12px;margin-bottom:16px">${new Date().toLocaleDateString()}</p>
+  <h2 style="margin-bottom:4px">${filename}</h2>
+  <p style="color:#71717a;font-size:12px;margin-bottom:16px">${new Date().toLocaleDateString()}</p>
   ${content}
+  <script>window.onload = function() { window.print(); window.onafterprint = function() { document.body.innerHTML = '<p style=\"font-family:system-ui;color:#71717a;padding:24px\">You can close this tab.</p>'; }; };<\/script>
 </body>
 </html>`;
 
-  const w = window.open('', '_blank');
-  w.document.write(html);
-  w.document.close();
-  w.focus();
-  setTimeout(() => w.print(), 500);
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const iframe = document.createElement('iframe');
+  iframe.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(iframe);
+  iframe.src = url;
+  iframe.onload = () => {
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch {
+      window.open(url, '_blank');
+    }
+    setTimeout(() => {
+      document.body.removeChild(iframe);
+      URL.revokeObjectURL(url);
+    }, 60000);
+  };
 };
 
 export const exportDocx = async (paragraphs, quotes = []) => {

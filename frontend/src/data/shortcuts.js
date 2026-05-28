@@ -1,44 +1,44 @@
 const shortcuts = [
-  { section: 'Playback', items: [
-    { keys: ['Space'], desc: 'Play / Pause' },
-    { keys: ['←'], desc: 'Skip back 5 seconds' },
-    { keys: ['→'], desc: 'Skip forward 5 seconds' },
+  { section: 'Воспроизведение', items: [
+    { keys: ['Space'], desc: 'Воспроизведение / Пауза' },
+    { keys: ['←'], desc: 'Перемотка назад на 5 секунд' },
+    { keys: ['→'], desc: 'Перемотка вперёд на 5 секунд' },
   ]},
-  { section: 'Search', items: [
-    { keys: ['Ctrl', 'F'], desc: 'Open search' },
-    { keys: ['Ctrl', 'H'], desc: 'Open search & replace' },
-    { keys: ['Enter'], desc: 'Next match' },
-    { keys: ['Shift', 'Enter'], desc: 'Previous match' },
-    { keys: ['F3'], desc: 'Next match (anywhere)' },
-    { keys: ['Shift', 'F3'], desc: 'Previous match (anywhere)' },
-    { keys: ['Esc'], desc: 'Close search' },
+  { section: 'Поиск', items: [
+    { keys: ['Ctrl', 'F'], desc: 'Открыть поиск' },
+    { keys: ['Ctrl', 'H'], desc: 'Открыть поиск и замену' },
+    { keys: ['Enter'], desc: 'Следующее совпадение' },
+    { keys: ['Shift', 'Enter'], desc: 'Предыдущее совпадение' },
+    { keys: ['F3'], desc: 'Следующее совпадение (везде)' },
+    { keys: ['Shift', 'F3'], desc: 'Предыдущее совпадение (везде)' },
+    { keys: ['Esc'], desc: 'Закрыть поиск' },
   ]},
-  { section: 'Editing', items: [
-    { keys: ['Double-click'], desc: 'Quick edit word' },
-    { keys: ['Alt', 'Click'], desc: 'Open advanced word editor' },
-    { keys: ['Ctrl', 'Enter'], desc: 'Save (popup / paragraph editor)' },
-    { keys: ['Esc'], desc: 'Cancel editing / Close popup' },
+  { section: 'Редактирование', items: [
+    { keys: ['Double-click'], desc: 'Быстрое редактирование слова' },
+    { keys: ['Alt', 'Click'], desc: 'Открыть расширенный редактор слова' },
+    { keys: ['Ctrl', 'Enter'], desc: 'Сохранить (попап / редактор абзаца)' },
+    { keys: ['Esc'], desc: 'Отменить редактирование / Закрыть попап' },
   ]},
-  { section: 'Word Popup', items: [
-    { keys: ['Ctrl', '←'], desc: 'Merge with previous word' },
-    { keys: ['Ctrl', '→'], desc: 'Merge with next word' },
-    { keys: ['Ctrl', 'D'], desc: 'Delete word' },
-    { keys: ['Ctrl', 'Shift', 'S'], desc: 'Split word' },
+  { section: 'Редактор слова', items: [
+    { keys: ['Ctrl', '←'], desc: 'Объединить с предыдущим словом' },
+    { keys: ['Ctrl', '→'], desc: 'Объединить со следующим словом' },
+    { keys: ['Ctrl', 'D'], desc: 'Удалить слово' },
+    { keys: ['Ctrl', 'Shift', 'S'], desc: 'Разбить слово' },
   ]},
-  { section: 'History', items: [
-    { keys: ['Ctrl', 'Z'], desc: 'Undo' },
-    { keys: ['Ctrl', 'Shift', 'Z'], desc: 'Redo' },
-    { keys: ['Ctrl', 'Shift', 'H'], desc: 'Toggle history panel' },
+  { section: 'История', items: [
+    { keys: ['Ctrl', 'Z'], desc: 'Отменить' },
+    { keys: ['Ctrl', 'Shift', 'Z'], desc: 'Повторить' },
+    { keys: ['Ctrl', 'Shift', 'H'], desc: 'Показать/скрыть панель истории' },
   ]},
-  { section: 'Paragraphs', items: [
-    { keys: ['Alt', '+', 'hold'], desc: 'Show split dividers between words' },
-    { keys: ['Alt', '+', 'Click', '|'], desc: 'Split paragraph at that point' },
-    { keys: ['↑ Merge'], desc: 'Merge with previous paragraph (same speaker)' },
+  { section: 'Абзацы', items: [
+    { keys: ['Alt', '+', 'hold'], desc: 'Показать разделители между словами' },
+    { keys: ['Alt', '+', 'Click', '|'], desc: 'Разбить абзац в этой точке' },
+    { keys: ['↑ Объединить'], desc: 'Объединить с предыдущим абзацем (тот же спикер)' },
   ]},
-  { section: 'General', items: [
-    { keys: ['?'], desc: 'Show keyboard shortcuts' },
-    { keys: ['Shift', 'Click'], desc: 'Select word range' },
-    { keys: ['Ctrl', 'Click'], desc: 'Toggle individual word selection' },
+  { section: 'Общее', items: [
+    { keys: ['?'], desc: 'Показать горячие клавиши' },
+    { keys: ['Shift', 'Click'], desc: 'Выделить диапазон слов' },
+    { keys: ['Ctrl', 'Click'], desc: 'Переключить выделение отдельного слова' },
   ]},
 ];
 

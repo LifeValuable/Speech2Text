@@ -12,87 +12,87 @@ import { useToast } from '../components/Toast';
 const plans = [
   {
     id: 'FREE',
-    name: 'Free',
-    price: '$0',
-    per: '/mo',
+    name: 'Бесплатно',
+    price: '0 ₽',
+    per: '/мес',
     minutes: 30,
-    desc: 'Try it out',
+    desc: 'Попробуйте',
     features: [
-      '30 minutes / month',
-      'Full transcript editor',
-      'TXT & SRT export',
-      'Speaker diarization',
+      '30 минут в месяц',
+      'Полный редактор транскрипций',
+      'Экспорт TXT и SRT',
+      'Определение спикеров',
     ],
     highlight: false,
-    cta: 'Get started free',
+    cta: 'Начать бесплатно',
     ctaAction: 'register',
   },
   {
     id: 'BASIC',
-    name: 'Basic',
-    price: '$4',
-    per: '/mo',
+    name: 'Базовый',
+    price: '390 ₽',
+    per: '/мес',
     minutes: 300,
-    desc: 'For occasional use',
+    desc: 'Для эпизодического использования',
     features: [
-      '300 minutes / month (~5h)',
-      'All export formats',
-      'Edit history',
-      'Shareable links',
+      '300 минут в месяц (~5 ч)',
+      'Все форматы экспорта',
+      'История изменений',
+      'Публичные ссылки',
     ],
     highlight: false,
-    cta: 'Get Basic',
+    cta: 'Выбрать Базовый',
     ctaAction: 'checkout',
   },
   {
     id: 'REPORTER',
-    name: 'Reporter',
-    price: '$12',
-    per: '/mo',
+    name: 'Репортёр',
+    price: '1 190 ₽',
+    per: '/мес',
     minutes: 1000,
-    desc: 'Most popular',
+    desc: 'Популярный выбор',
     features: [
-      '1,000 minutes / month (~16h)',
-      'Everything in Basic',
-      'Priority processing',
-      'Priority support',
+      '1 000 минут в месяц (~16 ч)',
+      'Всё из Базового',
+      'Приоритетная обработка',
+      'Приоритетная поддержка',
     ],
     highlight: true,
-    cta: 'Get Reporter',
+    cta: 'Выбрать Репортёр',
     ctaAction: 'checkout',
   },
   {
     id: 'EDITORIAL',
-    name: 'Editorial',
-    price: '$29',
-    per: '/mo',
+    name: 'Редакция',
+    price: '2 890 ₽',
+    per: '/мес',
     minutes: 2900,
-    desc: 'For busy newsrooms',
+    desc: 'Для загруженных редакций',
     features: [
-      '2,900 minutes / month (~48h)',
-      'Everything in Reporter',
-      'High-volume workflows',
-      'Dedicated support',
+      '2 900 минут в месяц (~48 ч)',
+      'Всё из Репортёра',
+      'Большие объёмы',
+      'Выделенная поддержка',
     ],
     highlight: false,
-    cta: 'Get Editorial',
+    cta: 'Выбрать Редакцию',
     ctaAction: 'checkout',
   },
   {
     id: 'BUREAU',
-    name: 'Bureau',
-    price: '$49',
-    per: '/mo',
+    name: 'Бюро',
+    price: '4 890 ₽',
+    per: '/мес',
     minutes: 5400,
-    desc: 'Maximum volume',
+    desc: 'Максимальный объём',
     features: [
-      '5,400 minutes / month (~90h)',
-      'Everything in Editorial',
-      'Best per-minute rate',
-      'Dedicated support',
+      '5 400 минут в месяц (~90 ч)',
+      'Всё из Редакции',
+      'Лучшая цена за минуту',
+      'Выделенная поддержка',
     ],
     highlight: false,
-    cta: 'Get Bureau',
+    cta: 'Выбрать Бюро',
     ctaAction: 'checkout',
   },
 ];
@@ -123,10 +123,10 @@ const Pricing = () => {
         if (res.data?.redirectUrl) {
           window.location.href = res.data.redirectUrl;
         } else {
-          addToast('Could not start checkout. Please try again.', 'error');
+          addToast('Не удалось начать оплату. Попробуйте ещё раз.', 'error');
         }
       } catch {
-        addToast('Could not start checkout. Please try again.', 'error');
+        addToast('Не удалось начать оплату. Попробуйте ещё раз.', 'error');
       } finally {
         setLoadingPlan(null);
       }
@@ -135,8 +135,8 @@ const Pricing = () => {
 
   const getPlanCta = (plan) => {
     if (!profile) return plan.cta;
-    if (currentPlan === plan.id) return 'Current plan';
-    if (plan.ctaAction === 'register') return 'Go to Dashboard';
+    if (currentPlan === plan.id) return 'Текущий тариф';
+    if (plan.ctaAction === 'register') return 'Мои транскрипции';
     return plan.cta;
   };
 
@@ -145,8 +145,8 @@ const Pricing = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>Pricing — Transcriber Pro</title>
-        <meta name="description" content="Simple, transparent pricing for audio transcription. Start free with 30 minutes per month." />
+        <title>Тарифы — Transcriber Pro</title>
+        <meta name="description" content="Простые и прозрачные тарифы на транскрипцию аудио. Начните бесплатно — 30 минут в месяц." />
       </Helmet>
       <Nav />
 
@@ -159,10 +159,10 @@ const Pricing = () => {
           className="text-center mb-14"
         >
           <h1 className="text-4xl sm:text-5xl font-extrabold text-text-primary mb-3 tracking-tight">
-            Simple, transparent pricing
+            Простые и прозрачные тарифы
           </h1>
           <p className="text-lg text-text-secondary">
-            Pay for minutes, not files. No hidden fees.
+            Платите за минуты, не за файлы. Никаких скрытых платежей.
           </p>
         </motion.div>
 
@@ -188,7 +188,7 @@ const Pricing = () => {
               >
                 {plan.highlight && (
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-semibold bg-white text-accent whitespace-nowrap">
-                    Most popular
+                    Популярный
                   </span>
                 )}
 
@@ -240,7 +240,7 @@ const Pricing = () => {
 
         {/* Trust note */}
         <p className="text-center text-xs text-text-tertiary">
-          Payments are processed securely via Prodamus. Cancel anytime from your account settings.
+          Оплата обрабатывается через Prodamus. Цены указаны с учётом НДС. Отменить подписку можно в любое время в настройках аккаунта.
         </p>
       </main>
 

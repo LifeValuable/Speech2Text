@@ -25,7 +25,7 @@ const VerifyEmailChange = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col">
       <Helmet>
-        <title>Confirm Email Change — Transcriber Pro</title>
+        <title>Смена email — Transcriber Pro</title>
         <meta name="robots" content="noindex" />
       </Helmet>
       <Nav />
@@ -35,17 +35,17 @@ const VerifyEmailChange = () => {
           {status === 'success' && (
             <>
               <CheckCircle size={40} className="text-success mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-text-primary mb-2">Email updated!</h2>
-              <p className="text-sm text-text-secondary mb-6">Your email address has been changed successfully.</p>
-              <Link to="/settings" className="text-accent hover:underline text-sm">← Back to settings</Link>
+              <h2 className="text-xl font-bold text-text-primary mb-2">Email изменён!</h2>
+              <p className="text-sm text-text-secondary mb-6">Адрес электронной почты успешно обновлён.</p>
+              <Link to="/settings" className="text-accent hover:underline text-sm">← Назад к настройкам</Link>
             </>
           )}
           {status === 'error' && (
             <>
               <XCircle size={40} className="text-error mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-text-primary mb-2">Link invalid</h2>
-              <p className="text-sm text-text-secondary mb-6">This link has expired or is invalid. Request a new one from settings.</p>
-              <Link to="/settings" className="text-accent hover:underline text-sm">← Back to settings</Link>
+              <h2 className="text-xl font-bold text-text-primary mb-2">Ссылка недействительна</h2>
+              <p className="text-sm text-text-secondary mb-6">Ссылка устарела или недействительна. Запросите новую в настройках.</p>
+              <Link to="/settings" className="text-accent hover:underline text-sm">← Назад к настройкам</Link>
             </>
           )}
         </div>

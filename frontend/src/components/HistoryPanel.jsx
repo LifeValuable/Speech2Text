@@ -18,13 +18,11 @@ const HistoryPanel = ({ historyList, serverHistory, jumpTo, onClose }) => {
   const formatTime = (timestamp) => {
     if (!timestamp) return '';
     const d = new Date(timestamp);
-    return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   };
 
   const allHistory = useMemo(() => {
     if (!serverHistory?.length) return historyList;
-    // Серверная история показывает сохранённые версии
-    // Можно показать индикатор "сохранено на сервере"
     return historyList.map(item => ({
       ...item,
       savedOnServer: serverHistory.some(sh => sh.actionName === item.name),
@@ -45,12 +43,12 @@ const HistoryPanel = ({ historyList, serverHistory, jumpTo, onClose }) => {
       <div className="flex items-center justify-between px-4 py-3 border-b border-border-secondary">
         <div className="flex items-center gap-2">
           <History size={15} className="text-text-tertiary" />
-          <span className="text-sm font-semibold text-text-primary">History</span>
+          <span className="text-sm font-semibold text-text-primary">История</span>
         </div>
         <button
           onClick={onClose}
           className="p-1 hover:bg-bg-tertiary rounded-lg transition-colors"
-          aria-label="Close history"
+          aria-label="Закрыть историю"
         >
           <X size={15} className="text-text-tertiary" />
         </button>
@@ -58,10 +56,9 @@ const HistoryPanel = ({ historyList, serverHistory, jumpTo, onClose }) => {
 
       <div className="overflow-y-auto max-h-80 py-2 px-3">
         {historyList.length === 0 ? (
-          <p className="text-sm text-text-tertiary text-center py-4">No history yet</p>
+          <p className="text-sm text-text-tertiary text-center py-4">История пуста</p>
         ) : (
           <div className="relative">
-            {/* Vertical timeline line */}
             <div className="absolute left-[11px] top-2 bottom-2 w-px bg-border-secondary" />
 
             {reversed.map((item, i) => (
@@ -74,7 +71,6 @@ const HistoryPanel = ({ historyList, serverHistory, jumpTo, onClose }) => {
                     : 'hover:bg-bg-tertiary'
                 }`}
               >
-                {/* Timeline dot */}
                 <span
                   className={`absolute left-[7px] top-1/2 -translate-y-1/2 w-[9px] h-[9px] rounded-full border-2 transition-all duration-150 ${
                     item.isCurrent

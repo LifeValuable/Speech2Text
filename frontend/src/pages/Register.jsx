@@ -15,6 +15,8 @@ const Register = () => {
   const { theme, toggleTheme } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agreedTerms, setAgreedTerms] = useState(false);
+  const [agreedCrossBorder, setAgreedCrossBorder] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -23,7 +25,15 @@ const Register = () => {
     e.preventDefault();
     setError('');
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setError('Пароль должен содержать не менее 8 символов.');
+      return;
+    }
+    if (!agreedTerms) {
+      setError('Необходимо принять Оферту и Политику конфиденциальности.');
+      return;
+    }
+    if (!agreedCrossBorder) {
+      setError('Необходимо дать согласие на передачу данных за рубеж (Deepgram).');
       return;
     }
     setLoading(true);
@@ -34,9 +44,9 @@ const Register = () => {
       const status = err.response?.status;
       const serverMsg = err.response?.data?.error;
       if (status === 403 || status === 409) {
-        setError(serverMsg || 'This email address is not available for registration. Contact support if you believe this is an error.');
+        setError(serverMsg || 'Этот адрес email недоступен для регистрации. Обратитесь в поддержку, если считаете это ошибкой.');
       } else {
-        setError(serverMsg || 'Registration failed. Please try again.');
+        setError(serverMsg || 'Ошибка регистрации. Попробуйте ещё раз.');
       }
     } finally {
       setLoading(false);
@@ -55,14 +65,14 @@ const Register = () => {
           <div className="w-14 h-14 rounded-full bg-success-soft flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={28} className="text-success" />
           </div>
-          <h2 className="text-lg font-bold text-text-primary mb-2">Check your email</h2>
+          <h2 className="text-lg font-bold text-text-primary mb-2">Проверьте почту</h2>
           <p className="text-sm text-text-secondary mb-6">
-            We sent a confirmation link to{' '}
+            Мы отправили ссылку для подтверждения на{' '}
             <span className="font-medium text-text-primary">{email}</span>.
-            Click it to activate your account.
+            Нажмите на неё, чтобы активировать аккаунт.
           </p>
           <Button onClick={() => navigate('/login')} className="w-full">
-            Go to Sign in
+            Войти
           </Button>
         </motion.div>
       </div>
@@ -72,14 +82,13 @@ const Register = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>Create account — Transcriber Pro</title>
-        <meta name="description" content="Create a free Transcriber Pro account and get 5 transcriptions per month." />
+        <title>Регистрация — Transcriber Pro</title>
+        <meta name="description" content="Создайте бесплатный аккаунт Transcriber Pro и получите 30 минут транскрипции в месяц." />
       </Helmet>
-      {/* Theme toggle */}
       <div className="flex justify-end px-6 pt-4">
         <button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label="Переключить тему"
           className="w-9 h-9 flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -101,8 +110,8 @@ const Register = () => {
           </Link>
 
           <div className="bg-bg-secondary rounded-2xl border border-border-secondary shadow-lg p-8">
-            <h1 className="text-xl font-bold text-text-primary mb-1">Create account</h1>
-            <p className="text-sm text-text-secondary mb-6">Free — 5 transcriptions/month</p>
+            <h1 className="text-xl font-bold text-text-primary mb-1">Создать аккаунт</h1>
+            <p className="text-sm text-text-secondary mb-6">Бесплатно — 30 минут/месяц</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input
@@ -112,16 +121,49 @@ const Register = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoFocus
-                placeholder="you@example.com"
+                placeholder="вы@example.com"
               />
               <Input
-                label="Password"
+                label="Пароль"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                placeholder="Min. 8 characters"
+                placeholder="Не менее 8 символов"
               />
+
+              <div className="space-y-3 pt-1">
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreedTerms}
+                    onChange={(e) => setAgreedTerms(e.target.checked)}
+                    className="mt-0.5 accent-accent"
+                  />
+                  <span className="text-xs text-text-secondary">
+                    Я прочитал(а) и принимаю{' '}
+                    <Link to="/offer" className="text-accent hover:underline">Публичную оферту</Link>
+                    {' '}и{' '}
+                    <Link to="/privacy" className="text-accent hover:underline">Политику конфиденциальности</Link>,
+                    а также даю согласие на обработку персональных данных
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreedCrossBorder}
+                    onChange={(e) => setAgreedCrossBorder(e.target.checked)}
+                    className="mt-0.5 accent-accent"
+                  />
+                  <span className="text-xs text-text-secondary">
+                    Я даю согласие на трансграничную передачу моих аудиоданных в США компании{' '}
+                    <a href="https://deepgram.com" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Deepgram Inc.</a>
+                    {' '}для целей транскрипции в соответствии с{' '}
+                    <Link to="/privacy#cross-border" className="text-accent hover:underline">разделом 7 Политики конфиденциальности</Link>
+                  </span>
+                </label>
+              </div>
 
               <AnimatePresence>
                 {error && (
@@ -137,15 +179,15 @@ const Register = () => {
                 )}
               </AnimatePresence>
 
-              <Button type="submit" loading={loading} className="w-full" size="lg">
-                Create account
+              <Button type="submit" loading={loading} className="w-full" size="lg" disabled={!agreedTerms || !agreedCrossBorder}>
+                Создать аккаунт
               </Button>
             </form>
 
             <p className="text-center text-sm text-text-tertiary mt-5">
-              Already have an account?{' '}
+              Уже есть аккаунт?{' '}
               <Link to="/login" className="text-accent font-medium hover:underline">
-                Sign in
+                Войти
               </Link>
             </p>
           </div>

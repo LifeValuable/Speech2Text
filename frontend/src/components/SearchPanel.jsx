@@ -49,7 +49,7 @@ const SearchPanel = ({
             <button
               onClick={onToggleReplace}
               className="p-1.5 rounded hover:bg-bg-tertiary text-text-tertiary transition-colors shrink-0"
-              title="Toggle Replace"
+              title="Показать/скрыть замену"
             >
               <ChevronsUpDown size={14} />
             </button>
@@ -61,7 +61,7 @@ const SearchPanel = ({
                 type="text"
                 value={query}
                 onChange={e => onQueryChange(e.target.value)}
-                placeholder="Search…"
+                placeholder="Поиск…"
                 className={`flex-1 bg-bg-tertiary border rounded-lg px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-accent transition ${
                   noMatch ? 'border-error/60 bg-error-soft' : 'border-border-primary'
                 }`}
@@ -70,7 +70,7 @@ const SearchPanel = ({
               {/* Options */}
               <button
                 onClick={() => onMatchCaseChange(!matchCase)}
-                title="Match case"
+                title="С учётом регистра"
                 className={`px-2 py-1.5 rounded text-xs font-mono border transition-colors ${
                   matchCase ? 'bg-accent-soft text-accent border-accent/30' : 'border-border-secondary text-text-tertiary hover:text-text-primary'
                 }`}
@@ -79,7 +79,7 @@ const SearchPanel = ({
               </button>
               <button
                 onClick={() => onWholeWordChange(!wholeWord)}
-                title="Whole word"
+                title="Целое слово"
                 className={`px-2 py-1.5 rounded text-xs font-mono border transition-colors ${
                   wholeWord ? 'bg-accent-soft text-accent border-accent/30' : 'border-border-secondary text-text-tertiary hover:text-text-primary'
                 }`}
@@ -90,20 +90,20 @@ const SearchPanel = ({
               {/* Match counter */}
               {query && (
                 <span className="text-xs text-text-tertiary shrink-0 tabular-nums">
-                  {matchCount === 0 ? 'No results' : `${currentIndex + 1} / ${matchCount}`}
+                  {matchCount === 0 ? 'Нет результатов' : `${currentIndex + 1} / ${matchCount}`}
                 </span>
               )}
 
               {/* Navigation */}
-              <button onClick={onPrev} disabled={matchCount === 0} title="Previous match" aria-label="Previous match" className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
+              <button onClick={onPrev} disabled={matchCount === 0} title="Предыдущее совпадение" aria-label="Предыдущее совпадение" className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
                 <ChevronUp size={14} className="text-text-secondary" />
               </button>
-              <button onClick={onNext} disabled={matchCount === 0} title="Next match" aria-label="Next match" className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
+              <button onClick={onNext} disabled={matchCount === 0} title="Следующее совпадение" aria-label="Следующее совпадение" className="p-1.5 rounded hover:bg-bg-tertiary disabled:opacity-30 transition-colors">
                 <ChevronDown size={14} className="text-text-secondary" />
               </button>
             </div>
 
-            <button onClick={onClose} title="Close" aria-label="Close search" className="p-1.5 rounded hover:bg-bg-tertiary text-text-tertiary transition-colors shrink-0">
+            <button onClick={onClose} title="Закрыть" aria-label="Закрыть поиск" className="p-1.5 rounded hover:bg-bg-tertiary text-text-tertiary transition-colors shrink-0">
               <X size={14} />
             </button>
           </div>
@@ -123,7 +123,7 @@ const SearchPanel = ({
                     type="text"
                     value={replaceQuery}
                     onChange={e => onReplaceQueryChange(e.target.value)}
-                    placeholder="Replace with…"
+                    placeholder="Заменить на…"
                     className="flex-1 bg-bg-tertiary border border-border-primary rounded-lg px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-accent transition"
                   />
                   <button
@@ -131,14 +131,14 @@ const SearchPanel = ({
                     disabled={!query || matchCount === 0}
                     className="px-3 py-1.5 text-xs font-medium bg-bg-tertiary border border-border-secondary rounded-lg hover:border-accent/40 hover:text-accent transition-colors disabled:opacity-40"
                   >
-                    Replace
+                    Заменить
                   </button>
                   <button
                     onClick={onReplaceAll}
                     disabled={!query || matchCount === 0}
                     className="px-3 py-1.5 text-xs font-medium bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors disabled:opacity-40"
                   >
-                    Replace All
+                    Заменить все
                   </button>
                 </div>
               </motion.div>

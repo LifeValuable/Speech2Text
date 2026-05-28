@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import HeroSection from '../components/home/HeroSection';
 import HowItWorksSection from '../components/home/HowItWorksSection';
 import FeaturesSection from '../components/home/FeaturesSection';
+import ReviewsSection from '../components/home/ReviewsSection';
 
 const Home = () => {
   useEffect(() => { document.title = 'Transcriber Pro — Speech to Text'; }, []);
@@ -19,6 +20,7 @@ const Home = () => {
       <HeroSection />
       <HowItWorksSection />
       <FeaturesSection />
+      <ReviewsSection />
       <Footer />
     </div>
   );

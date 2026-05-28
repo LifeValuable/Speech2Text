@@ -23,11 +23,11 @@ const ResetPassword = () => {
     e.preventDefault();
     setError('');
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setError('Пароль должен содержать не менее 8 символов.');
       return;
     }
     if (password !== confirm) {
-      setError('Passwords do not match.');
+      setError('Пароли не совпадают.');
       return;
     }
     setLoading(true);
@@ -35,7 +35,7 @@ const ResetPassword = () => {
       await resetPassword(token, password);
       setDone(true);
     } catch (err) {
-      setError(err.response?.data?.error || 'Invalid or expired reset link.');
+      setError(err.response?.data?.error || 'Ссылка недействительна или устарела.');
     } finally {
       setLoading(false);
     }
@@ -44,14 +44,14 @@ const ResetPassword = () => {
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col transition-colors duration-300">
       <Helmet>
-        <title>Reset password — Transcriber Pro</title>
-        <meta name="description" content="Set a new password for your Transcriber Pro account." />
+        <title>Новый пароль — Transcriber Pro</title>
+        <meta name="description" content="Установите новый пароль для аккаунта Transcriber Pro." />
       </Helmet>
 
       <div className="flex justify-end px-6 pt-4">
         <button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label="Переключить тему"
           className="w-9 h-9 flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -78,12 +78,12 @@ const ResetPassword = () => {
                 <div className="w-14 h-14 rounded-full bg-success-soft flex items-center justify-center mx-auto mb-4">
                   <CheckCircle size={28} className="text-success" />
                 </div>
-                <h1 className="text-lg font-bold text-text-primary mb-2">Password updated</h1>
+                <h1 className="text-lg font-bold text-text-primary mb-2">Пароль обновлён</h1>
                 <p className="text-sm text-text-secondary mb-6">
-                  Your password has been reset successfully.
+                  Ваш пароль успешно изменён.
                 </p>
                 <Link to="/login">
-                  <Button className="w-full">Go to sign in</Button>
+                  <Button className="w-full">Войти</Button>
                 </Link>
               </div>
             ) : !token ? (
@@ -91,38 +91,38 @@ const ResetPassword = () => {
                 <div className="w-14 h-14 rounded-full bg-error-soft flex items-center justify-center mx-auto mb-4">
                   <AlertCircle size={28} className="text-error" />
                 </div>
-                <h1 className="text-lg font-bold text-text-primary mb-2">Invalid link</h1>
+                <h1 className="text-lg font-bold text-text-primary mb-2">Недействительная ссылка</h1>
                 <p className="text-sm text-text-secondary mb-6">
-                  This password reset link is missing or invalid.
+                  Ссылка для сброса пароля отсутствует или недействительна.
                 </p>
                 <Link to="/forgot-password">
-                  <Button className="w-full">Request a new link</Button>
+                  <Button className="w-full">Запросить новую ссылку</Button>
                 </Link>
               </div>
             ) : (
               <>
-                <h1 className="text-xl font-bold text-text-primary mb-1">Set new password</h1>
+                <h1 className="text-xl font-bold text-text-primary mb-1">Новый пароль</h1>
                 <p className="text-sm text-text-secondary mb-6">
-                  Choose a strong password for your account.
+                  Придумайте надёжный пароль для вашего аккаунта.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <Input
-                    label="New password"
+                    label="Новый пароль"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     autoFocus
-                    placeholder="Min. 8 characters"
+                    placeholder="Не менее 8 символов"
                   />
                   <Input
-                    label="Confirm password"
+                    label="Подтвердите пароль"
                     type="password"
                     value={confirm}
                     onChange={(e) => setConfirm(e.target.value)}
                     required
-                    placeholder="Repeat password"
+                    placeholder="Повторите пароль"
                   />
 
                   <AnimatePresence>
@@ -140,7 +140,7 @@ const ResetPassword = () => {
                   </AnimatePresence>
 
                   <Button type="submit" loading={loading} className="w-full" size="lg">
-                    Reset password
+                    Сохранить пароль
                   </Button>
                 </form>
               </>

@@ -39,11 +39,11 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
   const validateFile = useCallback((f) => {
     if (!f) return;
     if (!VALID_TYPES.includes(f.type)) {
-      setError('Invalid format. Please use MP3, WAV, or M4A.');
+      setError('Неверный формат. Используйте MP3, WAV или M4A.');
       return;
     }
     if (f.size > 500 * 1024 * 1024) {
-      setError('File too large. Maximum size is 500 MB.');
+      setError('Файл слишком большой. Максимум 500 МБ.');
       return;
     }
     setFile(f);
@@ -74,11 +74,11 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
       onSuccess?.(response.data.taskId, file?.name);
     } catch (err) {
       const s = err.response?.status;
-      if (s === 413) setError('File is too large. Maximum size is 500 MB.');
-      else if (s === 429) setError('Too many requests. Please try again later.');
-      else if (s === 403) setError('Monthly limit exceeded. Please upgrade your plan.');
-      else if (s === 400) setError('Invalid audio format. Please use MP3, WAV, or M4A.');
-      else setError('Upload failed. Please try again.');
+      if (s === 413) setError('Файл слишком большой. Максимум 500 МБ.');
+      else if (s === 429) setError('Слишком много запросов. Попробуйте позже.');
+      else if (s === 403) setError('Месячный лимит исчерпан. Перейдите на более высокий тариф.');
+      else if (s === 400) setError('Неверный формат. Используйте MP3, WAV или M4A.');
+      else setError('Ошибка загрузки. Попробуйте ещё раз.');
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -86,7 +86,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Upload audio">
+    <Modal isOpen={isOpen} onClose={handleClose} title="Загрузить аудио">
       <div className="space-y-4">
         {/* drop zone */}
         <div
@@ -117,8 +117,8 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
           ) : (
             <div className="text-zinc-400">
               <UploadCloud className="mx-auto w-10 h-10 mb-3 text-zinc-300" />
-              <p className="font-medium text-zinc-600 text-sm">Drop your audio file here</p>
-              <p className="text-xs mt-1">or click to browse</p>
+              <p className="font-medium text-zinc-600 text-sm">Перетащите аудиофайл сюда</p>
+              <p className="text-xs mt-1">или нажмите для выбора</p>
             </div>
           )}
           <input
@@ -141,7 +141,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
           <div>
             <ProgressBar value={uploadProgress} />
             <p className="text-xs text-zinc-400 mt-1.5 text-center tabular-nums">
-              {uploadProgress}% uploaded
+              {uploadProgress}% загружено
             </p>
           </div>
         )}
@@ -156,7 +156,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
               : 'bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-200'
           }`}
         >
-          {uploading ? 'Uploading…' : 'Transcribe my audio'}
+          {uploading ? 'Загрузка…' : 'Транскрибировать'}
         </motion.button>
       </div>
     </Modal>

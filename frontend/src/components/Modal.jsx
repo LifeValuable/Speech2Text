@@ -43,7 +43,7 @@ const Modal = ({ isOpen, onClose, children, title, maxWidth = 'max-w-lg' }) => {
               <button
                 onClick={onClose}
                 className="p-1.5 hover:bg-bg-tertiary rounded-lg transition-colors"
-                aria-label="Close modal"
+                aria-label="Закрыть"
               >
                 <X size={18} className="text-text-tertiary" />
               </button>

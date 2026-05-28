@@ -9,19 +9,19 @@ const NearLimitTable = ({ nearLimit }) => (
     className="bg-bg-secondary rounded-xl border border-border-secondary p-5"
   >
     <div className="flex items-center gap-2 mb-4">
-      <h3 className="text-sm font-semibold text-text-primary">FREE Users Near Limit</h3>
+      <h3 className="text-sm font-semibold text-text-primary">FREE-пользователи у лимита</h3>
       <AlertTriangle size={14} className="text-warning" />
     </div>
     {!nearLimit && <Loader2 size={16} className="text-text-tertiary animate-spin" />}
     {nearLimit && nearLimit.length === 0 && (
-      <p className="text-sm text-text-tertiary">No users near limit this month.</p>
+      <p className="text-sm text-text-tertiary">Никто не близко к лимиту в этом месяце.</p>
     )}
     {nearLimit && nearLimit.length > 0 && (
       <table className="w-full text-sm">
         <thead>
           <tr className="text-xs text-text-tertiary">
             <th className="text-left pb-2 font-medium">Email</th>
-            <th className="text-right pb-2 font-medium">Used / 5</th>
+            <th className="text-right pb-2 font-medium">Использовано</th>
           </tr>
         </thead>
         <tbody>
@@ -32,7 +32,7 @@ const NearLimitTable = ({ nearLimit }) => (
                 <span className={`tabular-nums font-semibold ${u.monthlyCount >= 5 ? 'text-error' : 'text-warning'}`}>
                   {u.monthlyCount}
                 </span>
-                <span className="text-text-tertiary"> / 5</span>
+                <span className="text-text-tertiary"> / {u.limit ?? 5}</span>
               </td>
             </tr>
           ))}
