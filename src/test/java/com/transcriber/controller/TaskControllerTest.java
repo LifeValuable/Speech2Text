@@ -5,8 +5,8 @@ import com.transcriber.config.SecurityConfig;
 import com.transcriber.model.Task;
 import com.transcriber.security.JwtTokenProvider;
 import com.transcriber.security.UserPrincipal;
-import com.transcriber.service.DeepgramService;
 import com.transcriber.service.TaskService;
+import com.transcriber.service.YandexSpeechKitService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +50,7 @@ class TaskControllerTest {
     private JwtTokenProvider jwtTokenProvider;
 
     @MockBean
-    private DeepgramService deepgramService;
+    private YandexSpeechKitService yandexService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -133,7 +133,7 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.taskId").value(anonymousTask.getId().toString()))
                 .andExpect(jsonPath("$.status").value("PENDING_AUTH"));
 
-        verify(deepgramService, never()).transcribe(any(), anyString());
+        verify(yandexService, never()).transcribe(any(), anyString());
     }
 
     @Test
@@ -150,7 +150,7 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.status").value("PROCESSING"));
 
         verify(taskService).updateTaskStatus(pendingTask.getId(), "PROCESSING", null);
-        verify(deepgramService).transcribe(eq(pendingTask.getId()), anyString());
+        verify(yandexService).transcribe(eq(pendingTask.getId()), anyString());
     }
 
     @Test
@@ -165,7 +165,7 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PROCESSING"));
 
-        verify(deepgramService, never()).transcribe(any(), anyString());
+        verify(yandexService, never()).transcribe(any(), anyString());
     }
 
     @Test
@@ -181,14 +181,14 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING_AUTH"));
 
-        verify(deepgramService, never()).transcribe(any(), anyString());
+        verify(yandexService, never()).transcribe(any(), anyString());
     }
 
     @Test
     void getExtension_ShouldReturnExtension() throws Exception {
         var method = TaskController.class.getDeclaredMethod("getExtension", String.class);
         method.setAccessible(true);
-        TaskController controller = new TaskController(taskService, deepgramService);
+        TaskController controller = new TaskController(taskService, yandexService);
 
         assertThat(method.invoke(controller, "file.mp3")).isEqualTo(".mp3");
         assertThat(method.invoke(controller, "noextension")).isEqualTo("");

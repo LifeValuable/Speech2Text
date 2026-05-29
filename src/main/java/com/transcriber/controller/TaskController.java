@@ -24,8 +24,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.transcriber.model.Task;
 import com.transcriber.security.UserPrincipal;
-import com.transcriber.service.DeepgramService;
 import com.transcriber.service.TaskService;
+import com.transcriber.service.YandexSpeechKitService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -55,12 +55,12 @@ public class TaskController {
     );
 
     private final TaskService taskService;
-    private final DeepgramService deepgramService;
+    private final YandexSpeechKitService yandexService;
     private final Path uploadDir = Path.of("uploads");
 
-    public TaskController(TaskService taskService, DeepgramService deepgramService) {
+    public TaskController(TaskService taskService, YandexSpeechKitService yandexService) {
         this.taskService = taskService;
-        this.deepgramService = deepgramService;
+        this.yandexService = yandexService;
         try {
             Files.createDirectories(uploadDir);
         } catch (IOException e) {
@@ -111,7 +111,7 @@ public class TaskController {
 
         try {
             Task task = taskService.createTask(userId, originalFilename, audioPath.toString());
-            deepgramService.transcribe(task.getId(), audioPath.toString());
+            yandexService.transcribe(task.getId(), audioPath.toString());
             return ResponseEntity.ok(Map.of("taskId", task.getId().toString(), "status", task.getStatus()));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
@@ -171,7 +171,7 @@ public class TaskController {
                 Task task = taskOpt.get();
                 taskService.updateTaskStatus(task.getId(), "PROCESSING", null);
                 task.setStatus("PROCESSING");
-                deepgramService.transcribe(task.getId(), task.getAudioPath());
+                yandexService.transcribe(task.getId(), task.getAudioPath());
             }
         } else {
             taskOpt = taskService.getAnonymousTask(taskId);

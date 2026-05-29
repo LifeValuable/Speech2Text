@@ -30,7 +30,7 @@ public class DeepgramService {
     private final TaskService taskService;
 
     @org.springframework.beans.factory.annotation.Autowired
-    public DeepgramService(@Value("${DEEPGRAM_API_KEY}") String apiKey,
+    public DeepgramService(@Value("${DEEPGRAM_API_KEY:}") String apiKey,
                            TranscriptMapper transcriptMapper,
                            TaskService taskService) {
         this.apiKey = apiKey;
