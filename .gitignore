@@ -43,5 +43,7 @@ collect.bat
 *.py
 *.exe
 *.md
+!DEPLOY.md
+!README.md
 *.mp3
 *.wav
