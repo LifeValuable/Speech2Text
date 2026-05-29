@@ -19,8 +19,8 @@ public class PlanConfig {
     @Column(name = "display_name", nullable = false)
     private String displayName;
 
-    @Column(name = "price_usd", nullable = false)
-    private BigDecimal priceUsd = BigDecimal.ZERO;
+    @Column(name = "price", nullable = false)
+    private BigDecimal price = BigDecimal.ZERO;
 
     @Column(name = "monthly_minutes", nullable = false)
     private int monthlyMinutes = 30;

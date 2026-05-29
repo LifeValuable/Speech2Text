@@ -404,7 +404,7 @@ public class AdminService {
             config.setMonthlyMinutes(((Number) body.get("monthlyMinutes")).intValue());
         }
         if (body.containsKey("price")) {
-            config.setPriceUsd(new java.math.BigDecimal(body.get("price").toString()));
+            config.setPrice(new java.math.BigDecimal(body.get("price").toString()));
         }
         if (body.containsKey("maxFileSizeMb")) {
             config.setMaxFileSizeMb(((Number) body.get("maxFileSizeMb")).intValue());
@@ -421,7 +421,7 @@ public class AdminService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", config.getPlanName());
         m.put("name", config.getDisplayName());
-        m.put("price", config.getPriceUsd());
+        m.put("price", config.getPrice());
         m.put("monthlyMinutes", config.getMonthlyMinutes());
         m.put("maxFileSizeMb", config.getMaxFileSizeMb());
         m.put("prodamusPaymentLink", config.getProdamusPaymentLink());
