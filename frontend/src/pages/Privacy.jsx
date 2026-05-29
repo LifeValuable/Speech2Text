@@ -113,8 +113,8 @@ const Privacy = () => (
           <h2 className="text-xl font-semibold text-text-primary mb-3">6. Третьи лица, которым передаются данные</h2>
           <div className="space-y-4">
             <div className="border border-border-secondary rounded-xl p-4">
-              <p className="font-semibold text-text-primary mb-1">Deepgram, Inc. (США)</p>
-              <p>Провайдер технологии распознавания речи. Аудиофайл передаётся на серверы Deepgram исключительно для целей транскрипции. Хранение Deepgram не производит — данные используются только в момент обработки запроса. Подробнее: <a href="https://deepgram.com/privacy" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">deepgram.com/privacy</a>.</p>
+              <p className="font-semibold text-text-primary mb-1">ООО «Яндекс Облако» (Россия) — Яндекс SpeechKit</p>
+              <p>Провайдер технологии распознавания речи. Аудиофайл передаётся на серверы Яндекс SpeechKit исключительно для целей транскрипции. Данные обрабатываются на территории России и не передаются за рубеж. Подробнее: <a href="https://cloud.yandex.ru/docs/speechkit/security/index" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">cloud.yandex.ru/docs/speechkit</a>.</p>
             </div>
             <div className="border border-border-secondary rounded-xl p-4">
               <p className="font-semibold text-text-primary mb-1">Prodamus (Россия)</p>
@@ -130,15 +130,10 @@ const Privacy = () => (
         <section id="cross-border">
           <h2 className="text-xl font-semibold text-text-primary mb-3">7. Трансграничная передача данных</h2>
           <p className="mb-3">
-            В целях оказания услуги транскрипции аудиофайлы пользователей передаются компании
-            Deepgram, Inc., зарегистрированной в Соединённых Штатах Америки. США не включены в
-            перечень государств, обеспечивающих адекватную защиту персональных данных, утверждённый
-            Роскомнадзором.
-          </p>
-          <p className="mb-3">
-            Передача осуществляется на основании согласия пользователя, данного при регистрации,
-            в соответствии с ч. 4 ст. 12 ФЗ-152. Отзыв согласия на трансграничную передачу
-            означает невозможность оказания основной услуги транскрипции.
+            Для оказания услуги транскрипции аудиофайлы передаются сервису Яндекс SpeechKit
+            (ООО «Яндекс Облако»), зарегистрированному на территории Российской Федерации.
+            Обработка данных осуществляется в России — трансграничная передача персональных
+            данных за пределы РФ не производится.
           </p>
           <p>
             Иная трансграничная передача персональных данных нами не осуществляется.

@@ -33,7 +33,7 @@ const Register = () => {
       return;
     }
     if (!agreedCrossBorder) {
-      setError('Необходимо дать согласие на передачу данных за рубеж (Deepgram).');
+      setError('Необходимо дать согласие на обработку аудиоданных сервисом Яндекс SpeechKit.');
       return;
     }
     setLoading(true);
@@ -157,10 +157,10 @@ const Register = () => {
                     className="mt-0.5 accent-accent"
                   />
                   <span className="text-xs text-text-secondary">
-                    Я даю согласие на трансграничную передачу моих аудиоданных в США компании{' '}
-                    <a href="https://deepgram.com" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Deepgram Inc.</a>
-                    {' '}для целей транскрипции в соответствии с{' '}
-                    <Link to="/privacy#cross-border" className="text-accent hover:underline">разделом 7 Политики конфиденциальности</Link>
+                    Я даю согласие на передачу моих аудиоданных сервису{' '}
+                    <a href="https://cloud.yandex.ru/services/speechkit" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Яндекс SpeechKit</a>
+                    {' '}(ООО «Яндекс Облако», Россия) для целей распознавания речи в соответствии с{' '}
+                    <Link to="/privacy#third-parties" className="text-accent hover:underline">разделом 6 Политики конфиденциальности</Link>
                   </span>
                 </label>
               </div>

@@ -65,7 +65,7 @@ const Section = ({ id, title, icon: Icon, illustration, children }) => (
 
 const Tip = ({ children }) => (
   <div className="flex gap-2 p-3 rounded-lg bg-accent-soft border border-accent/20">
-    <span className="text-accent text-xs font-bold shrink-0 mt-0.5">TIP</span>
+    <span className="text-accent text-xs font-bold shrink-0 mt-0.5">СОВЕТ</span>
     <p className="text-sm text-text-secondary">{children}</p>
   </div>
 );
