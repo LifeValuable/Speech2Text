@@ -10,20 +10,20 @@ test.describe('Login page', () => {
     await page.goto('/login');
     await expect(emailInput(page)).toBeVisible();
     await expect(passwordInput(page)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Войти' })).toBeVisible();
   });
 
   test('shows error on invalid credentials', async ({ page }) => {
     await page.route('**/api/auth/login', (route) =>
-      route.fulfill({ status: 401, json: { error: 'Invalid email or password.' } })
+      route.fulfill({ status: 401, json: {} })
     );
 
     await page.goto('/login');
     await emailInput(page).fill('wrong@example.com');
     await passwordInput(page).fill('wrongpass');
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('button', { name: 'Войти' }).click();
 
-    await expect(page.getByText(/invalid email or password/i)).toBeVisible();
+    await expect(page.getByText(/неверный email или пароль/i)).toBeVisible();
   });
 
   test('shows email-not-verified error', async ({ page }) => {
@@ -34,9 +34,9 @@ test.describe('Login page', () => {
     await page.goto('/login');
     await emailInput(page).fill('unverified@example.com');
     await passwordInput(page).fill('pass');
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('button', { name: 'Войти' }).click();
 
-    await expect(page.getByText(/verify your email/i)).toBeVisible();
+    await expect(page.getByText(/подтвердите email/i)).toBeVisible();
   });
 
   test('redirects to dashboard on successful login', async ({ page }) => {
@@ -48,20 +48,20 @@ test.describe('Login page', () => {
     await page.goto('/login');
     await emailInput(page).fill('test@example.com');
     await passwordInput(page).fill('password123');
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('button', { name: 'Войти' }).click();
 
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 8000 });
   });
 
   test('has link to register page', async ({ page }) => {
     await page.goto('/login');
-    // Login.jsx text: "Create one"
-    await expect(page.getByRole('link', { name: 'Create one' })).toBeVisible();
+    // Login.jsx text: "Создать"
+    await expect(page.getByRole('link', { name: 'Создать' })).toBeVisible();
   });
 
   test('has link to forgot password', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByRole('link', { name: /forgot password/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /забыли пароль/i })).toBeVisible();
   });
 });
 
@@ -70,7 +70,7 @@ test.describe('Register page', () => {
     await page.goto('/register');
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]').first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Create account' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Создать аккаунт' })).toBeVisible();
   });
 
   test('shows check-email screen after successful registration', async ({ page }) => {
@@ -81,10 +81,13 @@ test.describe('Register page', () => {
     await page.goto('/register');
     await page.locator('input[type="email"]').fill('new@example.com');
     await page.locator('input[type="password"]').first().fill('Password123!');
-    await page.getByRole('button', { name: 'Create account' }).click();
+    // Register.jsx requires both terms checkboxes to be checked before submitting
+    await page.locator('input[type="checkbox"]').nth(0).check();
+    await page.locator('input[type="checkbox"]').nth(1).check();
+    await page.getByRole('button', { name: 'Создать аккаунт' }).click();
 
-    // Register.jsx shows "Check your email" heading on success
-    await expect(page.getByText('Check your email')).toBeVisible({ timeout: 5000 });
+    // Register.jsx shows "Проверьте почту" heading on success
+    await expect(page.getByText('Проверьте почту')).toBeVisible({ timeout: 5000 });
   });
 });
 

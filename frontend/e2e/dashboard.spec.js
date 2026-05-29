@@ -14,8 +14,8 @@ test.describe('Dashboard', () => {
 
   test('shows "Done" status badge on completed task', async ({ page }) => {
     await page.goto('/dashboard');
-    // TaskCard.statusVariant: COMPLETED → label 'Done'
-    await expect(page.getByText('Done').first()).toBeVisible({ timeout: 8000 });
+    // TaskCard.statusVariant: COMPLETED → label 'Готово'
+    await expect(page.getByText('Готово').first()).toBeVisible({ timeout: 8000 });
   });
 
   test('shows upload prompt when no tasks', async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe('Dashboard', () => {
     );
     await page.goto('/dashboard');
     // Empty state shows something about uploading
-    await expect(page.getByText(/upload|drag|transcription/i).first()).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(/загрузить|перетащить|транскрипц/i).first()).toBeVisible({ timeout: 8000 });
   });
 
   test('client-side search filters task names', async ({ page }) => {
@@ -40,8 +40,8 @@ test.describe('Dashboard', () => {
     await expect(page.getByText('Alpha Recording')).toBeVisible({ timeout: 8000 });
     await expect(page.getByText('Beta Session')).toBeVisible();
 
-    // Dashboard.jsx: <Input placeholder="Search by filename" ... />
-    const searchInput = page.getByPlaceholder('Search by filename');
+    // Dashboard.jsx: <Input placeholder="Поиск по имени файла" ... />
+    const searchInput = page.getByPlaceholder('Поиск по имени файла');
     await searchInput.fill('Alpha');
 
     await expect(page.getByText('Alpha Recording')).toBeVisible();
@@ -52,13 +52,13 @@ test.describe('Dashboard', () => {
     await page.goto('/dashboard');
     await page.waitForSelector('text=My Interview', { timeout: 8000 });
 
-    // Dashboard has a "New transcription" or similar button
-    const uploadBtn = page.getByRole('button').filter({ hasText: /new transcription|upload/i }).first();
+    // Dashboard has a "Загрузить" button in the nav
+    const uploadBtn = page.getByRole('button').filter({ hasText: /загрузить/i }).first();
     await expect(uploadBtn).toBeVisible();
     await uploadBtn.click();
 
-    // Upload modal appears with drag-and-drop area
-    await expect(page.getByText(/drag|drop|upload/i).first()).toBeVisible({ timeout: 3000 });
+    // Upload modal appears with drag-and-drop area (Russian text)
+    await expect(page.getByText(/перетащ|загруз/i).first()).toBeVisible({ timeout: 3000 });
   });
 
   test('navigates to editor when "Open" button is clicked', async ({ page }) => {
@@ -67,8 +67,8 @@ test.describe('Dashboard', () => {
     await page.goto('/dashboard');
     await page.waitForSelector('text=My Interview', { timeout: 8000 });
 
-    // TaskCard renders <Button>Open</Button> for COMPLETED tasks
-    await page.getByRole('button', { name: 'Open' }).first().click();
+    // TaskCard renders <Button>Открыть</Button> for COMPLETED tasks
+    await page.getByRole('button', { name: 'Открыть' }).first().click();
 
     await expect(page).toHaveURL(new RegExp(`editor/${MOCK_TASK.id}`), { timeout: 5000 });
   });

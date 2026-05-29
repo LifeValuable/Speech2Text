@@ -15,19 +15,19 @@ test.describe('Production smoke tests', () => {
     await page.goto('/login');
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Войти' })).toBeVisible();
   });
 
   test('register page renders form', async ({ page }) => {
     await page.goto('/register');
-    await expect(page.getByRole('heading', { name: /create account/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /создать аккаунт/i })).toBeVisible();
     await expect(page.locator('input[type="email"]')).toBeVisible();
   });
 
   test('help page renders', async ({ page }) => {
     await page.goto('/help');
-    await expect(page.getByRole('heading', { name: /how to use/i })).toBeVisible();
-    await expect(page.getByText('Upload & Processing').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /как пользоваться/i })).toBeVisible();
+    await expect(page.getByText('Загрузка и обработка').first()).toBeVisible();
   });
 
   test('unauthenticated /dashboard redirects to /login', async ({ page }) => {
@@ -50,9 +50,12 @@ test.describe('Production smoke tests', () => {
     await page.goto('/register');
     await page.locator('input[type="email"]').fill('test@example.com');
     await page.locator('input[type="password"]').first().fill('123');
-    await page.getByRole('button', { name: 'Create account' }).click();
+    // Register.jsx requires both terms checkboxes to be checked before submitting
+    await page.locator('input[type="checkbox"]').nth(0).check();
+    await page.locator('input[type="checkbox"]').nth(1).check();
+    await page.getByRole('button', { name: 'Создать аккаунт' }).click();
     // Either a client-side error or a server-side error message
-    await expect(page.getByText(/password|error|invalid|at least/i).first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText(/пароль|ошибка|символов/i).first()).toBeVisible({ timeout: 5000 });
   });
 
   test('forgot password page renders', async ({ page }) => {
@@ -63,6 +66,6 @@ test.describe('Production smoke tests', () => {
   test('404 page renders for unknown routes', async ({ page }) => {
     await page.goto('/this-page-does-not-exist-xyz');
     // Should show a 404 / not found page (not a blank screen)
-    await expect(page.getByText(/not found|404|page.*exist/i).first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText(/404|страница.*не существует|не существует/i).first()).toBeVisible({ timeout: 5000 });
   });
 });

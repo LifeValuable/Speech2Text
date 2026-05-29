@@ -26,13 +26,13 @@ test.describe('Transcript Editor — basic render', () => {
 
   test('audio player is rendered', async ({ page }) => {
     await page.goto(EDITOR_URL);
-    await expect(page.getByRole('button', { name: /play|pause/i })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('button', { name: /воспроизвести|пауза/i })).toBeVisible({ timeout: 10000 });
   });
 
   test('undo button is disabled before any edits', async ({ page }) => {
     await page.goto(EDITOR_URL);
     await page.waitForSelector('text=Hello', { timeout: 10000 });
-    const undoBtn = page.getByRole('button', { name: /undo/i });
+    const undoBtn = page.getByRole('button', { name: /отменить/i });
     await expect(undoBtn).toBeDisabled();
   });
 
@@ -63,7 +63,7 @@ test.describe('Transcript Editor — word editing', () => {
     await editInput.fill('Hi');
     await editInput.press('Enter');
 
-    await expect(page.getByRole('button', { name: /undo/i })).toBeEnabled({ timeout: 5000 });
+    await expect(page.getByRole('button', { name: /отменить/i })).toBeEnabled({ timeout: 5000 });
   });
 
   test('edited word text appears in transcript', async ({ page }) => {
@@ -105,14 +105,14 @@ test.describe('Transcript Editor — search', () => {
     await page.goto(EDITOR_URL);
     await page.waitForSelector('text=Hello', { timeout: 10000 });
     await page.keyboard.press('Control+f');
-    await expect(page.getByPlaceholder(/search/i).first()).toBeVisible({ timeout: 3000 });
+    await expect(page.getByPlaceholder(/поиск/i).first()).toBeVisible({ timeout: 3000 });
   });
 
   test('search finds matching word and shows count', async ({ page }) => {
     await page.goto(EDITOR_URL);
     await page.waitForSelector('text=Hello', { timeout: 10000 });
     await page.keyboard.press('Control+f');
-    const searchInput = page.getByPlaceholder(/search/i).first();
+    const searchInput = page.getByPlaceholder(/поиск/i).first();
     await searchInput.fill('world');
     // Expect a match count like "1 / 1"
     await expect(page.getByText(/1\s*[\/]\s*1|1 match/i)).toBeVisible({ timeout: 3000 });
