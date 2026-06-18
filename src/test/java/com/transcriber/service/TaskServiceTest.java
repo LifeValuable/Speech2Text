@@ -79,7 +79,7 @@ class TaskServiceTest {
         when(taskRepository.sumCompletedDurationMinutesByUserIdSince(any(), any())).thenReturn(10.0);
         when(taskRepository.save(any(Task.class))).thenReturn(task);
 
-        Task result = taskService.createTask(userId, "audio.mp3", "/path/audio.mp3");
+        Task result = taskService.createTask(userId, "audio.mp3", "/path/audio.mp3", null);
 
         assertThat(result).isNotNull();
         verify(taskRepository).save(any(Task.class));
@@ -91,7 +91,7 @@ class TaskServiceTest {
         when(planConfigService.getEffectiveMinutesLimit(user)).thenReturn(30);
         when(taskRepository.sumCompletedDurationMinutesByUserIdSince(any(), any())).thenReturn(30.0);
 
-        assertThatThrownBy(() -> taskService.createTask(userId, "audio.mp3", "/path/audio.mp3"))
+        assertThatThrownBy(() -> taskService.createTask(userId, "audio.mp3", "/path/audio.mp3", null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Monthly minutes limit reached");
     }
@@ -100,7 +100,7 @@ class TaskServiceTest {
     void createAnonymousTask_ShouldSaveTaskWithoutUser() {
         when(taskRepository.save(any(Task.class))).thenReturn(task);
 
-        Task result = taskService.createAnonymousTask("audio.mp3", "/path/audio.mp3");
+        Task result = taskService.createAnonymousTask("audio.mp3", "/path/audio.mp3", null);
 
         assertThat(result).isNotNull();
         verify(taskRepository).save(any(Task.class));
@@ -204,7 +204,7 @@ class TaskServiceTest {
             return t;
         });
 
-        taskService.createAnonymousTask("audio.mp3", "/path/audio.mp3");
+        taskService.createAnonymousTask("audio.mp3", "/path/audio.mp3", null);
 
         verify(taskRepository).save(any(Task.class));
     }

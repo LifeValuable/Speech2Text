@@ -55,7 +55,7 @@ public class TaskService {
     }
 
     @Transactional
-    public Task createTask(UUID userId, String originalFilename, String audioPath) {
+    public Task createTask(UUID userId, String originalFilename, String audioPath, String language) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -73,18 +73,25 @@ public class TaskService {
         task.setUser(user);
         task.setOriginalFilename(originalFilename);
         task.setAudioPath(audioPath);
+        task.setLanguage(normalizeLanguage(language));
         task.setStatus("PROCESSING");
         return taskRepository.save(task);
     }
 
     @Transactional
-    public Task createAnonymousTask(String originalFilename, String audioPath) {
+    public Task createAnonymousTask(String originalFilename, String audioPath, String language) {
         Task task = new Task();
         task.setUser(null);
         task.setOriginalFilename(originalFilename);
         task.setAudioPath(audioPath);
+        task.setLanguage(normalizeLanguage(language));
         task.setStatus("PENDING_AUTH");
         return taskRepository.save(task);
+    }
+
+    private static String normalizeLanguage(String language) {
+        if (language == null || language.isBlank() || "auto".equalsIgnoreCase(language)) return null;
+        return language.trim();
     }
 
     @Transactional

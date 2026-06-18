@@ -3,10 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { UploadCloud, Shield, Check, Mic } from 'lucide-react';
 import { uploadFile, uploadFileAuth } from '../../api';
+
+const LANGUAGES = [
+  { value: '', label: 'Auto-detect' },
+  { value: 'ru-RU', label: 'Russian' },
+  { value: 'en-US', label: 'English' },
+  { value: 'de-DE', label: 'German' },
+  { value: 'fr-FR', label: 'French' },
+  { value: 'kk-KZ', label: 'Kazakh' },
+  { value: 'uz-UZ', label: 'Uzbek' },
+];
 import { useAuth } from '../../context/AuthContext';
 import Button from '../ui/Button';
 
-const VALID_TYPES = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a', 'audio/m4a'];
+const VALID_TYPES = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/opus', 'audio/flac', 'audio/x-flac'];
 
 const formatSize = (bytes) =>
   bytes >= 1024 * 1024
@@ -23,6 +33,7 @@ const HeroSection = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const [file, setFile] = useState(null);
+  const [language, setLanguage] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -32,7 +43,7 @@ const HeroSection = () => {
   const validateFile = useCallback((f) => {
     if (!f) return;
     if (!VALID_TYPES.includes(f.type)) {
-      setError('Неподдерживаемый формат. Используйте MP3, WAV или M4A.');
+      setError('Unsupported format. Use MP3, WAV, OGG, or FLAC.');
       return;
     }
     if (f.size > 500 * 1024 * 1024) {
@@ -56,6 +67,7 @@ const HeroSection = () => {
     try {
       const formData = new FormData();
       formData.append('file', file);
+      if (language) formData.append('language', language);
       const uploadFn = isAuthenticated ? uploadFileAuth : uploadFile;
       const response = await uploadFn(formData, {
         onUploadProgress: (e) => setUploadProgress(Math.round((e.loaded * 100) / e.total)),
@@ -66,7 +78,7 @@ const HeroSection = () => {
       if (s === 413) setError('Файл слишком большой. Максимальный размер — 500 МБ.');
       else if (s === 429) setError('Слишком много запросов. Попробуйте позже.');
       else if (s === 403) setError('Месячный лимит исчерпан. Перейдите на более высокий тариф.');
-      else if (s === 400) setError('Неверный формат аудио. Используйте MP3, WAV или M4A.');
+      else if (s === 400) setError('Invalid audio format. Use MP3, WAV, OGG, or FLAC.');
       else setError('Ошибка загрузки. Попробуйте ещё раз.');
     } finally {
       setUploading(false);
@@ -129,13 +141,13 @@ const HeroSection = () => {
                   <UploadCloud size={48} className="text-text-tertiary" />
                 </motion.div>
                 <p className="font-semibold text-text-primary text-lg">Перетащите аудиофайл сюда</p>
-                <p className="text-sm text-text-secondary">или нажмите для выбора · MP3, WAV, M4A · до 500 МБ</p>
+                <p className="text-sm text-text-secondary">or click to select · MP3, WAV, OGG, FLAC · up to 500 MB</p>
               </div>
             )}
             <input
               id="hero-file-input"
               type="file"
-              accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/m4a"
+              accept="audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/opus,audio/flac,audio/x-flac"
               className="hidden"
               onChange={(e) => validateFile(e.target.files[0])}
             />
@@ -174,6 +186,18 @@ const HeroSection = () => {
               animate={{ opacity: 1, height: 'auto' }}
               className="mt-6 space-y-4"
             >
+              <div>
+                <label className="block text-xs font-medium text-text-tertiary mb-1.5 text-left">Audio language</label>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="w-full text-sm rounded-xl border border-border-primary bg-bg-primary px-3 py-2.5 text-text-primary focus:outline-none focus:ring-2 focus:ring-accent/50"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.value} value={l.value}>{l.label}</option>
+                  ))}
+                </select>
+              </div>
               <label className="flex items-center justify-center gap-2.5 text-sm text-text-secondary cursor-pointer">
                 <input
                   type="checkbox"

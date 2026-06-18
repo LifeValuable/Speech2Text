@@ -1,6 +1,16 @@
 // frontend/src/components/UploadModal.jsx
 import { useState, useCallback } from 'react';
 import { uploadFileAuth } from '../api';
+
+const LANGUAGES = [
+  { value: '', label: 'Auto-detect' },
+  { value: 'ru-RU', label: 'Russian' },
+  { value: 'en-US', label: 'English' },
+  { value: 'de-DE', label: 'German' },
+  { value: 'fr-FR', label: 'French' },
+  { value: 'kk-KZ', label: 'Kazakh' },
+  { value: 'uz-UZ', label: 'Uzbek' },
+];
 import Modal from './Modal';
 import ProgressBar from './ProgressBar';
 import { UploadCloud, AlertCircle } from 'lucide-react';
@@ -8,7 +18,7 @@ import { motion } from 'motion/react';
 
 const VALID_TYPES = [
   'audio/mpeg', 'audio/wav', 'audio/x-wav',
-  'audio/mp4', 'audio/x-m4a', 'audio/m4a',
+  'audio/ogg', 'audio/opus', 'audio/flac', 'audio/x-flac',
 ];
 
 const formatSize = (bytes) =>
@@ -18,6 +28,7 @@ const formatSize = (bytes) =>
 
 const UploadModal = ({ isOpen, onClose, onSuccess }) => {
   const [file, setFile] = useState(null);
+  const [language, setLanguage] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState(null);
@@ -25,6 +36,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
 
   const resetForm = useCallback(() => {
     setFile(null);
+    setLanguage('');
     setUploading(false);
     setUploadProgress(0);
     setError(null);
@@ -39,7 +51,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
   const validateFile = useCallback((f) => {
     if (!f) return;
     if (!VALID_TYPES.includes(f.type)) {
-      setError('Неверный формат. Используйте MP3, WAV или M4A.');
+      setError('Invalid format. Use MP3, WAV, OGG, or FLAC.');
       return;
     }
     if (f.size > 500 * 1024 * 1024) {
@@ -66,6 +78,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
     try {
       const formData = new FormData();
       formData.append('file', file);
+      if (language) formData.append('language', language);
       const response = await uploadFileAuth(formData, {
         onUploadProgress: (e) =>
           setUploadProgress(Math.round((e.loaded * 100) / e.total)),
@@ -105,7 +118,7 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
           {file ? (
             <div className="flex items-center justify-center gap-3 text-emerald-700">
               <span className="text-2xl">
-                {file.type?.includes('wav') ? '🎵' : file.type?.includes('mp4') || file.type?.includes('m4a') ? '🍎' : '🎧'}
+                {file.type?.includes('wav') ? '🎵' : file.type?.includes('flac') ? '🎼' : '🎧'}
               </span>
               <div className="text-left min-w-0">
                 <p className="font-semibold text-sm truncate max-w-[200px]">{file.name}</p>
@@ -124,10 +137,24 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
           <input
             id="modal-file-input"
             type="file"
-            accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/m4a"
+            accept="audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/opus,audio/flac,audio/x-flac"
             className="hidden"
             onChange={(e) => validateFile(e.target.files[0])}
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-zinc-500 mb-1">Audio language</label>
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            disabled={uploading}
+            className="w-full text-sm rounded-lg border border-zinc-200 bg-white px-3 py-2 text-zinc-700 focus:outline-none focus:ring-2 focus:ring-violet-400 disabled:opacity-50"
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.value} value={l.value}>{l.label}</option>
+            ))}
+          </select>
         </div>
 
         {error && (

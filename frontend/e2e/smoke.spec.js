@@ -50,9 +50,7 @@ test.describe('Production smoke tests', () => {
     await page.goto('/register');
     await page.locator('input[type="email"]').fill('test@example.com');
     await page.locator('input[type="password"]').first().fill('123');
-    // Register.jsx requires both terms checkboxes to be checked before submitting
     await page.locator('input[type="checkbox"]').nth(0).check();
-    await page.locator('input[type="checkbox"]').nth(1).check();
     await page.getByRole('button', { name: 'Создать аккаунт' }).click();
     // Either a client-side error or a server-side error message
     await expect(page.getByText(/пароль|ошибка|символов/i).first()).toBeVisible({ timeout: 5000 });

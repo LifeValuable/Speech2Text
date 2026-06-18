@@ -81,9 +81,7 @@ test.describe('Register page', () => {
     await page.goto('/register');
     await page.locator('input[type="email"]').fill('new@example.com');
     await page.locator('input[type="password"]').first().fill('Password123!');
-    // Register.jsx requires both terms checkboxes to be checked before submitting
     await page.locator('input[type="checkbox"]').nth(0).check();
-    await page.locator('input[type="checkbox"]').nth(1).check();
     await page.getByRole('button', { name: 'Создать аккаунт' }).click();
 
     // Register.jsx shows "Проверьте почту" heading on success

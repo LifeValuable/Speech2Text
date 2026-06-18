@@ -53,6 +53,9 @@ public class Task {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    @Column(length = 10)
+    private String language;
+
     @Column(name = "created_at")
     private Instant createdAt = Instant.now();
 

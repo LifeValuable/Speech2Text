@@ -80,6 +80,7 @@ public class TaskController {
     @PostMapping("/tasks")
     public ResponseEntity<?> uploadFile(
             @Parameter(description = "Audio file to transcribe") @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "language", required = false) String language,
             Authentication authentication) {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         UUID userId = principal.userId();
@@ -110,8 +111,8 @@ public class TaskController {
         }
 
         try {
-            Task task = taskService.createTask(userId, originalFilename, audioPath.toString());
-            yandexService.transcribe(task.getId(), audioPath.toString());
+            Task task = taskService.createTask(userId, originalFilename, audioPath.toString(), language);
+            yandexService.transcribe(task.getId(), audioPath.toString(), task.getLanguage());
             return ResponseEntity.ok(Map.of("taskId", task.getId().toString(), "status", task.getStatus()));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
@@ -126,7 +127,8 @@ public class TaskController {
     })
     @PostMapping("/tasks/public")
     public ResponseEntity<?> uploadFilePublic(
-            @Parameter(description = "Audio file to transcribe") @RequestParam("file") MultipartFile file) {
+            @Parameter(description = "Audio file to transcribe") @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "language", required = false) String language) {
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "File is empty"));
         }
@@ -152,7 +154,7 @@ public class TaskController {
             return ResponseEntity.internalServerError().body(Map.of("error", "Failed to save file"));
         }
 
-        Task task = taskService.createAnonymousTask(originalFilename, audioPath.toString());
+        Task task = taskService.createAnonymousTask(originalFilename, audioPath.toString(), language);
         return ResponseEntity.ok(Map.of("taskId", task.getId().toString(), "status", task.getStatus()));
     }
 
@@ -171,7 +173,7 @@ public class TaskController {
                 Task task = taskOpt.get();
                 taskService.updateTaskStatus(task.getId(), "PROCESSING", null);
                 task.setStatus("PROCESSING");
-                yandexService.transcribe(task.getId(), task.getAudioPath());
+                yandexService.transcribe(task.getId(), task.getAudioPath(), task.getLanguage());
             }
         } else {
             taskOpt = taskService.getAnonymousTask(taskId);

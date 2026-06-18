@@ -9,13 +9,12 @@ const sections = [
   { id: 'legal-basis', title: '4. Правовые основания' },
   { id: 'order', title: '5. Порядок и условия обработки' },
   { id: 'third-parties', title: '6. Третьи лица' },
-  { id: 'cross-border', title: '7. Трансграничная передача данных' },
-  { id: 'retention', title: '8. Сроки хранения' },
-  { id: 'rights', title: '9. Права субъектов персональных данных' },
-  { id: 'security', title: '10. Меры защиты' },
-  { id: 'cookies', title: '11. Файлы cookie' },
-  { id: 'changes', title: '12. Изменение политики' },
-  { id: 'contacts', title: '13. Контакты' },
+  { id: 'retention', title: '7. Сроки хранения' },
+  { id: 'rights', title: '8. Права субъектов персональных данных' },
+  { id: 'security', title: '9. Меры защиты' },
+  { id: 'cookies', title: '10. Файлы cookie' },
+  { id: 'changes', title: '11. Изменение политики' },
+  { id: 'contacts', title: '12. Контакты' },
 ];
 
 const Privacy = () => (
@@ -127,21 +126,8 @@ const Privacy = () => (
           </div>
         </section>
 
-        <section id="cross-border">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">7. Трансграничная передача данных</h2>
-          <p className="mb-3">
-            Для оказания услуги транскрипции аудиофайлы передаются сервису Яндекс SpeechKit
-            (ООО «Яндекс Облако»), зарегистрированному на территории Российской Федерации.
-            Обработка данных осуществляется в России — трансграничная передача персональных
-            данных за пределы РФ не производится.
-          </p>
-          <p>
-            Иная трансграничная передача персональных данных нами не осуществляется.
-          </p>
-        </section>
-
         <section id="retention">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">8. Сроки хранения</h2>
+          <h2 className="text-xl font-semibold text-text-primary mb-3">7. Сроки хранения</h2>
           <ul className="list-disc list-inside space-y-1.5 pl-2">
             <li><strong className="text-text-primary">Аудиофайлы:</strong> автоматически удаляются через 7 дней после загрузки.</li>
             <li><strong className="text-text-primary">Транскрипции:</strong> хранятся до удаления пользователем или закрытия аккаунта.</li>
@@ -153,7 +139,7 @@ const Privacy = () => (
         </section>
 
         <section id="rights">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">9. Права субъектов персональных данных</h2>
+          <h2 className="text-xl font-semibold text-text-primary mb-3">8. Права субъектов персональных данных</h2>
           <p className="mb-3">В соответствии со ст. 14–17 ФЗ-152 вы вправе:</p>
           <ul className="list-disc list-inside space-y-1.5 pl-2">
             <li><strong className="text-text-primary">Доступ:</strong> получить сведения об обрабатываемых персональных данных.</li>
@@ -171,7 +157,7 @@ const Privacy = () => (
         </section>
 
         <section id="security">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">10. Меры по защите персональных данных</h2>
+          <h2 className="text-xl font-semibold text-text-primary mb-3">9. Меры по защите персональных данных</h2>
           <ul className="list-disc list-inside space-y-1.5 pl-2">
             <li>Передача данных осуществляется по протоколу HTTPS/TLS.</li>
             <li>Пароли хранятся в виде криптографических хешей (bcrypt).</li>
@@ -182,7 +168,7 @@ const Privacy = () => (
         </section>
 
         <section id="cookies">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">11. Файлы cookie</h2>
+          <h2 className="text-xl font-semibold text-text-primary mb-3">10. Файлы cookie</h2>
           <p className="mb-3">
             Мы используем исключительно технические cookie, необходимые для работы сайта:
           </p>
@@ -198,7 +184,7 @@ const Privacy = () => (
         </section>
 
         <section id="changes">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">12. Изменение политики</h2>
+          <h2 className="text-xl font-semibold text-text-primary mb-3">11. Изменение политики</h2>
           <p>
             Мы вправе вносить изменения в настоящую Политику. Новая редакция публикуется на
             данной странице с обновлённой датой. При существенных изменениях мы уведомим
@@ -208,7 +194,7 @@ const Privacy = () => (
         </section>
 
         <section id="contacts">
-          <h2 className="text-xl font-semibold text-text-primary mb-3">13. Контакты</h2>
+          <h2 className="text-xl font-semibold text-text-primary mb-3">12. Контакты</h2>
           <p className="mb-2">По вопросам обработки персональных данных обращайтесь:</p>
           <ul className="space-y-1">
             <li>Email: <a href="mailto:privacy@transcriberpro.ru" className="text-accent hover:underline">privacy@transcriberpro.ru</a></li>

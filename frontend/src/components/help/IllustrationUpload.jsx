@@ -9,13 +9,13 @@ const IllustrationUpload = () => (
         <path d="M22 18v8M18 22l4-4 4 4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="text-xs text-text-tertiary font-medium">Drop file here</span>
-      <span className="text-[10px] text-text-tertiary opacity-60">MP3, WAV, M4A, MP4</span>
+      <span className="text-[10px] text-text-tertiary opacity-60">MP3, WAV, OGG, FLAC</span>
     </div>
     <div className="flex items-center gap-2 text-xs text-text-tertiary">
       <span className="px-2 py-0.5 rounded bg-bg-tertiary border border-border-secondary">MP3</span>
       <span className="px-2 py-0.5 rounded bg-bg-tertiary border border-border-secondary">WAV</span>
-      <span className="px-2 py-0.5 rounded bg-bg-tertiary border border-border-secondary">M4A</span>
-      <span className="px-2 py-0.5 rounded bg-bg-tertiary border border-border-secondary">MP4</span>
+      <span className="px-2 py-0.5 rounded bg-bg-tertiary border border-border-secondary">OGG</span>
+      <span className="px-2 py-0.5 rounded bg-bg-tertiary border border-border-secondary">FLAC</span>
     </div>
   </div>
 );

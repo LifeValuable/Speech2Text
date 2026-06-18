@@ -74,7 +74,7 @@ class TaskControllerTest {
 
     @Test
     void uploadFile_ShouldReturnTaskId() throws Exception {
-        when(taskService.createTask(any(UUID.class), anyString(), anyString())).thenReturn(testTask);
+        when(taskService.createTask(any(UUID.class), anyString(), anyString(), any())).thenReturn(testTask);
 
         MockMultipartFile file = new MockMultipartFile("file", "audio.mp3", "audio/mpeg", "test".getBytes());
 
@@ -124,7 +124,7 @@ class TaskControllerTest {
         Task anonymousTask = new Task();
         anonymousTask.setId(UUID.randomUUID());
         anonymousTask.setStatus("PENDING_AUTH");
-        when(taskService.createAnonymousTask(anyString(), anyString())).thenReturn(anonymousTask);
+        when(taskService.createAnonymousTask(anyString(), anyString(), any())).thenReturn(anonymousTask);
 
         MockMultipartFile file = new MockMultipartFile("file", "audio.mp3", "audio/mpeg", "test".getBytes());
 
@@ -133,7 +133,7 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.taskId").value(anonymousTask.getId().toString()))
                 .andExpect(jsonPath("$.status").value("PENDING_AUTH"));
 
-        verify(yandexService, never()).transcribe(any(), anyString());
+        verify(yandexService, never()).transcribe(any(), anyString(), any());
     }
 
     @Test
@@ -150,7 +150,7 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.status").value("PROCESSING"));
 
         verify(taskService).updateTaskStatus(pendingTask.getId(), "PROCESSING", null);
-        verify(yandexService).transcribe(eq(pendingTask.getId()), anyString());
+        verify(yandexService).transcribe(eq(pendingTask.getId()), anyString(), any());
     }
 
     @Test
@@ -165,7 +165,7 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PROCESSING"));
 
-        verify(yandexService, never()).transcribe(any(), anyString());
+        verify(yandexService, never()).transcribe(any(), anyString(), any());
     }
 
     @Test
@@ -181,7 +181,7 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING_AUTH"));
 
-        verify(yandexService, never()).transcribe(any(), anyString());
+        verify(yandexService, never()).transcribe(any(), anyString(), any());
     }
 
     @Test

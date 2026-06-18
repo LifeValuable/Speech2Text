@@ -153,7 +153,7 @@ const Help = () => {
               <p className="text-sm text-text-secondary">Загрузите аудио- или видеофайл для начала работы. Обработка обычно занимает 1–3 минуты в зависимости от длины файла.</p>
               <div className="space-y-2">
                 <Step n="1">Нажмите <strong className="text-text-primary">Загрузить</strong> в панели навигации или перетащите файл в зону загрузки.</Step>
-                <Step n="2">Поддерживаемые форматы: <strong className="text-text-primary">MP3, WAV, M4A, MP4, WEBM, OGG</strong>. Максимальный размер файла зависит от вашего тарифа.</Step>
+                <Step n="2">Supported formats: <strong className="text-text-primary">MP3, WAV, OGG, FLAC</strong>. Maximum file size depends on your plan.</Step>
                 <Step n="3">Транскрипция начнётся автоматически. После завершения вы будете перенаправлены в редактор.</Step>
               </div>
               <Tip>Для лучших результатов используйте чистую запись с минимальным фоновым шумом. Моно-аудио с частотой 16 кГц и выше даёт наибольшую точность.</Tip>

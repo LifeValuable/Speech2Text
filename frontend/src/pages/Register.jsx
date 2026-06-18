@@ -16,7 +16,6 @@ const Register = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(false);
-  const [agreedCrossBorder, setAgreedCrossBorder] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -30,10 +29,6 @@ const Register = () => {
     }
     if (!agreedTerms) {
       setError('Необходимо принять Оферту и Политику конфиденциальности.');
-      return;
-    }
-    if (!agreedCrossBorder) {
-      setError('Необходимо дать согласие на обработку аудиоданных сервисом Яндекс SpeechKit.');
       return;
     }
     setLoading(true);
@@ -149,20 +144,6 @@ const Register = () => {
                   </span>
                 </label>
 
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={agreedCrossBorder}
-                    onChange={(e) => setAgreedCrossBorder(e.target.checked)}
-                    className="mt-0.5 accent-accent"
-                  />
-                  <span className="text-xs text-text-secondary">
-                    Я даю согласие на передачу моих аудиоданных сервису{' '}
-                    <a href="https://cloud.yandex.ru/services/speechkit" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Яндекс SpeechKit</a>
-                    {' '}(ООО «Яндекс Облако», Россия) для целей распознавания речи в соответствии с{' '}
-                    <Link to="/privacy#third-parties" className="text-accent hover:underline">разделом 6 Политики конфиденциальности</Link>
-                  </span>
-                </label>
               </div>
 
               <AnimatePresence>
@@ -179,7 +160,7 @@ const Register = () => {
                 )}
               </AnimatePresence>
 
-              <Button type="submit" loading={loading} className="w-full" size="lg" disabled={!agreedTerms || !agreedCrossBorder}>
+              <Button type="submit" loading={loading} className="w-full" size="lg" disabled={!agreedTerms}>
                 Создать аккаунт
               </Button>
             </form>

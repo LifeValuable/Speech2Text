@@ -36,6 +36,9 @@ class YandexSpeechKitServiceTest {
     @Mock
     private TaskService taskService;
 
+    @Mock
+    private YandexStorageService storageService;
+
     @TempDir
     Path tempDir;
 
@@ -44,9 +47,11 @@ class YandexSpeechKitServiceTest {
     private Path audioFile;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    static final String TEST_AUDIO_URI = "https://storage.yandexcloud.net/test-bucket/audio/test.mp3";
+
     @BeforeEach
     void setUp() throws Exception {
-        service = new YandexSpeechKitService("test-api-key", transcriptMapper, taskService, restTemplate);
+        service = new YandexSpeechKitService("test-api-key", transcriptMapper, taskService, storageService, restTemplate);
         taskId = UUID.randomUUID();
         audioFile = tempDir.resolve("test.mp3");
         Files.write(audioFile, "fake audio".getBytes());
@@ -60,9 +65,41 @@ class YandexSpeechKitServiceTest {
         when(restTemplate.postForObject(eq(YandexSpeechKitService.RECOGNIZE_URL), any(HttpEntity.class), eq(String.class)))
                 .thenReturn(submitResponse);
 
-        String opId = service.submitRecognitionJob(audioFile);
+        String opId = service.submitRecognitionJob(TEST_AUDIO_URI, "MP3", null);
 
         assertThat(opId).isEqualTo("op-abc123");
+    }
+
+    @Test
+    void submitRecognitionJob_requestBodyContainsV3Fields() throws Exception {
+        String submitResponse = "{\"id\":\"op-v3\"}";
+        var captor = org.mockito.ArgumentCaptor.forClass(HttpEntity.class);
+        when(restTemplate.postForObject(eq(YandexSpeechKitService.RECOGNIZE_URL), captor.capture(), eq(String.class)))
+                .thenReturn(submitResponse);
+
+        service.submitRecognitionJob(TEST_AUDIO_URI, "MP3", null);
+
+        String body = (String) captor.getValue().getBody();
+        assertThat(body).contains("recognitionModel");
+        assertThat(body).contains("containerAudioType");
+        assertThat(body).contains("speakerLabeling");
+        assertThat(body).contains("TEXT_NORMALIZATION_ENABLED");
+        assertThat(body).doesNotContain("languageRestriction");
+    }
+
+    @Test
+    void submitRecognitionJob_requestBodyContainsLanguageRestriction() throws Exception {
+        String submitResponse = "{\"id\":\"op-lang\"}";
+        var captor = org.mockito.ArgumentCaptor.forClass(HttpEntity.class);
+        when(restTemplate.postForObject(eq(YandexSpeechKitService.RECOGNIZE_URL), captor.capture(), eq(String.class)))
+                .thenReturn(submitResponse);
+
+        service.submitRecognitionJob(TEST_AUDIO_URI, "MP3", "ru-RU");
+
+        String body = (String) captor.getValue().getBody();
+        assertThat(body).contains("languageRestriction");
+        assertThat(body).contains("ru-RU");
+        assertThat(body).contains("\"literatureText\":true");
     }
 
     @Test
@@ -70,7 +107,7 @@ class YandexSpeechKitServiceTest {
         when(restTemplate.postForObject(anyString(), any(), eq(String.class))).thenReturn("");
 
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
-                () -> service.submitRecognitionJob(audioFile));
+                () -> service.submitRecognitionJob(TEST_AUDIO_URI, "MP3", null));
     }
 
     @Test
@@ -78,7 +115,7 @@ class YandexSpeechKitServiceTest {
         when(restTemplate.postForObject(anyString(), any(), eq(String.class))).thenReturn("{}");
 
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
-                () -> service.submitRecognitionJob(audioFile));
+                () -> service.submitRecognitionJob(TEST_AUDIO_URI, "MP3", null));
     }
 
     // ── pollUntilDone ───────────────────────────────────────────────────────────
@@ -86,7 +123,9 @@ class YandexSpeechKitServiceTest {
     @Test
     void pollUntilDone_returnsResponseWhenDone() throws Exception {
         String doneResponse = buildOperationResponse(true, buildYandexChunks());
-        when(restTemplate.getForObject(anyString(), eq(String.class))).thenReturn(doneResponse);
+        when(restTemplate.exchange(anyString(), eq(org.springframework.http.HttpMethod.GET),
+                any(HttpEntity.class), eq(String.class)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(doneResponse));
 
         var result = service.pollUntilDone(taskId, "op-123");
 
@@ -97,7 +136,9 @@ class YandexSpeechKitServiceTest {
     @Test
     void pollUntilDone_throwsWhenOperationHasError() throws Exception {
         String errorResp = "{\"done\":true,\"error\":{\"code\":3,\"message\":\"Quota exceeded\"}}";
-        when(restTemplate.getForObject(anyString(), eq(String.class))).thenReturn(errorResp);
+        when(restTemplate.exchange(anyString(), eq(org.springframework.http.HttpMethod.GET),
+                any(HttpEntity.class), eq(String.class)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(errorResp));
 
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
                 () -> service.pollUntilDone(taskId, "op-error"));
@@ -122,12 +163,14 @@ class YandexSpeechKitServiceTest {
         ArrayNode chunks = response.putArray("chunks");
 
         ObjectNode chunk = chunks.addObject();
+        chunk.put("speakerTag", "1");
         ArrayNode alternatives = chunk.putArray("alternatives");
         ObjectNode best = alternatives.addObject();
+        best.put("confidence", 0.99);
         ArrayNode words = best.putArray("words");
 
-        addWord(words, "hello", "0s", "0.5s", "1");
-        addWord(words, "world", "0.5s", "1s", "1");
+        addWord(words, "hello", "0s", "0.5s");
+        addWord(words, "world", "0.5s", "1s");
 
         TranscriptResult result = service.mapYandexResponse(response);
 
@@ -151,15 +194,15 @@ class YandexSpeechKitServiceTest {
     void mapYandexResponse_separatesConsecutiveSpeakerSwitches() throws Exception {
         ObjectNode response = objectMapper.createObjectNode();
         ArrayNode chunks = response.putArray("chunks");
-        ObjectNode chunk = chunks.addObject();
-        ArrayNode alternatives = chunk.putArray("alternatives");
-        ObjectNode best = alternatives.addObject();
-        ArrayNode words = best.putArray("words");
 
-        // A B A — three speaker switches → three paragraphs
-        addWord(words, "hi", "0s", "1s", "1");
-        addWord(words, "bye", "1s", "2s", "2");
-        addWord(words, "again", "2s", "3s", "1");
+        // v3: each chunk is one speaker segment
+        for (String[] seg : new String[][]{{"1","0s","1s","hi"}, {"2","1s","2s","bye"}, {"1","2s","3s","again"}}) {
+            ObjectNode chunk = chunks.addObject();
+            chunk.put("speakerTag", seg[0]);
+            ObjectNode best = chunk.putArray("alternatives").addObject();
+            best.put("confidence", 0.99);
+            addWord(best.putArray("words"), seg[3], seg[1], seg[2]);
+        }
 
         TranscriptResult result = service.mapYandexResponse(response);
 
@@ -171,11 +214,10 @@ class YandexSpeechKitServiceTest {
         ObjectNode response = objectMapper.createObjectNode();
         ArrayNode chunks = response.putArray("chunks");
         ObjectNode chunk = chunks.addObject();
-        ArrayNode alternatives = chunk.putArray("alternatives");
-        ObjectNode best = alternatives.addObject();
-        ArrayNode words = best.putArray("words");
-
-        addWord(words, "test", "0.160s", "0.500s", "1");
+        chunk.put("speakerTag", "1");
+        ObjectNode best = chunk.putArray("alternatives").addObject();
+        best.put("confidence", 0.99);
+        addWord(best.putArray("words"), "test", "0.160s", "0.500s");
 
         TranscriptResult result = service.mapYandexResponse(response);
 
@@ -221,18 +263,24 @@ class YandexSpeechKitServiceTest {
     void transcribe_completesSuccessfully() throws Exception {
         YandexSpeechKitService spyService = spy(service);
         String submitResp = "{\"id\":\"op-1\"}";
+        ObjectNode fakeResult = objectMapper.createObjectNode();
+        fakeResult.set("chunks", buildYandexChunks().get("chunks"));
 
+        when(storageService.upload(any(Path.class))).thenReturn(TEST_AUDIO_URI);
         when(restTemplate.postForObject(anyString(), any(HttpEntity.class), eq(String.class)))
                 .thenReturn(submitResp);
-        doReturn(buildYandexChunks()).when(spyService).pollUntilDone(eq(taskId), eq("op-1"));
+        // pollUntilDone must return non-null to avoid "timed out" check
+        doReturn(objectMapper.createObjectNode()).when(spyService).pollUntilDone(eq(taskId), eq("op-1"));
+        doReturn(fakeResult).when(spyService).fetchRecognitionResult(eq(taskId), eq("op-1"));
 
-        spyService.transcribe(taskId, audioFile.toString());
+        spyService.transcribe(taskId, audioFile.toString(), null);
 
         verify(taskService).updateTaskStatus(
                 eq(taskId),
                 eq("COMPLETED"),
                 eq(audioFile.getParent().resolve("transcript.json").toString()),
                 any());
+        verify(storageService).deleteByUri(TEST_AUDIO_URI);
     }
 
     @Test
@@ -240,7 +288,7 @@ class YandexSpeechKitServiceTest {
         when(restTemplate.postForObject(anyString(), any(), eq(String.class)))
                 .thenThrow(new RuntimeException("Connection refused"));
 
-        service.transcribe(taskId, audioFile.toString());
+        service.transcribe(taskId, audioFile.toString(), null);
 
         verify(taskService).updateTaskStatus(taskId, "FAILED", null);
     }
@@ -249,7 +297,7 @@ class YandexSpeechKitServiceTest {
     void transcribe_failsOnEmptySubmitResponse() throws Exception {
         when(restTemplate.postForObject(anyString(), any(), eq(String.class))).thenReturn("");
 
-        service.transcribe(taskId, audioFile.toString());
+        service.transcribe(taskId, audioFile.toString(), null);
 
         verify(taskService).updateTaskStatus(taskId, "FAILED", null);
     }
@@ -262,7 +310,7 @@ class YandexSpeechKitServiceTest {
         when(restTemplate.postForObject(anyString(), any(), eq(String.class))).thenReturn(submitResp);
         doReturn(null).when(spyService).pollUntilDone(eq(taskId), eq("op-timeout"));
 
-        spyService.transcribe(taskId, audioFile.toString());
+        spyService.transcribe(taskId, audioFile.toString(), null);
 
         verify(taskService).updateTaskStatus(taskId, "FAILED", null);
     }
@@ -276,31 +324,63 @@ class YandexSpeechKitServiceTest {
         doThrow(new RuntimeException("Operation failed: Quota exceeded"))
                 .when(spyService).pollUntilDone(eq(taskId), eq("op-err"));
 
-        spyService.transcribe(taskId, audioFile.toString());
+        spyService.transcribe(taskId, audioFile.toString(), null);
 
         verify(taskService).updateTaskStatus(taskId, "FAILED", null);
     }
 
+    // ── detectContainerAudioType ────────────────────────────────────────────────
+
+    @Test
+    void detectContainerAudioType_mp3() {
+        assertThat(YandexSpeechKitService.detectContainerAudioType(Path.of("audio.mp3"))).isEqualTo("MP3");
+    }
+
+    @Test
+    void detectContainerAudioType_wav() {
+        assertThat(YandexSpeechKitService.detectContainerAudioType(Path.of("audio.wav"))).isEqualTo("WAV");
+    }
+
+    @Test
+    void detectContainerAudioType_ogg() {
+        assertThat(YandexSpeechKitService.detectContainerAudioType(Path.of("audio.ogg"))).isEqualTo("OGG_OPUS");
+    }
+
+    @Test
+    void detectContainerAudioType_flacFallsBackToMp3() {
+        assertThat(YandexSpeechKitService.detectContainerAudioType(Path.of("audio.flac"))).isEqualTo("MP3");
+    }
+
+    @Test
+    void detectContainerAudioType_unknownFallsBackToMp3() {
+        assertThat(YandexSpeechKitService.detectContainerAudioType(Path.of("audio.m4a"))).isEqualTo("MP3");
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────
 
+    // v3 format: speakerTag at chunk level, words use "text" field, confidence at alternative level
     private ObjectNode buildYandexChunks() {
         ObjectNode response = objectMapper.createObjectNode();
         ArrayNode chunks = response.putArray("chunks");
 
         // Chunk 1: speaker 1
         ObjectNode chunk1 = chunks.addObject();
+        chunk1.put("speakerTag", "1");
         ArrayNode alts1 = chunk1.putArray("alternatives");
         ObjectNode best1 = alts1.addObject();
+        best1.put("confidence", 0.99);
         ArrayNode words1 = best1.putArray("words");
-        addWord(words1, "hello", "0s", "1s", "1");
-        addWord(words1, "world", "1s", "2s", "1");
+        addWord(words1, "hello", "0s", "1s");
+        addWord(words1, "world", "1s", "2s");
 
         // Chunk 2: speaker 2
         ObjectNode chunk2 = chunks.addObject();
+        chunk2.put("speakerTag", "2");
         ArrayNode alts2 = chunk2.putArray("alternatives");
         ObjectNode best2 = alts2.addObject();
+        best2.put("confidence", 0.99);
         ArrayNode words2 = best2.putArray("words");
-        addWord(words2, "bye", "2s", "3s", "2");
+        addWord(words2, "bye", "2s", "3s");
 
         return response;
     }
@@ -312,12 +392,10 @@ class YandexSpeechKitServiceTest {
         return objectMapper.writeValueAsString(op);
     }
 
-    private void addWord(ArrayNode words, String text, String start, String end, String speakerTag) {
+    private void addWord(ArrayNode words, String text, String start, String end) {
         ObjectNode word = words.addObject();
-        word.put("word", text);
+        word.put("text", text);
         word.put("startTime", start);
         word.put("endTime", end);
-        word.put("confidence", 0.99);
-        word.put("speakerTag", speakerTag);
     }
 }

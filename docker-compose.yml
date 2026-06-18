@@ -26,6 +26,9 @@ services:
       - "8080"
     environment:
       - YANDEX_API_KEY=${YANDEX_API_KEY}
+      - YANDEX_STORAGE_ACCESS_KEY=${YANDEX_STORAGE_ACCESS_KEY}
+      - YANDEX_STORAGE_SECRET_KEY=${YANDEX_STORAGE_SECRET_KEY}
+      - YANDEX_BUCKET_NAME=${YANDEX_BUCKET_NAME:-transcriber-audio}
       - APP_JWT_SECRET=${APP_JWT_SECRET}
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/transcriber
       - SPRING_DATASOURCE_USERNAME=transcriber
@@ -45,6 +48,7 @@ services:
       - PRODAMUS_PAYMENT_URL=${PRODAMUS_PAYMENT_URL}
       - PRODAMUS_WEBHOOK_SECRET=${PRODAMUS_WEBHOOK_SECRET}
       - APP_ADMIN_EMAIL=${APP_ADMIN_EMAIL:-}
+      - LOG_LEVEL_APP=${LOG_LEVEL_APP:-INFO}
     volumes:
       - ./uploads:/app/uploads
     depends_on:

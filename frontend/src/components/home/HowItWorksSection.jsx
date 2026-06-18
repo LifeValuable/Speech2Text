@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { Upload, Cpu, FileEdit } from 'lucide-react';
 
 const STEPS = [
-  { icon: Upload, title: 'Загрузка', desc: 'Перетащите аудиофайл или нажмите для выбора. Поддерживаются MP3, WAV и M4A.' },
+  { icon: Upload, title: 'Upload', desc: 'Drag and drop an audio file or click to select. Supports MP3, WAV, OGG, and FLAC.' },
   { icon: Cpu, title: 'Обработка', desc: 'ИИ транскрибирует аудио с определением спикеров и временными метками слов.' },
   { icon: FileEdit, title: 'Экспорт', desc: 'Отредактируйте транскрипцию и скачайте в форматах TXT, SRT, VTT, JSON или PDF.' },
 ];
